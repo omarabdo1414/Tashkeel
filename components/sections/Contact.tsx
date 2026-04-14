@@ -14,6 +14,12 @@ export default function Contact() {
     message: '',
   });
 
+  const contactInfo = {
+    email: 'omarabdo6360@gmail.com',
+    phone: '+20 1098433597',
+    address: 'Bani-Suwayf, Bani-Suwayf, Egypt',
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     // Handle form submission here
@@ -37,7 +43,7 @@ export default function Contact() {
             Contact & Support
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Have questions? We're here to help you on your learning journey.
+            Have questions? We&apos;re here to help you on your learning journey.
           </p>
         </div>
 
@@ -121,7 +127,7 @@ export default function Contact() {
                       href="mailto:support@eds-platform.com" 
                       className="text-green-600 hover:text-green-700 font-medium"
                     >
-                      support@eds-platform.com
+                      {contactInfo.email}
                     </a>
                   </div>
                 </div>
@@ -141,7 +147,7 @@ export default function Contact() {
                       href="tel:+1-555-123-4567" 
                       className="text-orange-600 hover:text-orange-700 font-medium"
                     >
-                      +1 (555) 123-4567
+                      {contactInfo.phone}
                     </a>
                   </div>
                 </div>
@@ -157,9 +163,7 @@ export default function Contact() {
                   <div>
                     <h3 className="font-semibold text-gray-900 mb-2">Our Location</h3>
                     <p className="text-gray-600">
-                      123 Tech Street<br />
-                      San Francisco, CA 94105<br />
-                      United States
+                      {contactInfo.address}
                     </p>
                   </div>
                 </div>

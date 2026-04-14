@@ -2,7 +2,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Clock, Users, Star, TrendingUp } from 'lucide-react';
-import Image from 'next/image';
 
 const courses = [
   {
@@ -89,7 +88,7 @@ export default function Courses() {
               
               <CardHeader className="p-0">
                 <div className="relative h-48 overflow-hidden">
-                  <Image
+                  <img
                     src={course.image}
                     alt={course.title}
                     className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"

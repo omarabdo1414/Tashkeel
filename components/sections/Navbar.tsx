@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X, Code, User, GraduationCap, Users } from 'lucide-react';
+import { Menu, X, Code, User } from 'lucide-react';
 import Link from 'next/link';
 
 export default function Navbar() {
@@ -42,23 +42,10 @@ export default function Navbar() {
 
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
-            <div className="flex items-center space-x-2">
-              <Link href="/student/signin">
-                <Button variant="ghost" size="sm" className="hover:text-green-600">
-                  <GraduationCap className="h-4 w-4 mr-2" />
-                  Student
-                </Button>
-              </Link>
-              <Link href="/teacher/signin">
-                <Button variant="ghost" size="sm" className="hover:text-orange-600">
-                  <Users className="h-4 w-4 mr-2" />
-                  Teacher
-                </Button>
-              </Link>
-            </div>
-            <Link href="/signup">
+            <Link href="/student/signin">
               <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white rounded-full">
-                Sign Up
+                <User className="h-4 w-4 mr-2" />
+                Sign In
               </Button>
             </Link>
           </div>
@@ -92,19 +79,8 @@ export default function Navbar() {
               <div className="flex flex-col space-y-2 pt-4 border-t border-green-100">
                 <Link href="/student/signin">
                   <Button variant="ghost" size="sm" className="w-full justify-start hover:text-green-600">
-                    <GraduationCap className="h-4 w-4 mr-2" />
-                    Student Portal
-                  </Button>
-                </Link>
-                <Link href="/teacher/signin">
-                  <Button variant="ghost" size="sm" className="w-full justify-start hover:text-orange-600">
-                    <Users className="h-4 w-4 mr-2" />
-                    Teacher Portal
-                  </Button>
-                </Link>
-                <Link href="/signup">
-                  <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white w-full">
-                    Sign Up
+                    <User className="h-4 w-4 mr-2" />
+                    Sign In
                   </Button>
                 </Link>
               </div>

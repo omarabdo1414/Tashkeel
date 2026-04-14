@@ -58,7 +58,7 @@ export default function Hero() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
           <Button 
             size="lg" 
-            className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
+            className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-xl transition-all duration-100"
             asChild
           >
             <a href="#courses">
@@ -69,7 +69,7 @@ export default function Hero() {
           <Button 
             variant="outline" 
             size="lg"
-            className="border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white px-8 py-4 text-lg font-semibold rounded-full transition-all duration-300 group flex items-center gap-3"
+            className="border-2 border-orange-500 text-orange-500 hover:bg-orange-500 hover:text-white pl-1 pr-8 py-2 text-lg font-semibold rounded-full transition-all duration-100 group flex items-center gap-3"
           >
             <span className="bg-orange-500 text-white rounded-full p-2 flex items-center justify-center">
               <Play className="h-5 w-5" />

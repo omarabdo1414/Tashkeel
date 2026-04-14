@@ -42,11 +42,12 @@ export default function CallToAction() {
           <Button
             variant="outline"
             size="lg"
-            className="border-white/30 text-white hover:bg-white/10 px-8 py-4 text-lg font-semibold rounded-full backdrop-blur-sm transition-all duration-300"
+            className="border-white/30 bg-green-600 text-white hover:bg-white/10 px-8 py-4 text-lg font-semibold rounded-full backdrop-blur-sm transition-all duration-300"
             asChild
           >
             <a href="#courses">
               Browse All Courses
+              <ArrowRight className="ml-2 h-5 w-5" />
             </a>
           </Button>
         </div>

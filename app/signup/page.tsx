@@ -1,111 +1,87 @@
-'use client';
-
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Code, ArrowLeft, GraduationCap, Users } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 
-export default function SignUpPage() {
-  const [selectedRole, setSelectedRole] = useState<'student' | 'teacher' | null>(null);
+import signUpImage from '../../public/assets/sign-up_pic.png';
+import Navbar from '@/components/sections/Navbar';
 
-  const handleRoleSelect = (role: 'student' | 'teacher') => {
-    setSelectedRole(role);
-    
-    // Redirect immediately to the appropriate dashboard
-    if (role === 'student') {
-      window.location.href = '/student/dashboard';
-    } else {
-      window.location.href = '/teacher/dashboard';
-    }
-  };
+export default function SignUpPage() {
+  // TODO: Logic to sign-up using Strapi or using any Supabase
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-green-50 via-white to-green-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center space-x-2 mb-6 hover:opacity-80 transition-opacity">
-            <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center">
-              <Code className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-gray-900">EDS</span>
-          </Link>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Join EDS Platform</h1>
-          <p className="text-gray-600">Choose your role to get started</p>
-        </div>
+    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-3 py-3 sm:px-4 sm:py-4 md:p-7">
+      <Navbar />
+      <div className="mx-auto mt-10 grid justify-center min-h-[calc(100vh-1.5rem)] w-full max-w-7xl rounded-[20px] bg-white p-4 shadow-xl shadow-[#1d4ed8]/10 sm:p-5 md:min-h-[calc(100vh-2rem)] md:rounded-[24px] md:grid-cols-[1fr_1fr] md:gap-8 md:p-8">
+        <section className="flex flex-col justify-center items-center py-1 sm:py-2 md:py-8">
 
-        <Card className="shadow-xl border-0">
-          <CardHeader className="space-y-1 pb-6">
-            <CardTitle className="text-center text-xl">Select Your Role</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {/* Student Option */}
-            <Button
-              onClick={() => handleRoleSelect('student')}
-              className="w-full h-20 bg-green-600 hover:bg-green-700 text-white rounded-lg flex items-center justify-center space-x-4 text-lg font-semibold transition-all duration-300 transform hover:scale-105"
-              disabled={selectedRole !== null}
-            >
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
-                <GraduationCap className="h-6 w-6" />
-              </div>
-              <div className="text-left">
-                <div className="font-bold">Join as Student</div>
-                <div className="text-sm font-normal opacity-90">Learn and grow your skills</div>
-              </div>
-            </Button>
+          <Image 
+            src={signUpImage}
+            alt="Sign Up Image"
+            className="object-contain w-full h-full"
+          />
+        </section>
 
-            {/* Teacher Option */}
-            <Button
-              onClick={() => handleRoleSelect('teacher')}
-              className="w-full h-20 bg-orange-600 hover:bg-orange-700 text-white rounded-lg flex items-center justify-center space-x-4 text-lg font-semibold transition-all duration-300 transform hover:scale-105"
-              disabled={selectedRole !== null}
-            >
-              <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center">
-                <Users className="h-6 w-6" />
-              </div>
-              <div className="text-left">
-                <div className="font-bold">Join as Teacher</div>
-                <div className="text-sm font-normal opacity-90">Share your expertise</div>
-              </div>
-            </Button>
+        <section className="flex items-center justify-center py-3 sm:py-4 md:py-0">
+          <div className="w-full max-w-xl rounded-[28px] bg-gradient-to-br from-white via-[#f7fffb] to-[#eff6ff] p-5 shadow-xl shadow-[#14532d]/10 sm:p-6 md:rounded-[32px] md:p-9">
+            <h2 className="text-[clamp(2.25rem,7vw,3.25rem)] font-extrabold leading-[0.95] tracking-[-0.02em] text-slate-900 md:text-[40px]">
+              Create your account
+            </h2>
+            <p className="mt-1.5 text-[15px] text-slate-600 sm:mt-2 sm:text-base">Let&apos;s get your adventure started!</p>
 
-            {selectedRole && (
-              <div className="text-center mt-6">
-                <div className="inline-flex items-center px-4 py-2 bg-blue-50 border border-blue-200 rounded-full text-blue-700 text-sm font-medium">
-                  <div className="w-2 h-2 bg-blue-500 rounded-full mr-2 animate-pulse"></div>
-                  Redirecting to {selectedRole} dashboard...
-                </div>
+            <form className="mt-5 space-y-3.5 sm:mt-6 sm:space-y-4">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-slate-700">First Name</span>
+                  <input
+                    type="text"
+                    placeholder="Alex"
+                    className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd] sm:h-12"
+                  />
+                </label>
+                <label className="block">
+                  <span className="mb-2 block text-sm font-semibold text-slate-700">Last Name</span>
+                  <input
+                    type="text"
+                    placeholder="Smith"
+                    className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd] sm:h-12"
+                  />
+                </label>
               </div>
-            )}
 
-            {/* Sign In Link */}
-            <div className="mt-6 text-center">
-              <p className="text-sm text-gray-600">
-                Already have an account?{' '}
-                <Link href="/student/signin" className="text-green-600 hover:underline font-medium">
-                  Sign in as Student
-                </Link>
-                {' or '}
-                <Link href="/teacher/signin" className="text-orange-600 hover:underline font-medium">
-                  Sign in as Teacher
-                </Link>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+              <label className="block">
+                <span className="mb-2 block text-sm font-semibold text-slate-700">Email Address</span>
+                <input
+                  type="email"
+                  placeholder="alex@example.com"
+                  className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd] sm:h-12"
+                />
+              </label>
 
-        {/* Back to Home */}
-        <div className="mt-6 text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Home
-          </Link>
-        </div>
+              <label className="block">
+                <span className="mb-2 block text-sm font-semibold text-slate-700">Secret Password</span>
+                <input
+                  type="password"
+                  placeholder="••••••••"
+                  className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white px-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd] sm:h-12"
+                />
+              </label>
+
+              <button
+                type="submit"
+                className="mt-2 h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#16a34a] to-[#15803d] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/25 transition hover:brightness-110 sm:h-14"
+              >
+                Let&apos;s Start
+              </button>
+            </form>
+
+            <p className="mt-6 text-center text-sm text-slate-600">
+              Already have an account?{' '}
+              <Link href="/student/signin" className="font-semibold text-[#ea580c] hover:underline">
+                Sign in here
+              </Link>
+            </p>
+          </div>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

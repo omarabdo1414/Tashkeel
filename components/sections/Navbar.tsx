@@ -2,16 +2,17 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X, Code, User } from 'lucide-react';
+import { Menu, X, User } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
 
   const navItems = [
-    { label: 'Home', href: '#home' },
-    { label: 'Courses', href: '#courses' },
+    { label: 'Home', href: '/' },
     { label: 'About', href: '#about' },
+    { label: 'Courses', href: '#courses' },
     { label: 'Contact', href: '#contact' },
   ];
 
@@ -21,10 +22,14 @@ export default function Navbar() {
         <div className="flex justify-between items-center h-16">
           {/* Logo */}
           <Link href="/" className="flex items-center space-x-2 hover:opacity-80 transition-opacity">
-            <div className="w-8 h-8 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center">
-              <Code className="h-5 w-5 text-white" />
-            </div>
-            <span className="text-xl font-bold text-gray-900">EDS</span>
+            <Image
+              src="/Tashkeel_Logo-removebg-preview.png"
+              alt="Tashkeel Logo"
+              width={70}
+              height={70}
+              priority
+              className='object-contain'
+            />
           </Link>
 
           {/* Desktop Navigation */}
@@ -43,9 +48,15 @@ export default function Navbar() {
           {/* Desktop CTA */}
           <div className="hidden md:flex items-center space-x-4">
             <Link href="/student/signin">
+              <Button size="sm" className="bg-white border border-green-700 hover:bg-green-700 hover:text-white text-green-700 rounded-full">
+                <User className="h-4 w-4 mr-2" />
+                Login
+              </Button>
+            </Link>
+            <Link href="/signup">
               <Button size="sm" className="bg-green-600 hover:bg-green-700 text-white rounded-full">
                 <User className="h-4 w-4 mr-2" />
-                Sign In
+                Sign Up
               </Button>
             </Link>
           </div>
@@ -80,7 +91,13 @@ export default function Navbar() {
                 <Link href="/student/signin">
                   <Button variant="ghost" size="sm" className="w-full justify-start hover:text-green-600">
                     <User className="h-4 w-4 mr-2" />
-                    Sign In
+                    Login
+                  </Button>
+                </Link>
+                <Link href="/student/signin">
+                  <Button variant="ghost" size="sm" className="w-full justify-start hover:text-green-600">
+                    <User className="h-4 w-4 mr-2" />
+                    Sign Up
                   </Button>
                 </Link>
               </div>

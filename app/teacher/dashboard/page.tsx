@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Bell, BookOpen, Calendar, Code, DollarSign, Home, MessageCircle, User, ClipboardList, BarChart3, Users } from 'lucide-react';
+import { Bell, BookOpen, Calendar, DollarSign, Home, MessageCircle, User, ClipboardList, BarChart3, Users } from 'lucide-react';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import DashboardShell from '@/components/layout/DashboardShell';

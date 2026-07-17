@@ -1,43 +1,32 @@
-'use client';
+"use client";
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Code, Eye, EyeOff, ArrowLeft, AlertCircle, CheckCircle, Users } from 'lucide-react';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useState } from "react";
+import Link from "next/link";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+
+import Image from "next/image";
+
+import SingInTutor from "../../../public/assets/Sign_in_Teacher.png";
+import Navbar from "@/components/sections/Navbar";
 
 export default function TeacherSignInPage() {
   const [formData, setFormData] = useState({
-    email: 'teacher@example.com', // Pre-filled for demo
-    password: 'password123', // Pre-filled for demo
+    email: "",
+    password: "",
     rememberMe: false,
   });
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
-  const [successMessage, setSuccessMessage] = useState('');
-  
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    const message = searchParams.get('message');
-    if (message) {
-      setSuccessMessage(message);
-    }
-  }, [searchParams]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      [name]: type === 'checkbox' ? checked : value
+      [name]: type === "checkbox" ? checked : value,
     }));
     if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
+      setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
@@ -45,13 +34,13 @@ export default function TeacherSignInPage() {
     const newErrors: Record<string, string> = {};
 
     if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
+      newErrors.email = "Email is required";
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
+      newErrors.email = "Please enter a valid email address";
     }
 
     if (!formData.password) {
-      newErrors.password = 'Password is required';
+      newErrors.password = "Password is required";
     }
 
     setErrors(newErrors);
@@ -60,210 +49,173 @@ export default function TeacherSignInPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!validateForm()) {
       return;
     }
 
     setIsLoading(true);
-    setSuccessMessage('');
     setErrors({});
 
     try {
-      console.log('Submitting teacher login request...');
-      
-      const response = await fetch('/api/auth/signin', {
-        method: 'POST',
+      const response = await fetch("/api/auth/signin", {
+        method: "POST",
         headers: {
-          'Content-Type': 'application/json',
+          "Content-Type": "application/json",
         },
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
           rememberMe: formData.rememberMe,
-          userType: 'teacher',
+          userType: "teacher",
         }),
       });
 
       const data = await response.json();
-      console.log('Teacher login response:', data);
 
       if (response.ok) {
-        console.log('Teacher login successful, redirecting...');
-        // Store user data in localStorage for the dashboard
-        localStorage.setItem('user', JSON.stringify(data.user));
-        // Redirect to dashboard
-        window.location.href = '/teacher/dashboard';
+        localStorage.setItem("user", JSON.stringify(data.user));
+        window.location.href = "/teacher/dashboard";
       } else {
-        console.log('Teacher login failed:', data.message);
-        setErrors({ submit: data.message || 'Invalid email or password' });
+        setErrors({ submit: data.message || "Invalid email or password" });
       }
     } catch (error) {
-      console.error('Network error:', error);
-      setErrors({ submit: 'Network error. Please try again.' });
+      setErrors({ submit: "Network error. Please try again." });
     } finally {
       setIsLoading(false);
     }
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-orange-50 via-white to-orange-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md">
-        {/* Header */}
-        <div className="text-center mb-8">
-          <Link href="/" className="inline-flex items-center space-x-2 mb-6 hover:opacity-80 transition-opacity">
-            <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center">
-              <Code className="h-6 w-6 text-white" />
-            </div>
-            <span className="text-2xl font-bold text-gray-900">EDS</span>
-          </Link>
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-12 h-12 bg-orange-100 rounded-full flex items-center justify-center">
-              <Users className="h-6 w-6 text-orange-600" />
-            </div>
+    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] p-4 md:flex md:items-center md:justify-center md:p-8">
+      <Navbar />
+      <div className="mx-auto grid w-full max-w-6xl items-stretch gap-4 lg:grid-cols-[0.95fr_1.2fr] md:gap-6">
+        <section className="hidden lg:flex relative min-h-[220px] overflow-hidden rounded-[32px] bg-white">
+          <Image
+            src={SingInTutor}
+            alt="Teacher Sign In"
+            fill
+            priority
+            sizes="(max-width: 768px) 100vw, 45vw"
+            className="object-contain object-center"
+          />
+        </section>
+
+        <section className="flex flex-col justify-center rounded-[32px] bg-gradient-to-br from-white via-[#f7fffb] to-[#eff6ff] p-7 shadow-xl md:p-10">
+          <h2 className="text-[44px] font-extrabold leading-[0.95] tracking-[-0.02em] text-[#2b355a]">
+            Welcome Back, Educator
+          </h2>
+          <p className="mt-2 text-sm text-[#5f6990]">
+            Sign in to manage your kinetic library.
+          </p>
+
+          <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            <button
+              type="button"
+              className="h-11 rounded-full border border-[#c7d2fe] bg-[#eff6ff] px-4 text-sm font-semibold text-[#4a5278] shadow-sm"
+            >
+              Google for Education
+            </button>
+            <button
+              type="button"
+              className="h-11 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] px-4 text-sm font-semibold text-[#4a5278] shadow-sm"
+            >
+              Microsoft Teams
+            </button>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">Teacher Portal</h1>
-          <p className="text-gray-600">Sign in to manage your classes and students</p>
-        </div>
 
-        <Card className="shadow-xl border-0">
-          <CardHeader className="space-y-1 pb-6">
-            <CardTitle className="text-center text-xl">Sign In as Teacher</CardTitle>
-            <p className="text-center text-sm text-gray-600">
-              Demo credentials: teacher@example.com / password123
-            </p>
-          </CardHeader>
-          <CardContent>
-            {successMessage && (
-              <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-md">
-                <p className="text-sm text-green-600 flex items-center">
-                  <CheckCircle className="h-4 w-4 mr-2" />
-                  {successMessage}
-                </p>
-              </div>
-            )}
+          <p className="mt-6 text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7e87a8]">
+            Or use email
+          </p>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div className="space-y-2">
-                <Label htmlFor="email">Email Address</Label>
-                <Input
-                  id="email"
+          <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+            <label className="block">
+              <span className="mb-2 block text-xs font-semibold text-[#4a5278]">
+                Institutional Email
+              </span>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b94b4]" />
+                <input
                   name="email"
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className={`${errors.email ? 'border-red-500' : 'border-orange-200'} focus:border-orange-500 focus:ring-orange-500`}
-                  placeholder="teacher@example.com"
+                  placeholder="name@school.edu"
+                  className="h-11 w-full rounded-full border border-[#dbeafe] bg-white pl-9 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd]"
                 />
-                {errors.email && (
-                  <p className="text-sm text-red-600 flex items-center">
-                    <AlertCircle className="h-4 w-4 mr-1" />
-                    {errors.email}
-                  </p>
-                )}
               </div>
-
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <Label htmlFor="password">Password</Label>
-                  <Link
-                    href="/teacher/forgot-password"
-                    className="text-sm text-orange-600 hover:underline"
-                  >
-                    Forgot password?
-                  </Link>
-                </div>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    name="password"
-                    type={showPassword ? 'text' : 'password'}
-                    value={formData.password}
-                    onChange={handleChange}
-                    className={`${errors.password ? 'border-red-500' : 'border-orange-200'} focus:border-orange-500 focus:ring-orange-500 pr-10`}
-                    placeholder="Enter your password"
-                  />
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="sm"
-                    className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
-                    onClick={() => setShowPassword(!showPassword)}
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4 text-gray-400" />
-                    ) : (
-                      <Eye className="h-4 w-4 text-gray-400" />
-                    )}
-                  </Button>
-                </div>
-                {errors.password && (
-                  <p className="text-sm text-red-600 flex items-center">
-                    <AlertCircle className="h-4 w-4 mr-1" />
-                    {errors.password}
-                  </p>
-                )}
-              </div>
-
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id="rememberMe"
-                  name="rememberMe"
-                  checked={formData.rememberMe}
-                  onCheckedChange={(checked) => 
-                    setFormData(prev => ({ ...prev, rememberMe: checked as boolean }))
-                  }
-                />
-                <Label htmlFor="rememberMe" className="text-sm">
-                  Remember me for 30 days
-                </Label>
-              </div>
-
-              {errors.submit && (
-                <div className="p-3 bg-red-50 border border-red-200 rounded-md">
-                  <p className="text-sm text-red-600 flex items-center">
-                    <AlertCircle className="h-4 w-4 mr-2" />
-                    {errors.submit}
-                  </p>
-                </div>
+              {errors.email && (
+                <p className="mt-1 text-xs text-red-600">{errors.email}</p>
               )}
+            </label>
 
-              <Button
-                type="submit"
-                className="w-full bg-orange-600 hover:bg-orange-700 text-white py-3 rounded-full font-semibold"
-                disabled={isLoading}
-              >
-                {isLoading ? 'Signing In...' : 'Sign In'}
-              </Button>
-            </form>
-
-            <div className="mt-6 text-center">
-              <p className="text-sm text-gray-600">
-                Don&apos;t have an account?{' '}
-                <Link href="/signup" className="text-orange-600 hover:underline font-medium">
-                  Apply to teach
+            <label className="block">
+              <div className="mb-2 flex items-center justify-between">
+                <span className="text-xs font-semibold text-[#4a5278]">
+                  Password
+                </span>
+                <Link
+                  href="/teacher/forgot-password"
+                  className="text-[11px] font-semibold text-[#ea580c] hover:underline"
+                >
+                  Forgot password?
                 </Link>
-              </p>
-              <p className="text-sm text-gray-600 mt-2">
-                Are you a student?{' '}
-                <Link href="/student/signin" className="text-green-600 hover:underline font-medium">
-                  Student Portal
-                </Link>
-              </p>
-            </div>
-          </CardContent>
-        </Card>
+              </div>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b94b4]" />
+                <input
+                  name="password"
+                  type={showPassword ? "text" : "password"}
+                  value={formData.password}
+                  onChange={handleChange}
+                  placeholder="********"
+                  className="h-11 w-full rounded-full border border-[#dbeafe] bg-white pl-9 pr-11 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd]"
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  onClick={() => setShowPassword(!showPassword)}
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </button>
+              </div>
+              {errors.password && (
+                <p className="mt-1 text-xs text-red-600">{errors.password}</p>
+              )}
+            </label>
 
-        <div className="mt-6 text-center">
-          <Link
-            href="/"
-            className="inline-flex items-center text-sm text-gray-600 hover:text-gray-900 transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4 mr-1" />
-            Back to Home
-          </Link>
-        </div>
+            <label className="flex items-center gap-2 text-sm text-[#6a7397]">
+              <input
+                name="rememberMe"
+                type="checkbox"
+                checked={formData.rememberMe}
+                onChange={handleChange}
+                className="h-4 w-4 rounded border-slate-300 text-[#1d4ed8] focus:ring-[#1d4ed8]"
+              />
+              Stay signed in for 30 days
+            </label>
+
+            {errors.submit && (
+              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">
+                {errors.submit}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={isLoading}
+              className="h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+            >
+              {isLoading ? "Signing In..." : "Sign In to Dashboard"}
+            </button>
+          </form>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }

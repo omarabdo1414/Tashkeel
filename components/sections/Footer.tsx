@@ -1,5 +1,6 @@
-import { Code, Github, Linkedin, Youtube, Twitter } from 'lucide-react';
+import { Linkedin, Youtube, Instagram, Facebook } from 'lucide-react';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const footerLinks = {
   courses: [
@@ -29,10 +30,10 @@ const footerLinks = {
 };
 
 const socialLinks = [
-  { icon: Github, href: '#', label: 'GitHub' },
-  { icon: Linkedin, href: '#', label: 'LinkedIn' },
-  { icon: Youtube, href: '#', label: 'YouTube' },
-  { icon: Twitter, href: '#', label: 'Twitter' },
+  { icon: Linkedin, href: '', label: 'LinkedIn' },
+  { icon: Youtube, href: 'https://www.youtube.com/@tashkeel-14', label: 'YouTube' },
+  { icon: Instagram, href: 'https://www.instagram.com/tashkeel887/?hl=en', label: 'Instagram' },
+  { icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61591802827064', label: 'Facebook' },
 ];
 
 export default function Footer() {
@@ -43,10 +44,8 @@ export default function Footer() {
           {/* Logo and Description */}
           <div className="lg:col-span-2">
             <Link href="/" className="flex items-center space-x-2 mb-6 hover:opacity-80 transition-opacity">
-              <div className="w-8 h-8 bg-gradient-to-br from-green-600 to-green-700 rounded-lg flex items-center justify-center">
-                <Code className="h-5 w-5 text-white" />
-              </div>
-              <span className="text-xl font-bold">EDS</span>
+              <Image src="/Tashkeel_Logo-removebg-preview.png" alt="Tashkeel Logo" width={50} height={50} />
+              <span className="text-xl font-bold">Tashleel</span>
             </Link>
             <p className="text-gray-400 mb-6 leading-relaxed">
               Education, Development & Skills - Empowering the next generation of developers 
@@ -59,6 +58,8 @@ export default function Footer() {
                   href={social.href}
                   className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center hover:bg-green-600 transition-colors duration-200"
                   aria-label={social.label}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   <social.icon className="h-5 w-5" />
                 </a>

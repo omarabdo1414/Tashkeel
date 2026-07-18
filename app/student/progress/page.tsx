@@ -1,14 +1,10 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import StudentShell from '@/components/student/StudentShell';
+import { ProgressContent } from '@/components/student/StudentSections';
 
 export default function StudentProgressPage() {
   return (
-    <RoutePlaceholder
-      area="Student"
-      title="Progress"
-      route="/student/progress"
-      componentName="StudentProgressPage"
-      description="Visualize learning hours, completed courses, streaks, points, and course progress."
-      backHref="/student/dashboard"
-    />
+    <StudentShell>
+      <ProgressContent />
+    </StudentShell>
   );
 }

@@ -1,14 +1,10 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import StudentShell from '@/components/student/StudentShell';
+import { SettingsContent } from '@/components/student/StudentSections';
 
 export default function StudentSettingsPage() {
   return (
-    <RoutePlaceholder
-      area="Student"
-      title="Settings"
-      route="/student/settings"
-      componentName="StudentSettingsPage"
-      description="Manage account settings, notifications, privacy, and learning preferences."
-      backHref="/student/dashboard"
-    />
+    <StudentShell>
+      <SettingsContent />
+    </StudentShell>
   );
 }

@@ -1,14 +1,10 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import StudentShell from '@/components/student/StudentShell';
+import { ProjectsContent } from '@/components/student/StudentSections';
 
 export default function StudentProjectsPage() {
   return (
-    <RoutePlaceholder
-      area="Student"
-      title="Projects"
-      route="/student/projects"
-      componentName="StudentProjectsPage"
-      description="Manage project submissions, feedback, grades, and revision status."
-      backHref="/student/dashboard"
-    />
+    <StudentShell>
+      <ProjectsContent />
+    </StudentShell>
   );
 }

@@ -1,14 +1,10 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import StudentShell from '@/components/student/StudentShell';
+import { CalendarContent } from '@/components/student/StudentSections';
 
 export default function StudentCalendarPage() {
   return (
-    <RoutePlaceholder
-      area="Student"
-      title="Calendar"
-      route="/student/calendar"
-      componentName="StudentCalendarPage"
-      description="Show upcoming classes, assignment deadlines, project milestones, and reminders."
-      backHref="/student/dashboard"
-    />
+    <StudentShell>
+      <CalendarContent />
+    </StudentShell>
   );
 }

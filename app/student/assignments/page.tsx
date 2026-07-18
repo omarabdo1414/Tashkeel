@@ -1,14 +1,10 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import StudentShell from '@/components/student/StudentShell';
+import { AssignmentsContent } from '@/components/student/StudentSections';
 
 export default function StudentAssignmentsPage() {
   return (
-    <RoutePlaceholder
-      area="Student"
-      title="Assignments"
-      route="/student/assignments"
-      componentName="StudentAssignmentsPage"
-      description="Track pending assignments, due dates, submission states, and feedback."
-      backHref="/student/dashboard"
-    />
+    <StudentShell>
+      <AssignmentsContent />
+    </StudentShell>
   );
 }

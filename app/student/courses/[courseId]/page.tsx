@@ -1,14 +1,11 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import { redirect } from 'next/navigation';
 
-export default function StudentCourseDetailPage({ params }: { params: { courseId: string } }) {
-  return (
-    <RoutePlaceholder
-      area="Student"
-      title="Student Course Details"
-      route={`/student/courses/${params.courseId}`}
-      componentName="StudentCourseDetailPage"
-      description="Show enrolled course details, lessons, resources, assignments, and progress."
-      backHref="/student/courses"
-    />
-  );
+export default async function StudentCourseDetailPage({
+  params,
+}: {
+  params: Promise<{ courseId: string }>;
+}) {
+  const { courseId } = await params;
+
+  redirect(`/student/courses/${courseId}/lessons/stack-operations`);
 }

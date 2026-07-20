@@ -1,18 +1,11 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import CourseVideoPage from '@/components/student/CourseVideoPage';
 
-export default function StudentLessonPage({
+export default async function StudentLessonPage({
   params,
 }: {
-  params: { courseId: string; lessonId: string };
+  params: Promise<{ courseId: string; lessonId: string }>;
 }) {
-  return (
-    <RoutePlaceholder
-      area="Student"
-      title="Lesson Player"
-      route={`/student/courses/${params.courseId}/lessons/${params.lessonId}`}
-      componentName="StudentLessonPage"
-      description="Display lesson content, video, resources, quizzes, and progress controls."
-      backHref={`/student/courses/${params.courseId}`}
-    />
-  );
+  const { courseId, lessonId } = await params;
+
+  return <CourseVideoPage courseId={courseId} lessonId={lessonId} />;
 }

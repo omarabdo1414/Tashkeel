@@ -1,3 +1,6 @@
+import Link from 'next/link';
+import CourseCatalogGrid from '@/components/shared/CourseCatalogGrid';
+import { courseCatalog } from '@/lib/courseCatalog';
 import {
   BookOpen,
   Calendar,
@@ -23,11 +26,14 @@ const upcomingItems = [
   { title: 'Project Milestone', subtitle: 'Due in 1 week', date: 'May 25, 2025', icon: ClipboardList, tone: 'orange' },
 ];
 
-const courses = [
-  { title: 'Programming in C++', progress: 75, tone: 'green', icon: 'C++' },
-  { title: 'Web Development', progress: 40, tone: 'orange', icon: '</>' },
-  { title: 'UI/UX Design', progress: 20, tone: 'teal', icon: 'ID' },
-];
+const studentCourseProgress = courseCatalog.slice(0, 3).map((course, index) => ({
+  ...course,
+  progress: [75, 40, 20][index],
+  tone: ['green', 'orange', 'teal'][index],
+  icon: course.technologies[0] === 'React' ? '</>' : course.technologies[0].slice(0, 3),
+}));
+
+const currentLessonHref = '/student/courses/data-structures-cpp/lessons/stack-operations';
 
 const resources = [
   { title: 'C++ Reference Notes', type: 'PDF', icon: FileText },
@@ -63,7 +69,16 @@ export function DashboardContent() {
 export function CoursesContent() {
   return (
     <>
-      <PageHeading title="My Courses" description="Review enrolled courses, current lessons, and completion status." />
+      <PageHeading title="Courses" description="Browse every course available on Tashkeel and choose your next path." />
+      <CourseCatalogGrid actionHref={(courseId) => `/student/courses/${courseId}`} />
+    </>
+  );
+}
+
+export function MyLearningContent() {
+  return (
+    <>
+      <PageHeading title="My Learning" description="Continue the courses you are currently studying and track your progress." />
       <CoursesCard />
     </>
   );
@@ -99,7 +114,7 @@ export function ProgressContent() {
       <StatsGrid />
       <Panel title="Learning Progress">
         <div className="grid gap-5 md:grid-cols-3">
-          {courses.map((course) => {
+          {studentCourseProgress.map((course) => {
             const tone = getToneClasses(course.tone);
 
             return (
@@ -311,10 +326,13 @@ function ContinueLearningCard() {
             </div>
             <span className="text-sm font-medium text-slate-700">65%</span>
           </div>
-          <button className="mt-8 inline-flex h-12 items-center gap-3 rounded-lg bg-gradient-to-r from-emerald-700 to-emerald-600 px-7 text-base font-semibold text-white shadow-lg shadow-emerald-900/15 transition hover:from-emerald-800 hover:to-emerald-700">
+          <Link
+            href={currentLessonHref}
+            className="mt-8 inline-flex h-12 items-center gap-3 rounded-lg bg-gradient-to-r from-emerald-700 to-emerald-600 px-7 text-base font-semibold text-white shadow-lg shadow-emerald-900/15 transition hover:from-emerald-800 hover:to-emerald-700"
+          >
             <Play className="h-5 w-5 fill-current" />
             Continue Learning
-          </button>
+          </Link>
         </div>
       </div>
     </article>
@@ -363,12 +381,13 @@ function CoursesCard({ compact = false }: { compact?: boolean }) {
       </div>
 
       <div className={`grid gap-6 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>
-        {courses.map((course) => {
+        {studentCourseProgress.map((course) => {
           const tone = getToneClasses(course.tone);
 
           return (
-            <article
+            <Link
               key={course.title}
+              href={`/student/courses/${course.id}/lessons/stack-operations`}
               className="overflow-hidden rounded-lg border border-slate-100 bg-white shadow-[0_10px_22px_rgba(15,23,42,0.06)]"
             >
               <div className={`flex h-28 items-center justify-center bg-gradient-to-br ${tone.gradient}`}>
@@ -386,7 +405,7 @@ function CoursesCard({ compact = false }: { compact?: boolean }) {
                   <span className="text-xs font-medium text-slate-600">{course.progress}%</span>
                 </div>
               </div>
-            </article>
+            </Link>
           );
         })}
       </div>

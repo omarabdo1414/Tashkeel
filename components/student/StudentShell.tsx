@@ -29,7 +29,8 @@ type StudentNavItem = {
 
 const navItems: StudentNavItem[] = [
   { href: '/student/dashboard', label: 'Dashboard', icon: Home },
-  { href: '/student/courses', label: 'My Courses', icon: BookOpen },
+  { href: '/student/courses', label: 'Courses', icon: BookOpen },
+  { href: '/student/learning', label: 'My Learning', icon: BookOpen },
   { href: '/student/assignments', label: 'Assignments', icon: ClipboardList },
   { href: '/student/progress', label: 'Progress', icon: LineChart },
   { href: '/student/calendar', label: 'Calendar', icon: Calendar },
@@ -49,32 +50,32 @@ export default function StudentShell({ children }: { children: React.ReactNode }
 
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-slate-950">
-      <aside className="fixed left-0 top-0 z-30 hidden h-screen w-[260px] flex-col border-r border-slate-100 bg-white/95 px-5 py-8 shadow-sm xl:flex">
-        <SidebarContent pathname={pathname} />
-      </aside>
-
       {sidebarOpen && (
-        <div className="fixed inset-0 z-40 xl:hidden">
-          <button
-            aria-label="Close sidebar"
-            className="absolute inset-0 bg-slate-950/30"
-            onClick={() => setSidebarOpen(false)}
-          />
-          <aside className="relative flex h-full w-[min(310px,86vw)] flex-col border-r border-slate-100 bg-white px-5 py-6 shadow-2xl">
-            <SidebarContent pathname={pathname} onClose={() => setSidebarOpen(false)} />
-          </aside>
-        </div>
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          className="fixed inset-0 z-40 bg-slate-950/30 xl:hidden"
+          onClick={() => setSidebarOpen(false)}
+        />
       )}
 
+      <aside
+        className={`fixed left-0 top-0 z-50 flex h-screen w-[min(310px,86vw)] flex-col border-r border-slate-100 bg-white px-5 py-6 shadow-2xl transition-transform duration-200 xl:z-30 xl:w-[260px] xl:translate-x-0 xl:bg-white/95 xl:py-8 xl:shadow-sm ${
+          sidebarOpen ? 'translate-x-0' : '-translate-x-full'
+        }`}
+      >
+        <SidebarContent pathname={pathname} onClose={() => setSidebarOpen(false)} />
+      </aside>
+
       <section className="xl:pl-[260px]">
-        <TopNavbar onMenuClick={() => setSidebarOpen(true)} onSignOut={handleSignOut} />
+        <TopNavbar sidebarOpen={sidebarOpen} onMenuClick={() => setSidebarOpen(true)} onSignOut={handleSignOut} />
         <div className="mx-auto max-w-[1460px] px-5 pb-10 pt-8 md:px-10 xl:px-16 xl:pt-2">{children}</div>
       </section>
     </main>
   );
 }
 
-function SidebarContent({ pathname, onClose }: { pathname: string; onClose?: () => void }) {
+function SidebarContent({ pathname, onClose }: { pathname: string; onClose: () => void }) {
   return (
     <>
       <div className="mb-10 flex items-center justify-between xl:mb-12">
@@ -89,15 +90,14 @@ function SidebarContent({ pathname, onClose }: { pathname: string; onClose?: () 
           <span className="truncate text-2xl font-extrabold tracking-normal text-slate-950">Tashkeel</span>
         </Link>
 
-        {onClose && (
-          <button
-            aria-label="Close sidebar"
-            onClick={onClose}
-            className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 xl:hidden"
-          >
-            <X className="h-5 w-5" />
-          </button>
-        )}
+        <button
+          type="button"
+          aria-label="Close sidebar"
+          onClick={onClose}
+          className="rounded-lg p-2 text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 xl:hidden"
+        >
+          <X className="h-5 w-5" />
+        </button>
       </div>
 
       <nav className="flex min-h-0 flex-1 flex-col">
@@ -114,6 +114,7 @@ function SidebarContent({ pathname, onClose }: { pathname: string; onClose?: () 
             onClick={onClose}
           />
           <button
+            type="button"
             onClick={handleSignOut}
             className="flex h-12 w-full items-center gap-4 rounded-lg px-5 text-left text-sm font-medium text-slate-700 transition hover:bg-red-50 hover:text-red-600"
           >
@@ -126,7 +127,7 @@ function SidebarContent({ pathname, onClose }: { pathname: string; onClose?: () 
   );
 }
 
-function SidebarLink({ item, active, onClick }: { item: StudentNavItem; active: boolean; onClick?: () => void }) {
+function SidebarLink({ item, active, onClick }: { item: StudentNavItem; active: boolean; onClick: () => void }) {
   return (
     <Link
       href={item.href}
@@ -141,15 +142,25 @@ function SidebarLink({ item, active, onClick }: { item: StudentNavItem; active: 
   );
 }
 
-function TopNavbar({ onMenuClick, onSignOut }: { onMenuClick: () => void; onSignOut: () => void }) {
+function TopNavbar({
+  sidebarOpen,
+  onMenuClick,
+  onSignOut,
+}: {
+  sidebarOpen: boolean;
+  onMenuClick: () => void;
+  onSignOut: () => void;
+}) {
   return (
-    <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-slate-100 bg-white/90 px-5 backdrop-blur md:px-10 xl:h-24 xl:border-b-0 xl:bg-transparent xl:px-16">
+    <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-slate-100 bg-white/95 px-5 backdrop-blur md:px-10 xl:h-24 xl:border-b-0 xl:bg-transparent xl:px-16">
       <button
+        type="button"
         aria-label="Open sidebar"
+        aria-expanded={sidebarOpen}
         onClick={onMenuClick}
-        className="rounded-xl border border-slate-200 bg-white p-3 text-slate-700 xl:hidden"
+        className="flex h-12 w-12 touch-manipulation items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm xl:hidden"
       >
-        <Menu className="h-5 w-5" />
+        <Menu className="h-6 w-6" />
       </button>
 
       <div className="xl:hidden">
@@ -163,7 +174,7 @@ function TopNavbar({ onMenuClick, onSignOut }: { onMenuClick: () => void; onSign
       </div>
 
       <div className="ml-auto flex items-center gap-3 sm:gap-5">
-        <button className="relative rounded-full p-2 text-slate-800 transition hover:bg-slate-100">
+        <button type="button" className="relative rounded-full p-2 text-slate-800 transition hover:bg-slate-100">
           <Bell className="h-6 w-6" />
           <span className="absolute right-1 top-1 h-2.5 w-2.5 rounded-full bg-orange-500 ring-2 ring-white" />
         </button>
@@ -180,6 +191,7 @@ function TopNavbar({ onMenuClick, onSignOut }: { onMenuClick: () => void; onSign
           <ChevronDown className="h-5 w-5 text-slate-800" />
         </div>
         <button
+          type="button"
           onClick={onSignOut}
           className="hidden h-11 items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-700 transition hover:border-red-100 hover:bg-red-50 hover:text-red-600 md:inline-flex"
         >

@@ -34,3 +34,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local agent/editor artifacts
+.agents/
+.codex/
+.bolt/
+Untitled
+Skill_Security_Assessment_superpowers.md
+
+# generated reports/output
+output/
+scripts/generate_tashkeel_audit_pdf.py

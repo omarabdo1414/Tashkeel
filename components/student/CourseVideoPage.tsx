@@ -144,7 +144,7 @@ export default function CourseVideoPage({ courseId, lessonId }: CourseVideoPageP
               My Courses
             </Link>
             <ChevronRight className="h-4 w-4 text-emerald-700" />
-            <Link href={`/student/courses/${courseId}`} className="text-emerald-700 hover:text-emerald-800">
+            <Link href={`/student/learning/${courseId}`} className="text-emerald-700 hover:text-emerald-800">
               {course.title}
             </Link>
             <ChevronRight className="h-4 w-4 text-emerald-700" />
@@ -359,7 +359,7 @@ function CourseContents({ courseId, lessonId }: { courseId: string; lessonId: st
                 {chapter.lessons.map((lesson) => (
                   <Link
                     key={lesson.id}
-                    href={`/student/courses/${courseId}/lessons/${lesson.id}`}
+                    href={`/student/learning/${courseId}/lessons/${lesson.id}`}
                     className={`grid min-h-[66px] grid-cols-[28px_minmax(0,1fr)_auto] items-center gap-4 px-10 text-base font-semibold transition ${
                       lesson.id === lessonId
                         ? 'bg-emerald-50 text-emerald-800'
@@ -420,6 +420,3 @@ function getCourse(courseId: string) {
 
   return { title: catalogCourse?.title ?? 'Data Structures in C++' };
 }
-
-
-

@@ -37,7 +37,7 @@ export default function WhyLearnWithUs() {
             Why Learn With Us?
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            We're committed to providing the best learning experience with proven methods and expert guidance.
+            We&apos;re committed to providing the best learning experience with proven methods and expert guidance.
           </p>
         </div>
 

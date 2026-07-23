@@ -7,5 +7,5 @@ export default async function StudentCourseDetailPage({
 }) {
   const { courseId } = await params;
 
-  redirect(`/student/courses/${courseId}/lessons/stack-operations`);
+  redirect(`/student/learning/${courseId}/lessons/stack-operations`);
 }

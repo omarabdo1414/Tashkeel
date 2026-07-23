@@ -11,9 +11,9 @@ export default function Navbar() {
 
   const navItems = [
     { label: 'Home', href: '/' },
-    { label: 'About', href: '#about' },
-    { label: 'Courses', href: '#courses' },
-    { label: 'Contact', href: '#contact' },
+    { label: 'About', href: '/#about' },
+    { label: 'Courses', href: '/courses' },
+    { label: 'Contact', href: '/#contact' },
   ];
 
   return (
@@ -35,13 +35,13 @@ export default function Navbar() {
           {/* Desktop Navigation */}
           <div className="hidden items-center space-x-8 md:flex">
             {navItems.map((item) => (
-              <a
+              <Link
                 key={item.label}
                 href={item.href}
                 className="font-medium text-gray-700 transition-colors duration-200 hover:text-green-600"
               >
                 {item.label}
-              </a>
+              </Link>
             ))}
           </div>
 
@@ -82,14 +82,14 @@ export default function Navbar() {
           <div className="fixed left-0 right-0 top-16 z-50 border-t border-green-100 bg-white px-4 py-4 shadow-lg md:hidden">
             <div className="mx-auto flex max-w-7xl flex-col space-y-4">
               {navItems.map((item) => (
-                <a
+                <Link
                   key={item.label}
                   href={item.href}
                   className="py-2 font-medium text-gray-700 hover:text-green-600"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}
-                </a>
+                </Link>
               ))}
               <div className="flex flex-col space-y-2 border-t border-green-100 pt-4">
                 <Link href="/student/signin" onClick={() => setIsOpen(false)}>

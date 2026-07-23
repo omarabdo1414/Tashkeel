@@ -57,7 +57,7 @@ export default function Testimonials() {
                 </div>
                 
                 <p className="text-gray-700 leading-relaxed mb-6 italic">
-                  "{testimonial.quote}"
+                  &quot;{testimonial.quote}&quot;
                 </p>
 
                 <div className="flex items-center mb-4">

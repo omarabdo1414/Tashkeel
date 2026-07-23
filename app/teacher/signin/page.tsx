@@ -6,7 +6,7 @@ import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 import Image from "next/image";
 
-import SingInTutor from "../../../public/assets/Sign_in_Teacher.png";
+import SingInTutor from "../../../public/assets/signing/Sign_in_Teacher.png";
 import Navbar from "@/components/sections/Navbar";
 
 export default function TeacherSignInPage() {

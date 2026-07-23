@@ -29,7 +29,7 @@ type StudentNavItem = {
 
 const navItems: StudentNavItem[] = [
   { href: '/student/dashboard', label: 'Dashboard', icon: Home },
-  { href: '/student/courses', label: 'Courses', icon: BookOpen },
+
   { href: '/student/learning', label: 'My Learning', icon: BookOpen },
   { href: '/student/assignments', label: 'Assignments', icon: ClipboardList },
   { href: '/student/progress', label: 'Progress', icon: LineChart },

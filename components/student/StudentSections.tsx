@@ -1,7 +1,9 @@
+import Image from 'next/image';
 import Link from 'next/link';
-import CourseCatalogGrid from '@/components/shared/CourseCatalogGrid';
-import { courseCatalog } from '@/lib/courseCatalog';
+
+import { studentLearningCourses } from '@/lib/studentLearning';
 import {
+  ArrowRight,
   BookOpen,
   Calendar,
   ClipboardList,
@@ -26,14 +28,18 @@ const upcomingItems = [
   { title: 'Project Milestone', subtitle: 'Due in 1 week', date: 'May 25, 2025', icon: ClipboardList, tone: 'orange' },
 ];
 
-const studentCourseProgress = courseCatalog.slice(0, 3).map((course, index) => ({
-  ...course,
-  progress: [75, 40, 20][index],
-  tone: ['green', 'orange', 'teal'][index],
-  icon: course.technologies[0] === 'React' ? '</>' : course.technologies[0].slice(0, 3),
-}));
+const studentCourseProgress = studentLearningCourses.map(
+  ({ course, progress, currentLessonId, currentLessonTitle }, index) => ({
+    ...course,
+    progress,
+    currentLessonId,
+    currentLessonTitle,
+    tone: ['green', 'orange', 'teal'][index],
+    icon: course.technologies[0] === 'React' ? '</>' : course.technologies[0].slice(0, 3),
+  })
+);
 
-const currentLessonHref = '/student/courses/data-structures-cpp/lessons/stack-operations';
+const currentLessonHref = '/student/learning/8/lessons/stack-operations';
 
 const resources = [
   { title: 'C++ Reference Notes', type: 'PDF', icon: FileText },
@@ -66,20 +72,12 @@ export function DashboardContent() {
   );
 }
 
-export function CoursesContent() {
-  return (
-    <>
-      <PageHeading title="Courses" description="Browse every course available on Tashkeel and choose your next path." />
-      <CourseCatalogGrid actionHref={(courseId) => `/student/courses/${courseId}`} />
-    </>
-  );
-}
 
 export function MyLearningContent() {
   return (
     <>
       <PageHeading title="My Learning" description="Continue the courses you are currently studying and track your progress." />
-      <CoursesCard />
+      <LearningCoursesGrid />
     </>
   );
 }
@@ -387,7 +385,7 @@ function CoursesCard({ compact = false }: { compact?: boolean }) {
           return (
             <Link
               key={course.title}
-              href={`/student/courses/${course.id}/lessons/stack-operations`}
+              href={`/student/learning/${course.id}/lessons/stack-operations`}
               className="overflow-hidden rounded-lg border border-slate-100 bg-white shadow-[0_10px_22px_rgba(15,23,42,0.06)]"
             >
               <div className={`flex h-28 items-center justify-center bg-gradient-to-br ${tone.gradient}`}>
@@ -413,6 +411,59 @@ function CoursesCard({ compact = false }: { compact?: boolean }) {
   );
 }
 
+function LearningCoursesGrid() {
+  return (
+    <section className="grid gap-6 md:grid-cols-2 2xl:grid-cols-3">
+      {studentCourseProgress.map((course) => (
+        <article
+          key={course.id}
+          className="group flex min-w-0 flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-[0_10px_28px_rgba(15,23,42,0.07)] transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_16px_36px_rgba(15,23,42,0.1)]"
+        >
+          <div className="relative aspect-[16/7] overflow-hidden bg-slate-100">
+            <Image
+              src={course.image}
+              alt=""
+              fill
+              sizes="(min-width: 1536px) 30vw, (min-width: 768px) 45vw, 100vw"
+              className="object-cover transition duration-300 group-hover:scale-[1.02]"
+            />
+          </div>
+
+          <div className="flex flex-1 flex-col p-5">
+            <div className="flex items-center justify-between gap-4">
+              <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+                In progress
+              </span>
+              <span className="text-sm font-bold text-emerald-700">{course.progress}%</span>
+            </div>
+
+            <h2 className="mt-4 line-clamp-2 text-xl font-bold leading-7 text-slate-950">{course.title}</h2>
+            <p className="mt-2 text-sm text-slate-500">Current lesson</p>
+            <p className="mt-1 truncate font-semibold text-slate-700">{course.currentLessonTitle}</p>
+
+            <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100">
+              <div
+                className="h-full rounded-full bg-emerald-600"
+                style={{ width: `${course.progress}%` }}
+              />
+            </div>
+
+            <div className="mt-6 flex items-center justify-between gap-4 border-t border-slate-100 pt-4">
+              <span className="text-sm font-medium capitalize text-slate-500">{course.duration}</span>
+              <Link
+                href={`/student/learning/${course.id}/lessons/${course.currentLessonId}`}
+                className="inline-flex h-10 items-center gap-2 rounded-md bg-emerald-600 px-4 text-sm font-semibold text-white transition hover:bg-emerald-700"
+              >
+                Continue
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </article>
+      ))}
+    </section>
+  );
+}
 function ConsistencyCard() {
   return (
     <article className="relative min-h-[260px] overflow-hidden rounded-xl border border-orange-50 bg-[#fff8ee] p-8 shadow-[0_14px_32px_rgba(15,23,42,0.05)]">

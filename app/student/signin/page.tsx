@@ -5,7 +5,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 
-import signInImage from '../../../public/assets/Sign-In_Image.png';
+import signInImage from '../../../public/assets/signing/Sign-In_Image.png';
 import Navbar from '@/components/sections/Navbar';
 
 export default function StudentSignInPage() {

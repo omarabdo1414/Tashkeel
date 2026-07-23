@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 
-import signUpImage from '../../public/assets/sign-up_pic.png';
+import signUpImage from '../../public/assets/signing/sign-up_pic.png';
 import Navbar from '@/components/sections/Navbar';
 
 export default function SignUpPage() {

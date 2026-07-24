@@ -39,8 +39,6 @@ const studentCourseProgress = studentLearningCourses.map(
   })
 );
 
-const currentLessonHref = '/student/learning/8/lessons/stack-operations';
-
 const resources = [
   { title: 'C++ Reference Notes', type: 'PDF', icon: FileText },
   { title: 'Design System Checklist', type: 'Guide', icon: ClipboardList },
@@ -297,36 +295,43 @@ function StatsGrid() {
 }
 
 function ContinueLearningCard() {
+  const course = studentCourseProgress[0];
+
   return (
     <article className="rounded-xl border border-slate-100 bg-white p-6 shadow-[0_14px_32px_rgba(15,23,42,0.07)] md:p-8">
       <div className="mb-8 flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-950">Continue Learning</h2>
-        <button className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">View all</button>
+        <Link href="/student/learning" className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+          View all
+        </Link>
       </div>
 
-      <div className="grid gap-7 md:grid-cols-[240px_minmax(0,1fr)] md:items-center">
-        <div className="flex aspect-square min-h-[220px] items-center justify-center overflow-hidden rounded-lg bg-emerald-950">
-          <div className="relative flex h-36 w-36 items-center justify-center">
-            <div className="absolute inset-0 rotate-[30deg] rounded-[28px] bg-gradient-to-br from-emerald-500 to-emerald-800 shadow-2xl" />
-            <span className="relative text-5xl font-extrabold text-white">C++</span>
-          </div>
+      <div className="grid min-w-0 gap-7 lg:grid-cols-[minmax(0,240px)_minmax(0,1fr)] lg:items-center">
+        <div className="relative aspect-[16/9] min-h-0 w-full min-w-0 overflow-hidden rounded-lg bg-slate-100 lg:aspect-[4/3]">
+          <Image
+            src={course.image}
+            alt=""
+            fill
+            sizes="(min-width: 768px) 240px, 100vw"
+            className="object-contain"
+          />
         </div>
 
         <div className="min-w-0">
           <span className="inline-flex rounded-full bg-emerald-100 px-4 py-1.5 text-sm font-semibold text-emerald-700">
             In Progress
           </span>
-          <h3 className="mt-6 text-2xl font-bold text-slate-950">Data Structures in C++</h3>
-          <p className="mt-3 text-base text-slate-600">Chapter 4: Stacks and Queues</p>
+          <h3 className="mt-6 text-2xl font-bold text-slate-950">{course.title}</h3>
+          <p className="mt-3 text-base text-slate-600">{course.currentLessonTitle}</p>
           <div className="mt-8 flex items-center gap-7">
             <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-              <div className="h-full w-[65%] rounded-full bg-emerald-600" />
+              <div className="h-full rounded-full bg-emerald-600" style={{ width: `${course.progress}%` }} />
             </div>
-            <span className="text-sm font-medium text-slate-700">65%</span>
+            <span className="text-sm font-medium text-slate-700">{course.progress}%</span>
           </div>
           <Link
-            href={currentLessonHref}
-            className="mt-8 inline-flex h-12 items-center gap-3 rounded-lg bg-gradient-to-r from-emerald-700 to-emerald-600 px-7 text-base font-semibold text-white shadow-lg shadow-emerald-900/15 transition hover:from-emerald-800 hover:to-emerald-700"
+            href={`/student/learning/${course.id}/lessons/${course.currentLessonId}`}
+            className="mt-8 inline-flex h-12 items-center gap-3 rounded-lg bg-emerald-600 px-7 text-base font-semibold text-white shadow-lg shadow-emerald-900/15 transition hover:bg-emerald-700"
           >
             <Play className="h-5 w-5 fill-current" />
             Continue Learning
@@ -375,37 +380,39 @@ function CoursesCard({ compact = false }: { compact?: boolean }) {
     <article className="rounded-xl border border-slate-100 bg-white p-6 shadow-[0_14px_32px_rgba(15,23,42,0.07)] md:p-8">
       <div className="mb-6 flex items-center justify-between">
         <h2 className="text-xl font-bold text-slate-950">Your Courses</h2>
-        <button className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">View all</button>
+        <Link href="/student/learning" className="text-sm font-semibold text-emerald-600 hover:text-emerald-700">
+          View all
+        </Link>
       </div>
 
       <div className={`grid gap-6 ${compact ? 'md:grid-cols-3' : 'sm:grid-cols-2 xl:grid-cols-3'}`}>
-        {studentCourseProgress.map((course) => {
-          const tone = getToneClasses(course.tone);
-
-          return (
-            <Link
-              key={course.title}
-              href={`/student/learning/${course.id}/lessons/stack-operations`}
-              className="overflow-hidden rounded-lg border border-slate-100 bg-white shadow-[0_10px_22px_rgba(15,23,42,0.06)]"
-            >
-              <div className={`flex h-28 items-center justify-center bg-gradient-to-br ${tone.gradient}`}>
-                <div className="relative flex h-16 w-16 items-center justify-center">
-                  <div className="absolute inset-0 rotate-[30deg] rounded-2xl bg-white/10" />
-                  <span className="relative text-2xl font-extrabold text-white">{course.icon}</span>
+        {studentCourseProgress.map((course) => (
+          <Link
+            key={course.title}
+            href={`/student/learning/${course.id}/lessons/${course.currentLessonId}`}
+            className="group overflow-hidden rounded-lg border border-slate-100 bg-white shadow-[0_10px_22px_rgba(15,23,42,0.06)] transition hover:-translate-y-0.5 hover:shadow-[0_14px_28px_rgba(15,23,42,0.1)]"
+          >
+            <div className="relative h-28 overflow-hidden bg-slate-100">
+              <Image
+                src={course.image}
+                alt=""
+                fill
+                sizes="(min-width: 768px) 220px, 100vw"
+                className="object-cover transition duration-300 group-hover:scale-[1.02]"
+              />
+            </div>
+            <div className="p-4">
+              <h3 className="truncate text-sm font-bold text-slate-950">{course.title}</h3>
+              <p className="mt-2 truncate text-xs font-medium text-slate-500">{course.currentLessonTitle}</p>
+              <div className="mt-4 flex items-center gap-4">
+                <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
+                  <div className="h-full rounded-full bg-emerald-600" style={{ width: `${course.progress}%` }} />
                 </div>
+                <span className="text-xs font-semibold text-emerald-700">{course.progress}%</span>
               </div>
-              <div className="p-4">
-                <h3 className="truncate text-sm font-bold text-slate-950">{course.title}</h3>
-                <div className="mt-6 flex items-center gap-4">
-                  <div className="h-2 flex-1 overflow-hidden rounded-full bg-slate-100">
-                    <div className={`h-full rounded-full ${tone.fill}`} style={{ width: `${course.progress}%` }} />
-                  </div>
-                  <span className="text-xs font-medium text-slate-600">{course.progress}%</span>
-                </div>
-              </div>
-            </Link>
-          );
-        })}
+            </div>
+          </Link>
+        ))}
       </div>
     </article>
   );

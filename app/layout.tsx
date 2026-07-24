@@ -1,5 +1,6 @@
 import './globals.css';
 import type { Metadata } from 'next';
+import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
   title: 'Tashkeel',
@@ -26,8 +27,8 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth" suppressHydrationWarning>
       <body className="font-sans" suppressHydrationWarning>
         {children}
+        <Toaster position="top-right" />
       </body>
     </html>
   );
 }
-

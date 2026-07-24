@@ -4,87 +4,49 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
+import axios from 'axios';
+import { ErrorMessage, Field, Form, Formik } from 'formik';
+import { useRouter } from 'next/navigation';
+import * as Yup from 'yup';
+import toast from 'react-hot-toast';
 
 import signInImage from '../../../public/assets/signing/Sign-In_Image.png';
 import Navbar from '@/components/sections/Navbar';
+import domain from '@/store/index';
+
+
+const SigninSchema = Yup.object({
+  identifier: Yup.string().trim().required('Username or email is required'),
+  password: Yup.string().required('Password is required'),
+});
+
+const initialValues = {
+  identifier: '',
+  password: '',
+};
 
 export default function StudentSignInPage() {
-  const [formData, setFormData] = useState({
-    email: '',
-    password: '',
-    rememberMe: false,
-  });
+  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const { name, value, type, checked } = e.target;
-    setFormData(prev => ({
-      ...prev,
-      [name]: type === 'checkbox' ? checked : value
-    }));
-    if (errors[name]) {
-      setErrors(prev => ({ ...prev, [name]: '' }));
-    }
-  };
-
-  const validateForm = () => {
-    const newErrors: Record<string, string> = {};
-
-    if (!formData.email.trim()) {
-      newErrors.email = 'Email is required';
-    } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = 'Please enter a valid email address';
-    }
-
-    if (!formData.password) {
-      newErrors.password = 'Password is required';
-    }
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    
-    if (!validateForm()) {
-      return;
-    }
-
-    setIsLoading(true);
-    setErrors({});
-
+  const handleSubmit = async (values: typeof initialValues) => {
+    const url = `${domain}api/auth/local`;
     try {
-      const response = await fetch('/api/auth/signin', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          rememberMe: formData.rememberMe,
-          userType: 'student',
-        }),
+      await axios.post(url, {
+        identifier: values.identifier.trim(),
+        password: values.password,
       });
+      toast.success('Welcome back!');
+      router.push('/student/dashboard');
 
-      const data = await response.json();
-
-      if (response.ok) {
-        localStorage.setItem('user', JSON.stringify(data.user));
-        window.location.href = '/student/dashboard';
-      } else {
-        setErrors({ submit: data.message || 'Invalid email or password' });
-      }
     } catch (error) {
-      setErrors({ submit: 'Network error. Please try again.' });
-    } finally {
-      setIsLoading(false);
+      console.log(error);
+      const message = axios.isAxiosError(error)
+        ? error.response?.data?.error?.message ?? 'Unable to sign in.'
+        : 'Unable to sign in.';
+      toast.error(message);
     }
   };
-
   return (
     <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] p-4 md:p-8">
       <Navbar />
@@ -99,21 +61,22 @@ export default function StudentSignInPage() {
           <h2 className="text-[42px] font-extrabold leading-[0.95] tracking-[-0.02em] text-[#0a1d4d]">Welcome Back!</h2>
           <p className="mt-2 text-sm text-slate-600">Sign in to continue your journey.</p>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+          <Formik initialValues={initialValues} validationSchema={SigninSchema} onSubmit={handleSubmit}>
+            {({ isSubmitting }) => (
+          <Form className="mt-6 space-y-4">
             <label className="block">
               <span className="mb-2 block text-xs font-semibold text-slate-700">Username or Email</span>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
-                  name="email"
-                  type="email"
-                  value={formData.email}
-                  onChange={handleChange}
-                  placeholder="Enter your username"
+                <Field
+                  name="identifier"
+                  id="identifier"
+                  type="text"
+                  placeholder="Enter your username or email"
                   className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white pl-9 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd]"
                 />
               </div>
-              {errors.email && <p className="mt-1 text-xs text-red-600">{errors.email}</p>}
+              <ErrorMessage name="identifier" component="p" className="mt-1 text-xs text-error" />
             </label>
 
             <label className="block">
@@ -125,11 +88,10 @@ export default function StudentSignInPage() {
               </div>
               <div className="relative">
                 <Lock className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-                <input
+                <Field
                   name="password"
+                  id="password"
                   type={showPassword ? 'text' : 'password'}
-                  value={formData.password}
-                  onChange={handleChange}
                   placeholder="********"
                   className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white pl-9 pr-11 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd]"
                 />
@@ -142,32 +104,19 @@ export default function StudentSignInPage() {
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
-              {errors.password && <p className="mt-1 text-xs text-red-600">{errors.password}</p>}
+              <ErrorMessage name="password" component="p" className="mt-1 text-xs text-error" />
             </label>
-
-            <label className="flex items-center gap-2 text-sm text-slate-600">
-              <input
-                name="rememberMe"
-                type="checkbox"
-                checked={formData.rememberMe}
-                onChange={handleChange}
-                className="h-4 w-4 rounded border-slate-300 text-[#1d4ed8] focus:ring-[#1d4ed8]"
-              />
-              Keep me signed in
-            </label>
-
-            {errors.submit && (
-              <div className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-600">{errors.submit}</div>
-            )}
 
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isSubmitting}
               className="mt-1 h-12 w-full rounded-full bg-[#1d4ed8] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
             >
-              {isLoading ? 'Signing In...' : 'Sign In'}
+              {isSubmitting ? 'Signing In...' : 'Sign In'}
             </button>
-          </form>
+          </Form>
+            )}
+          </Formik>
 
           <div className="mt-6 text-center">
             <p className="text-[11px] uppercase tracking-wide text-slate-500">Or continue with</p>

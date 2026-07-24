@@ -20,6 +20,14 @@ The authentication cookie is inaccessible to client-side JavaScript. It uses `Se
 
 The cookie contains the Strapi JWT. Future authenticated server routes can read it and attach it as a Bearer token when communicating with Strapi.
 
+## Reusable logout
+
+A role-neutral `POST /api/auth/logout` route clears the authentication cookie using the same name, path, and security attributes used at sign-in. Logout is handled by this server route because an `HttpOnly` cookie cannot and should not be removed with client-side JavaScript.
+
+A shared client logout function calls the route and redirects to a caller-provided destination. It does not contain student- or teacher-specific logic, so student and teacher shells can reuse it with their own sign-in destination.
+
+The first integration is the student shell. Both its sidebar logout button and its top-bar logout button beside the profile area call the same shared logout handler. During the request, repeated logout submissions are prevented. On success, the student is redirected to `/student/signin`. If the request fails, the user remains on the current page and receives a visible error instead of being shown as signed out while the cookie still exists.
+
 ## Error handling
 
 The Next.js route forwards a safe status and message for rejected Strapi credentials, blocked accounts, and unconfirmed accounts. Network or malformed upstream responses return a generic server error without exposing internal details.
@@ -28,7 +36,7 @@ The page displays the returned message in a form-level error alert. Field valida
 
 ## Scope
 
-This change updates only student sign-in and adds its server route. It preserves the existing page layout, password visibility control, social/school buttons, forgot-password link, and dashboard redirect. It does not add logout, route protection, token refresh, role authorization, or a general-purpose Strapi API proxy.
+This change updates student sign-in, adds the role-neutral authentication routes and shared logout client behavior, and connects both existing student logout controls. It preserves the existing sign-in layout, password visibility control, social/school buttons, forgot-password link, and dashboard redirect. It does not yet connect teacher UI to logout, or add route protection, token refresh, role authorization, or a general-purpose Strapi API proxy.
 
 ## Verification
 
@@ -38,4 +46,7 @@ Verification covers:
 - The route sends Strapi the required `identifier` and `password` fields.
 - Successful authentication sets an HttpOnly cookie with the agreed lifetime behavior.
 - Failed authentication does not set a cookie and returns a safe error.
+- Logout clears the authentication cookie with matching cookie attributes.
+- Both student logout controls use the shared handler, prevent duplicate submissions, and redirect to student sign-in after success.
+- A failed logout keeps the user on the current page and displays an error.
 - Lint and production build complete successfully.

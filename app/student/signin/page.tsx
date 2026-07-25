@@ -38,7 +38,6 @@ export default function StudentSignInPage() {
       });
       toast.success('Welcome back!');
       router.push('/student/dashboard');
-
     } catch (error) {
       console.log(error);
       const message = axios.isAxiosError(error)

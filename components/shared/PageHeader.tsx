@@ -8,13 +8,13 @@ interface PageHeaderProps {
 
 export default function PageHeader({ title, subtitle, actions }: PageHeaderProps) {
   return (
-    <header className="bg-white shadow-sm border-b p-6">
-      <div className="flex items-center justify-between gap-4">
+    <header className={'border-b bg-white p-4 shadow-sm sm:p-6'}>
+      <div className={'flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center'}>
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">{title}</h1>
-          {subtitle ? <p className="text-gray-600">{subtitle}</p> : null}
+          <h1 className={'text-2xl font-bold text-gray-900'}>{title}</h1>
+          {subtitle ? <p className={'mt-1 text-gray-600'}>{subtitle}</p> : null}
         </div>
-        {actions ? <div>{actions}</div> : null}
+        {actions ? <div className={'flex w-full flex-wrap items-center gap-2 sm:w-auto'}>{actions}</div> : null}
       </div>
     </header>
   );

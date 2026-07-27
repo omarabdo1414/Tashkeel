@@ -2,13 +2,15 @@ import { ReactNode } from 'react';
 import Link from 'next/link';
 import { Code } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
 import { NavItem } from '@/types/common';
 
 interface SidebarNavProps {
   accent: 'green' | 'orange';
   activeTab: string;
   items: NavItem[];
-  onTabChange: (tab: string) => void;
+  onTabChange?: (tab: string) => void;
+  onNavigate?: () => void;
   profile: ReactNode;
   onSignOut: () => void;
   onSettings: () => void;
@@ -32,6 +34,7 @@ export default function SidebarNav({
   activeTab,
   items,
   onTabChange,
+  onNavigate,
   profile,
   onSignOut,
   onSettings,
@@ -39,43 +42,86 @@ export default function SidebarNav({
   const styles = accentStyles[accent];
 
   return (
-    <div className={`fixed left-0 top-0 z-40 h-full w-64 overflow-y-auto border-r bg-white shadow-lg ${styles.border}`}>
-      <div className="p-6">
-        <Link href="/" className="mb-8 flex items-center space-x-2">
-          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-green-600 to-green-700">
-            <Code className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-xl font-bold text-gray-900">EDS</span>
+    <aside
+      className={cn('relative flex h-full w-64 flex-col border-r bg-white shadow-lg', styles.border)}
+      aria-label={'Dashboard sidebar'}
+    >
+      <div className={'flex-1 overflow-y-auto p-6 pb-28'}>
+        <Link href={'/'} className={'mb-8 flex items-center space-x-2'} onClick={onNavigate}>
+          <span className={'flex h-8 w-8 items-center justify-center rounded-lg bg-green-700'}>
+            <Code className={'h-5 w-5 text-white'} aria-hidden={'true'} />
+          </span>
+          <span className={'text-xl font-bold text-gray-900'}>EDS</span>
         </Link>
+        <div className={'mb-8'}>{profile}</div>
+        <nav className={'mb-8 space-y-2'} aria-label={'Primary navigation'}>
+          {items.map((item) => {
+            const isActive = activeTab === item.id;
+            if (!item.href) {
+              return (
+                <button
+                  key={item.id}
+                  type={'button'}
+                  aria-current={isActive ? 'page' : undefined}
+                  className={cn(
+                    'flex w-full items-center space-x-3 rounded-lg px-4 py-3 text-left transition-colors',
+                    isActive ? styles.active : 'text-gray-600 hover:bg-gray-50',
+                  )}
+                  onClick={() => {
+                    onTabChange?.(item.id);
+                    onNavigate?.();
+                  }}
+                >
+                  <item.icon className={'h-5 w-5'} aria-hidden={'true'} />
+                  <span className={'font-medium'}>{item.label}</span>
+                </button>
+              );
+            }
 
-        <div className="mb-8">{profile}</div>
-
-        <nav className="mb-8 space-y-2">
-          {items.map((item) => (
-            <button
-              key={item.id}
-              onClick={() => onTabChange(item.id)}
-              className={`w-full rounded-lg px-4 py-3 text-left transition-colors flex items-center space-x-3 ${
-                activeTab === item.id ? styles.active : 'text-gray-600 hover:bg-gray-50'
-              }`}
-            >
-              <item.icon className="h-5 w-5" />
-              <span className="font-medium">{item.label}</span>
-            </button>
-          ))}
+            return (
+              <Link
+                key={item.id}
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                className={cn(
+                  'flex w-full items-center space-x-3 rounded-lg px-4 py-3 text-left transition-colors',
+                  isActive ? styles.active : 'text-gray-600 hover:bg-gray-50',
+                )}
+                onClick={() => {
+                  onTabChange?.(item.id);
+                  onNavigate?.();
+                }}
+              >
+                <item.icon className={'h-5 w-5'} aria-hidden={'true'} />
+                <span className={'font-medium'}>{item.label}</span>
+              </Link>
+            );
+          })}
         </nav>
       </div>
-
-      <div className={`absolute bottom-0 left-0 right-0 border-t bg-white p-6 ${styles.border}`}>
-        <div className="space-y-2">
-          <Button variant="ghost" size="sm" className={`w-full justify-start ${styles.hover}`} onClick={onSettings}>
+      <footer
+        className={cn('absolute inset-x-0 bottom-0 border-t bg-white p-6', styles.border)}
+        aria-label={'Account actions'}
+      >
+        <div className={'space-y-2'}>
+          <Button
+            variant={'ghost'}
+            size={'sm'}
+            className={cn('w-full justify-start', styles.hover)}
+            onClick={onSettings}
+          >
             Settings
           </Button>
-          <Button variant="ghost" size="sm" className="w-full justify-start hover:text-red-600" onClick={onSignOut}>
+          <Button
+            variant={'ghost'}
+            size={'sm'}
+            className={'w-full justify-start hover:text-red-600'}
+            onClick={onSignOut}
+          >
             Sign Out
           </Button>
         </div>
-      </div>
-    </div>
+      </footer>
+    </aside>
   );
 }

@@ -1,4 +1,4 @@
-﻿export type TeacherNavigationHref =
+export type TeacherNavigationHref =
   | '/teacher/dashboard'
   | '/teacher/classes'
   | '/teacher/profile'

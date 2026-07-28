@@ -1,4 +1,4 @@
-﻿import type { TeacherWorkspaceFixture } from '../types/teacher';
+import type { TeacherWorkspaceFixture } from '../types/teacher';
 
 const learners = [
   {

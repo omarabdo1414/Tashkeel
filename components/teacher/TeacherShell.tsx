@@ -8,7 +8,6 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
-  ClipboardCheck,
   FileBarChart2,
   FolderKanban,
   Home,
@@ -88,7 +87,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
 
       <section className="min-h-screen lg:pl-[260px]">
         <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#fbfbf9]/95 backdrop-blur lg:border-b-0">
-          <div className="mx-auto flex h-18 max-w-[1460px] items-center justify-between px-4 sm:px-6 lg:h-22 lg:px-10">
+          <div className="mx-auto flex h-[72px] max-w-[1460px] items-center justify-between px-4 sm:px-6 lg:h-[88px] lg:px-10">
             <MobileNavigation
               identity={identity}
               pathname={pathname}
@@ -130,7 +129,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-red-200 hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
+                className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 {isLoggingOut ? 'Signing out…' : 'Logout'}
@@ -141,7 +140,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
 
         {logoutError && (
           <div className="mx-auto max-w-[1460px] px-4 pt-4 sm:px-6 lg:px-10">
-            <p role="alert" aria-live="assertive" className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800">
+            <p role="alert" aria-live="assertive" className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-medium text-orange-900">
               {logoutError}
             </p>
           </div>
@@ -197,7 +196,7 @@ function MobileNavigation({
               type="button"
               onClick={onLogout}
               disabled={isLoggingOut}
-              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               {isLoggingOut ? 'Signing out…' : 'Logout'}
@@ -239,7 +238,7 @@ function TeacherSidebar({
           type="button"
           onClick={onLogout}
           disabled={isLoggingOut}
-          className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-red-50 hover:text-red-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-red-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           {isLoggingOut ? 'Signing out…' : 'Logout'}

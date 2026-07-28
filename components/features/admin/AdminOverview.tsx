@@ -1,12 +1,12 @@
 import Link from 'next/link';
 import { Activity, BookOpen, ClipboardCheck, GraduationCap, ShieldAlert, UserCheck, UserRound, Users } from 'lucide-react';
-import { Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import OperationalState from '@/components/shared/OperationalState';
 import StatCard from '@/components/shared/StatCard';
 import { getStatusPresentation } from '@/lib/dashboard/status';
 import { dashboardService } from '@/lib/dashboard/service';
+import AdminActivityCharts from './AdminActivityCharts';
 
 const toneClasses = {
   neutral: 'border-slate-200 bg-slate-100 text-slate-700',
@@ -26,9 +26,6 @@ export default async function AdminOverview() {
     return <OperationalState kind={'error'} title={'Dashboard data is unavailable'} message={'We could not load the platform overview. Please refresh and try again.'} />;
   }
 
-  const latestSignups = overview.signupActivity.at(-1)?.value ?? 0;
-  const latestEnrollments = overview.enrollmentActivity.at(-1)?.value ?? 0;
-
   return (
       <div className={'space-y-6'}>
         <section className={'grid gap-4 sm:grid-cols-2 xl:grid-cols-4'} aria-label={'Platform metrics'}>
@@ -42,52 +39,10 @@ export default async function AdminOverview() {
           <StatCard label={'Open reports'} value={overview.openReports} icon={ShieldAlert} iconBgClass={'bg-red-100'} iconClass={'text-red-700'} />
         </section>
 
-        <section className={'grid gap-6 xl:grid-cols-2'} aria-label={'Platform activity charts'}>
-          <Card className={'rounded-lg'}>
-            <CardHeader>
-              <CardTitle className={'text-base'}>Signup activity</CardTitle>
-              <p className={'text-sm text-muted-foreground'}>Latest period: {latestSignups} new signups.</p>
-            </CardHeader>
-            <CardContent>
-              <div className={'h-64'} role={'img'} aria-label={`Signup activity chart. Latest period has ${latestSignups} new signups.`}>
-                <ResponsiveContainer width={'100%'} height={'100%'}>
-                  <AreaChart data={overview.signupActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                    <defs>
-                      <linearGradient id={'admin-signups'} x1={'0'} y1={'0'} x2={'0'} y2={'1'}>
-                        <stop offset={'5%'} stopColor={'#15803d'} stopOpacity={0.25} />
-                        <stop offset={'95%'} stopColor={'#15803d'} stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid strokeDasharray={'3 3'} vertical={false} />
-                    <XAxis dataKey={'date'} tickFormatter={formatDate} tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-                    <Tooltip labelFormatter={formatDate} />
-                    <Area type={'monotone'} dataKey={'value'} stroke={'#15803d'} strokeWidth={2} fill={'url(#admin-signups)'} />
-                  </AreaChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-          <Card className={'rounded-lg'}>
-            <CardHeader>
-              <CardTitle className={'text-base'}>Enrollment activity</CardTitle>
-              <p className={'text-sm text-muted-foreground'}>Latest period: {latestEnrollments} enrollments.</p>
-            </CardHeader>
-            <CardContent>
-              <div className={'h-64'} role={'img'} aria-label={`Enrollment activity chart. Latest period has ${latestEnrollments} enrollments.`}>
-                <ResponsiveContainer width={'100%'} height={'100%'}>
-                  <BarChart data={overview.enrollmentActivity} margin={{ top: 8, right: 8, left: -20, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray={'3 3'} vertical={false} />
-                    <XAxis dataKey={'date'} tickFormatter={formatDate} tickLine={false} axisLine={false} />
-                    <YAxis allowDecimals={false} tickLine={false} axisLine={false} />
-                    <Tooltip labelFormatter={formatDate} />
-                    <Bar dataKey={'value'} fill={'#ea580c'} radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </CardContent>
-          </Card>
-        </section>
+        <AdminActivityCharts
+          signupActivity={overview.signupActivity}
+          enrollmentActivity={overview.enrollmentActivity}
+        />
 
         <section className={'grid gap-6 xl:grid-cols-[1.2fr_0.8fr]'}>
           <Card className={'rounded-lg'}>

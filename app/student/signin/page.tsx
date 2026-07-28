@@ -30,21 +30,27 @@ export default function StudentSignInPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async (values: typeof initialValues) => {
+    
     const url = `${domain}api/auth/local`;
-    try {
       await axios.post(url, {
         identifier: values.identifier.trim(),
         password: values.password,
-      });
-      toast.success('Welcome back!');
-      router.push('/student/dashboard');
-    } catch (error) {
-      console.log(error);
-      const message = axios.isAxiosError(error)
-        ? error.response?.data?.error?.message ?? 'Unable to sign in.'
-        : 'Unable to sign in.';
-      toast.error(message);
-    }
+        populate: "*"
+      }).then((res) => {
+        console.log(res);
+        const user = res.data.user;
+        console.log(user.system_role);
+        if (user.system_role === "Student" || user.system_role === "App Admin") {
+          router.push('/student/dashboard');
+          toast.success('Welcome back!');
+        }
+      }).catch((error) => {
+        console.log(error);
+        const message = axios.isAxiosError(error)
+          ? error.response?.data?.error?.message ?? 'Unable to sign in.'
+          : 'Unable to sign in.';
+        toast.error(message);
+      })
   };
   return (
     <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] p-4 md:p-8">

@@ -203,14 +203,14 @@ try {
     }]);
   });
 
-  test('returns a safe role-aware session from the HttpOnly cookie', async () => {
+  test('uses the default Strapi users-me endpoint for a safe Admin session', async () => {
     const originalFetch = globalThis.fetch;
     const originalStrapiUrl = process.env.STRAPI_URL;
     process.env.STRAPI_URL = 'https://strapi.example.test';
     globalThis.fetch = async (url, init) => {
-      assert.equal(url, 'https://strapi.example.test/api/auth/safe-current-user');
+      assert.equal(url, 'https://strapi.example.test/api/users/me');
       assert.equal(init.headers.Authorization, 'Bearer cookie-token');
-      return Response.json({ data: { id: 'admin-1', displayName: 'Admin Amina', system_role: 'App Admin' } });
+      return Response.json({ id: 'admin-1', username: 'Admin Amina', system_role: 'App Admin', blocked: false });
     };
 
     try {

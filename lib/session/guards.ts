@@ -89,7 +89,7 @@ export async function getDashboardSession(signInPath = '/student/signin'): Promi
   }
 
   const response = await fetch(
-    `${baseUrl.replace(/\/$/, '')}${process.env.DASHBOARD_SAFE_CURRENT_USER_PATH ?? '/api/auth/safe-current-user'}`,
+    `${baseUrl.replace(/\/$/, '')}${process.env.DASHBOARD_SAFE_CURRENT_USER_PATH ?? '/api/users/me'}`,
     {
       headers: { Authorization: `Bearer ${token}` },
       cache: 'no-store',

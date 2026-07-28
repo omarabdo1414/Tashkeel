@@ -73,13 +73,13 @@ function normalizeSession(candidate: SafeSessionCandidate): SafeSession {
 }
 
 /** Retrieves and normalizes the safe current-user response without exposing a JWT. */
-export async function getDashboardSession(): Promise<SafeSession> {
+export async function getDashboardSession(signInPath = '/student/signin'): Promise<SafeSession> {
   const cookieStore = await cookies();
   const cookieName = process.env.DASHBOARD_SESSION_COOKIE_NAME ?? 'jwt';
   const token = cookieStore.get(cookieName)?.value;
 
   if (!token) {
-    redirect('/student/signin');
+    redirect(signInPath);
   }
 
   const baseUrl = process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL;
@@ -96,7 +96,7 @@ export async function getDashboardSession(): Promise<SafeSession> {
   );
 
   if (response.status === 401) {
-    redirect('/student/signin');
+    redirect(signInPath);
   }
 
   if (!response.ok) {
@@ -115,9 +115,10 @@ export async function getDashboardSession(): Promise<SafeSession> {
 /** Redirects only unauthenticated requests; inactive and wrong-role sessions are forbidden. */
 export async function requireDashboardRole(
   roles: ApplicationRole[],
-  sessionOverride?: SafeSessionCandidate
+  sessionOverride?: SafeSessionCandidate,
+  signInPath = '/student/signin'
 ): Promise<SafeSession> {
-  const session = normalizeSession(sessionOverride ?? (await getDashboardSession()));
+  const session = normalizeSession(sessionOverride ?? (await getDashboardSession(signInPath)));
 
   if (session.status !== 'ACTIVE' || !roles.includes(session.role)) {
     throw new ForbiddenDashboardError();

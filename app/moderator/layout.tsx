@@ -7,7 +7,7 @@ interface ModeratorLayoutProps {
 }
 
 export default async function ModeratorLayout({ children }: ModeratorLayoutProps) {
-  const session = await requireDashboardRole(['MODERATOR']);
+  const session = await requireDashboardRole(['MODERATOR'], undefined, '/moderator/signin');
 
   return (
     <ModeratorWorkspaceShell displayName={session.displayName} header={null}>

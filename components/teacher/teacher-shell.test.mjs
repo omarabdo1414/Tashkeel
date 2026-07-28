@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
@@ -6,6 +6,7 @@ import { fileURLToPath } from 'node:url';
 
 const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const source = readFileSync(join(repositoryRoot, 'components/teacher/TeacherShell.tsx'), 'utf8');
+const statesSource = readFileSync(join(repositoryRoot, 'components/teacher/TeacherWorkspaceStates.tsx'), 'utf8');
 
 test('keeps the instructor shell independent, accessible, and role branded', () => {
   assert.match(source, /Tashkeel_Logo-removebg-preview\.png/);
@@ -23,4 +24,15 @@ test('keeps the instructor shell independent, accessible, and role branded', () 
   assert.match(source, /identity\.initials/);
   assert.match(source, /fetch\(['"]\/api\/auth\/logout['"], \{ method: ['"]POST['"] \}\)/);
   assert.match(source, /router\.replace\(['"]\/teacher\/signin['"]\)/);
+});
+
+test('uses calm recovery styling for ordinary workspace failures', () => {
+  assert.match(source, /role="alert" aria-live="assertive" className="rounded-xl border border-amber-200 bg-amber-50/);
+  assert.doesNotMatch(source, /red-/);
+  assert.match(source, /h-\[72px\]/);
+  assert.match(source, /lg:h-\[88px\]/);
+  assert.doesNotMatch(source, /\bh-18\b|\blg:h-22\b|ClipboardCheck/);
+  assert.match(statesSource, /border-amber-200/);
+  assert.match(statesSource, /bg-amber-50/);
+  assert.doesNotMatch(statesSource, /red-/);
 });

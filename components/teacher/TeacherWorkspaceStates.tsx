@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { AlertTriangle, RefreshCw, Sparkles } from 'lucide-react';
 
@@ -55,8 +55,8 @@ export function TeacherEmptyState({
 
 export function TeacherErrorState({ reset }: { reset: () => void }) {
   return (
-    <section className="rounded-2xl border border-orange-200 bg-white px-6 py-16 text-center">
-      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-orange-50 text-orange-700">
+    <section className="rounded-2xl border border-amber-200 bg-white px-6 py-16 text-center">
+      <span className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-amber-50 text-amber-700">
         <AlertTriangle className="h-6 w-6" aria-hidden="true" />
       </span>
       <h2 className="mt-5 text-lg font-bold text-slate-900">This page could not load</h2>

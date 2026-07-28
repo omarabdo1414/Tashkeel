@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import Image from 'next/image';
 import Link from 'next/link';
@@ -129,7 +129,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
                 type="button"
                 onClick={handleLogout}
                 disabled={isLoggingOut}
-                className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-orange-200 hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
+                className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
               >
                 <LogOut className="h-4 w-4" aria-hidden="true" />
                 {isLoggingOut ? 'Signing out…' : 'Logout'}
@@ -140,7 +140,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
 
         {logoutError && (
           <div className="mx-auto max-w-[1460px] px-4 pt-4 sm:px-6 lg:px-10">
-            <p role="alert" aria-live="assertive" className="rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm font-medium text-orange-900">
+            <p role="alert" aria-live="assertive" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
               {logoutError}
             </p>
           </div>
@@ -196,7 +196,7 @@ function MobileNavigation({
               type="button"
               onClick={onLogout}
               disabled={isLoggingOut}
-              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               {isLoggingOut ? 'Signing out…' : 'Logout'}
@@ -238,7 +238,7 @@ function TeacherSidebar({
           type="button"
           onClick={onLogout}
           disabled={isLoggingOut}
-          className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-orange-50 hover:text-orange-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           {isLoggingOut ? 'Signing out…' : 'Logout'}

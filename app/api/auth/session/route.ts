@@ -1,7 +1,8 @@
-﻿import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse } from 'next/server';
 
 import { dashboardPathForRole, safeAuthenticatedUser, unwrapAuthPayload } from '../../../../lib/session/auth';
 import { sessionCookieName } from '../../../../lib/session/cookie';
+import { getStrapiBaseUrl } from '../../../../lib/session/strapi';
 
 function sessionError(status: number, message: string) {
   return NextResponse.json({ message }, { status });
@@ -11,7 +12,7 @@ export async function GET(request: NextRequest) {
   const token = request.cookies.get(sessionCookieName())?.value;
   if (!token) return sessionError(401, 'Sign in is required.');
 
-  const baseUrl = process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL;
+  const baseUrl = getStrapiBaseUrl();
   if (!baseUrl) return sessionError(500, 'Unable to verify the session.');
 
   let upstream: Response;

@@ -1,7 +1,8 @@
-﻿import { NextResponse } from 'next/server';
+import { NextResponse } from 'next/server';
 
 import { dashboardPathForRole, safeAuthenticatedUser, unwrapAuthPayload } from '../../../../lib/session/auth';
 import { sessionCookieName, sessionCookieOptions } from '../../../../lib/session/cookie';
+import { getStrapiBaseUrl } from '../../../../lib/session/strapi';
 
 type SignInRequest = {
   identifier?: unknown;
@@ -36,7 +37,7 @@ export async function POST(request: Request) {
   const input = credentials(payload);
   if (!input) return signInError(400, 'Enter your identifier and password.');
 
-  const baseUrl = process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL;
+  const baseUrl = getStrapiBaseUrl();
   if (!baseUrl) return signInError(500, 'Unable to sign in. Please try again.');
 
   let upstream: Response;

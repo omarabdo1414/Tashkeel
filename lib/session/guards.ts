@@ -2,6 +2,7 @@ import 'server-only';
 
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
+import { getStrapiBaseUrl } from './strapi';
 import {
   type AccountStatus,
   type ApplicationRole,
@@ -82,7 +83,7 @@ export async function getDashboardSession(signInPath = '/student/signin'): Promi
     redirect(signInPath);
   }
 
-  const baseUrl = process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL;
+  const baseUrl = getStrapiBaseUrl();
   if (!baseUrl) {
     throw new Error('STRAPI_URL is required to retrieve the dashboard session.');
   }

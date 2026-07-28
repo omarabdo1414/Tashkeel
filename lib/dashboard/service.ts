@@ -1,6 +1,7 @@
 import 'server-only';
 
 import { cookies } from 'next/headers';
+import { getStrapiBaseUrl } from '../session/strapi';
 import type {
   AccountStatus,
   AdminOverview,
@@ -93,7 +94,7 @@ function queryString(query: object): string {
 }
 
 async function request(path: string, init?: RequestInit): Promise<unknown> {
-  const baseUrl = process.env.STRAPI_URL ?? process.env.NEXT_PUBLIC_STRAPI_URL;
+  const baseUrl = getStrapiBaseUrl();
   if (!baseUrl) throw new Error('STRAPI_URL is required for dashboard data requests.');
   const cookieStore = await cookies();
   const token = cookieStore.get(process.env.DASHBOARD_SESSION_COOKIE_NAME ?? 'jwt')?.value;

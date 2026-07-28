@@ -30,12 +30,16 @@ try {
       join(repositoryRoot, 'app/api/auth/session/route.ts'),
       join(repositoryRoot, 'lib/session/auth.ts'),
       join(repositoryRoot, 'lib/session/cookie.ts'),
+      join(repositoryRoot, 'lib/session/strapi.ts'),
       join(repositoryRoot, 'types/dashboard.ts'),
     ],
     { cwd: repositoryRoot, stdio: 'pipe' }
   );
 
-  const nextDirectory = join(outputDirectory, 'node_modules', 'next');
+  const modulesDirectory = join(outputDirectory, 'node_modules');
+  mkdirSync(join(modulesDirectory, 'server-only'), { recursive: true });
+  writeFileSync(join(modulesDirectory, 'server-only', 'index.js'), '');
+  const nextDirectory = join(modulesDirectory, 'next');
   mkdirSync(nextDirectory, { recursive: true });
   writeFileSync(
     join(nextDirectory, 'server.js'),
@@ -111,10 +115,77 @@ try {
     } finally {
       globalThis.fetch = originalFetch;
       process.env.STRAPI_URL = originalStrapiUrl;
-      process.env.NODE_ENV = originalNodeEnv;
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
     }
   });
 
+  test('uses the development localhost fallback for Strapi sign-in', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalStrapiUrl = process.env.STRAPI_URL;
+    const originalPublicStrapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
+    const originalNodeEnv = process.env.NODE_ENV;
+    delete process.env.STRAPI_URL;
+    delete process.env.NEXT_PUBLIC_STRAPI_URL;
+    process.env.NODE_ENV = 'development';
+    globalThis.fetch = async (url) => {
+      assert.equal(url, 'http://localhost:1337/api/auth/local');
+      return Response.json({
+        jwt: 'server-only-token',
+        user: { id: 45, username: 'Admin Amina', system_role: 'App Admin' },
+      });
+    };
+
+    try {
+      const response = await signin.POST(
+        new Request('http://localhost/api/auth/signin', {
+          method: 'POST',
+          body: JSON.stringify({ identifier: 'admin@example.test', password: 'secret' }),
+        })
+      );
+
+      assert.equal(response.status, 200);
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalStrapiUrl === undefined) delete process.env.STRAPI_URL;
+      else process.env.STRAPI_URL = originalStrapiUrl;
+      if (originalPublicStrapiUrl === undefined) delete process.env.NEXT_PUBLIC_STRAPI_URL;
+      else process.env.NEXT_PUBLIC_STRAPI_URL = originalPublicStrapiUrl;
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
+
+  test('returns a generic 500 when production Strapi configuration is missing', async () => {
+    const originalFetch = globalThis.fetch;
+    const originalStrapiUrl = process.env.STRAPI_URL;
+    const originalPublicStrapiUrl = process.env.NEXT_PUBLIC_STRAPI_URL;
+    const originalNodeEnv = process.env.NODE_ENV;
+    delete process.env.STRAPI_URL;
+    delete process.env.NEXT_PUBLIC_STRAPI_URL;
+    process.env.NODE_ENV = 'production';
+    globalThis.fetch = async () => { throw new Error('fetch must not be called without production configuration'); };
+
+    try {
+      const response = await signin.POST(
+        new Request('http://localhost/api/auth/signin', {
+          method: 'POST',
+          body: JSON.stringify({ identifier: 'admin@example.test', password: 'secret' }),
+        })
+      );
+
+      assert.equal(response.status, 500);
+      assert.deepEqual(await response.json(), { message: 'Unable to sign in. Please try again.' });
+    } finally {
+      globalThis.fetch = originalFetch;
+      if (originalStrapiUrl === undefined) delete process.env.STRAPI_URL;
+      else process.env.STRAPI_URL = originalStrapiUrl;
+      if (originalPublicStrapiUrl === undefined) delete process.env.NEXT_PUBLIC_STRAPI_URL;
+      else process.env.NEXT_PUBLIC_STRAPI_URL = originalPublicStrapiUrl;
+      if (originalNodeEnv === undefined) delete process.env.NODE_ENV;
+      else process.env.NODE_ENV = originalNodeEnv;
+    }
+  });
   test('clears the same session cookie on logout', async () => {
     const response = await logout.POST();
 

@@ -7,6 +7,7 @@ const source = readFileSync(new URL('./AdminWorkspace.tsx', import.meta.url), 'u
 test('applies the Tashkeel reference workspace only to the dashboard route', () => {
   assert.match(source, /pathname === '\/admin\/dashboard'/);
   assert.match(source, /Tashkeel_Logo-removebg-preview\.png/);
+  assert.match(source, />TASHKEEL<\/span>/);
   assert.match(source, /Welcome back/);
   assert.match(source, /what(?:&apos;|')s happening in your platform today/);
   assert.match(source, /Search anything/);

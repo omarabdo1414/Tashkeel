@@ -82,15 +82,16 @@ function ReferenceSidebar({ pathname, onNavigate, onSettings, onSignOut }: Refer
   return (
     <aside className={'flex h-full w-64 flex-col border-r border-base-300 bg-base-100'} aria-label={'Admin dashboard navigation'}>
       <div className={'flex min-h-24 items-center px-6'}>
-        <Link href={'/'} onClick={onNavigate} aria-label={'Tashkeel home'}>
+        <Link href={'/'} onClick={onNavigate} aria-label={'Tashkeel home'} className={'flex items-center gap-2'}>
           <Image
             src={'/Tashkeel_Logo-removebg-preview.png'}
-            alt={'Tashkeel'}
-            width={150}
+            alt={''}
+            width={42}
             height={42}
-            className={'h-auto w-36 object-contain'}
+            className={'h-10 w-10 object-contain'}
             priority
           />
+          <span className={'text-xl font-black tracking-tight'}>TASHKEEL</span>
         </Link>
       </div>
 

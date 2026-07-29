@@ -11,7 +11,7 @@ test('keeps Recharts behind the AdminOverview client-component boundary', () => 
   assert.match(overview, /from ['\"]\.\/AdminActivityCharts['\"]/);
   assert.match(
     overview,
-    /<AdminActivityCharts\s+signupActivity=\{overview\.signupActivity\}\s+enrollmentActivity=\{overview\.enrollmentActivity\}\s*\/>/
+    /<AdminActivityCharts\s+trends=\{adminDashboardMock\.trends\}\s+roles=\{adminDashboardMock\.roles\}\s*\/>/
   );
 
   const charts = read('components/features/admin/AdminActivityCharts.tsx');

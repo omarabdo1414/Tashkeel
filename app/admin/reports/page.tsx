@@ -1,14 +1,11 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import AdminReportsOverview from '@/components/features/admin/AdminReportsOverview';
+import { adminPreviewFixtures } from '@/lib/admin/fixtures';
 
 export default function AdminReportsPage() {
   return (
-    <RoutePlaceholder
-      area="Admin"
-      title="Reports"
-      route="/admin/reports"
-      componentName="AdminReportsPage"
-      description="Analyze platform metrics, learning progress, feedback, and revenue reports."
-      backHref="/admin"
+    <AdminReportsOverview
+      summaries={adminPreviewFixtures.reportSummaries}
+      trend={adminPreviewFixtures.reportTrend}
     />
   );
 }

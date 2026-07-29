@@ -1,14 +1,6 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import AdminPayrollOverview from '@/components/features/admin/AdminPayrollOverview';
+import { adminPreviewFixtures } from '@/lib/admin/fixtures';
 
 export default function AdminPayrollPage() {
-  return (
-    <RoutePlaceholder
-      area="Admin"
-      title="Payroll"
-      route="/admin/payroll"
-      componentName="AdminPayrollPage"
-      description="Review teacher payout records, payment status, hours, and payroll exports."
-      backHref="/admin"
-    />
-  );
+  return <AdminPayrollOverview payouts={adminPreviewFixtures.payroll} />;
 }

@@ -66,8 +66,10 @@ async function UsersContent({ searchParams }: AdminUsersPageProps) {
 
 export default function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
   return (
-    <Suspense fallback={<OperationalState kind={'loading'} label={'Loading application users...'} />}>
-      <UsersContent searchParams={searchParams} />
-    </Suspense>
+    <div className={'min-w-0'}>
+      <Suspense fallback={<OperationalState kind={'loading'} label={'Loading application users...'} />}>
+        <UsersContent searchParams={searchParams} />
+      </Suspense>
+    </div>
   );
 }

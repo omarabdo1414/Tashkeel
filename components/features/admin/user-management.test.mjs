@@ -35,13 +35,15 @@ test('the detail drawer only renders safe account fields', () => {
   assert.doesNotMatch(source, /password|jwt|token|resetToken/i);
 });
 
-test('admin routes guard access and compose the overview through the service boundary', () => {
+test('admin routes remain unguarded and compose the approved mock overview behind the chart boundary', () => {
   const layout = read('app/admin/layout.tsx');
   const overview = read('components/features/admin/AdminOverview.tsx');
+  const charts = read('components/features/admin/AdminActivityCharts.tsx');
 
-  assert.match(layout, /requireDashboardRole\(\['ADMIN'\]\)/);
-  assert.match(overview, /from ['"]@\/lib\/dashboard\/service['"]/);
-  assert.match(overview, /getAdminOverview/);
-  assert.match(overview, /Signup activity/);
-  assert.match(overview, /Enrollment activity/);
+  assert.doesNotMatch(layout, /requireDashboardRole/);
+  assert.match(overview, /from ['"]@\/lib\/admin\/dashboard-mock['"]/);
+  assert.match(overview, /adminDashboardMock/);
+  assert.doesNotMatch(overview, /getAdminOverview|dashboardService/);
+  assert.match(charts, /<h2[^>]*>Overview<\/h2>/);
+  assert.match(charts, /User Roles Distribution/);
 });

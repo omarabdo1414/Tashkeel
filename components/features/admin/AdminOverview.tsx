@@ -22,6 +22,7 @@ import type {
   AdminDashboardMetric,
 } from '@/types/admin-dashboard';
 import AdminActivityCharts from './AdminActivityCharts';
+import AdminPageHeading from './AdminPageHeading';
 
 const metricIcons: Record<AdminDashboardMetric['icon'], LucideIcon> = {
   courses: BookOpen,
@@ -202,7 +203,12 @@ function RecentActivities() {
 
 export default function AdminOverview() {
   return (
-    <div className={'space-y-5'}>
+    <div className={'space-y-6'}>
+      <AdminPageHeading
+        eyebrow={'Platform command center'}
+        title={'Welcome back, Admin'}
+        description={'Track learning operations, people, and platform performance.'}
+      />
       <section className={'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'} aria-label={'Platform metrics'}>
         {adminDashboardMock.metrics.map((metric) => <MetricCard key={metric.id} metric={metric} />)}
       </section>

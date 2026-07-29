@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { ChevronLeft, ChevronRight, Eye, Search, ShieldAlert, UserCog } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import {
@@ -24,6 +23,8 @@ import {
 } from '@/components/ui/table';
 import OperationalState from '@/components/shared/OperationalState';
 import ReasonDialog from '@/components/shared/ReasonDialog';
+import AdminPageHeading from '@/components/features/admin/AdminPageHeading';
+import AdminStatusBadge from '@/components/features/admin/AdminStatusBadge';
 import UserDetailDrawer from '@/components/features/admin/UserDetailDrawer';
 import type { ApplicationRole, AccountStatus, DashboardUser, ListUsersQuery, PaginatedResult } from '@/types/dashboard';
 
@@ -51,11 +52,14 @@ const roleLabels: Record<ApplicationRole, string> = {
   TUTOR: 'Tutor',
 };
 
-const statusStyles: Record<AccountStatus, string> = {
-  ACTIVE: 'border-green-200 bg-green-50 text-green-800',
-  DISABLED: 'border-slate-200 bg-slate-100 text-slate-700',
-  PENDING: 'border-orange-200 bg-orange-50 text-orange-800',
-  SUSPENDED: 'border-red-200 bg-red-50 text-red-800',
+const statusDetails: Record<
+  AccountStatus,
+  { label: string; tone: 'neutral' | 'success' | 'warning' | 'error' }
+> = {
+  ACTIVE: { label: 'Active', tone: 'success' },
+  DISABLED: { label: 'Disabled', tone: 'neutral' },
+  PENDING: { label: 'Pending', tone: 'warning' },
+  SUSPENDED: { label: 'Suspended', tone: 'error' },
 };
 
 function formatDate(value: string) {
@@ -127,177 +131,185 @@ export default function UserManagementTable({
   }
 
   return (
-    <section className={'space-y-5'} aria-labelledby={'users-table-heading'}>
-      <div className={'flex flex-col justify-between gap-3 sm:flex-row sm:items-end'}>
-        <div>
-          <h2 id={'users-table-heading'} className={'text-lg font-semibold text-gray-900'}>Application users</h2>
-          <p className={'mt-1 text-sm text-gray-600'}>Search and manage safe account records.</p>
-        </div>
-        <p className={'text-sm text-gray-600'}>{result.total} total users</p>
-      </div>
+    <div className={'min-w-0 space-y-6'}>
+      <AdminPageHeading
+        eyebrow={'People'}
+        title={'User management'}
+        description={'Search application users, review safe account details, and manage role or access changes.'}
+        actions={<span className={'badge badge-ghost whitespace-nowrap font-semibold'}>{result.total} total users</span>}
+      />
 
-      <div className={'grid gap-3 rounded-lg border bg-white p-4 md:grid-cols-4'}>
-        <div className={'space-y-2 md:col-span-2'}>
-          <label htmlFor={'user-search'} className={'text-sm font-medium'}>Search users</label>
-          <div className={'relative'}>
-            <Search className={'pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-gray-400'} aria-hidden={'true'} />
-            <Input
-              id={'user-search'}
-              defaultValue={query.search ?? ''}
-              placeholder={'Name or email'}
-              className={'pl-9'}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter') {
-                  updateQuery({ search: event.currentTarget.value, page: '1' });
-                }
-              }}
+      <section className={'card card-border min-w-0 bg-base-100 shadow-sm'} aria-labelledby={'users-table-heading'}>
+        <div className={'card-body gap-0 p-0'}>
+          <div className={'border-b border-base-300 px-5 py-4'}>
+            <h2 id={'users-table-heading'} className={'font-bold text-base-content'}>Application users</h2>
+            <p className={'mt-1 text-xs text-base-content/55'}>Live account records and operational controls.</p>
+          </div>
+
+          <div className={'grid grid-cols-1 gap-4 border-b border-base-300 bg-base-200/55 p-5 md:grid-cols-4'}>
+            <div className={'space-y-2 md:col-span-2'}>
+              <label htmlFor={'user-search'} className={'text-xs font-bold text-base-content/70'}>Search users</label>
+              <div className={'relative'}>
+                <Search className={'pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/45'} aria-hidden={'true'} />
+                <Input
+                  id={'user-search'}
+                  defaultValue={query.search ?? ''}
+                  placeholder={'Name or email'}
+                  className={'bg-base-100 pl-9'}
+                  onKeyDown={(event) => {
+                    if (event.key === 'Enter') {
+                      updateQuery({ search: event.currentTarget.value, page: '1' });
+                    }
+                  }}
+                />
+              </div>
+            </div>
+            <div className={'space-y-2'}>
+              <label htmlFor={'role-filter'} className={'text-xs font-bold text-base-content/70'}>Role</label>
+              <select
+                id={'role-filter'}
+                aria-label={'Role filter'}
+                value={query.role ?? 'ALL'}
+                className={'select w-full bg-base-100'}
+                onChange={(event) => updateQuery({ role: event.target.value, page: '1' })}
+              >
+                <option value={'ALL'}>All roles</option>
+                <option value={'STUDENT'}>Student</option>
+                <option value={'TUTOR'}>Tutor</option>
+                <option value={'MODERATOR'}>Moderator</option>
+                <option value={'ADMIN'}>Admin</option>
+              </select>
+            </div>
+            <div className={'space-y-2'}>
+              <label htmlFor={'status-filter'} className={'text-xs font-bold text-base-content/70'}>Account status</label>
+              <select
+                id={'status-filter'}
+                aria-label={'Account status filter'}
+                value={query.status ?? 'ALL'}
+                className={'select w-full bg-base-100'}
+                onChange={(event) => updateQuery({ status: event.target.value, page: '1' })}
+              >
+                <option value={'ALL'}>All statuses</option>
+                <option value={'ACTIVE'}>Active</option>
+                <option value={'PENDING'}>Pending</option>
+                <option value={'SUSPENDED'}>Suspended</option>
+                <option value={'DISABLED'}>Disabled</option>
+              </select>
+            </div>
+            <div className={'space-y-2'}>
+              <label htmlFor={'confirmation-filter'} className={'text-xs font-bold text-base-content/70'}>Confirmation</label>
+              <select
+                id={'confirmation-filter'}
+                aria-label={'Confirmation filter'}
+                value={query.confirmed === undefined ? 'ALL' : String(query.confirmed)}
+                className={'select w-full bg-base-100'}
+                onChange={(event) => updateQuery({ confirmed: event.target.value, page: '1' })}
+              >
+                <option value={'ALL'}>All accounts</option>
+                <option value={'true'}>Confirmed</option>
+                <option value={'false'}>Unconfirmed</option>
+              </select>
+            </div>
+            <div className={'space-y-2'}>
+              <label htmlFor={'access-filter'} className={'text-xs font-bold text-base-content/70'}>Access</label>
+              <select
+                id={'access-filter'}
+                aria-label={'Access filter'}
+                value={query.blocked === undefined ? 'ALL' : String(query.blocked)}
+                className={'select w-full bg-base-100'}
+                onChange={(event) => updateQuery({ blocked: event.target.value, page: '1' })}
+              >
+                <option value={'ALL'}>All accounts</option>
+                <option value={'false'}>Access allowed</option>
+                <option value={'true'}>Blocked</option>
+              </select>
+            </div>
+          </div>
+
+          {result.data.length === 0 ? (
+            <OperationalState
+              kind={'empty'}
+              title={'No users match these filters'}
+              description={'Try clearing a filter or use a different search term.'}
+              action={<Button type={'button'} variant={'outline'} onClick={() => router.push(pathname)}>Clear filters</Button>}
             />
+          ) : (
+            <div className={'overflow-x-auto'}>
+              <Table className={'min-w-[46rem]'}>
+                <caption className={'sr-only'}>Application users</caption>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>User</TableHead>
+                    <TableHead>Role</TableHead>
+                    <TableHead>Status</TableHead>
+                    <TableHead>Joined</TableHead>
+                    <TableHead><span className={'sr-only'}>Actions</span></TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {result.data.map((user) => (
+                    <TableRow key={user.id}>
+                      <TableCell>
+                        <p className={'font-semibold text-base-content'}>{user.displayName}</p>
+                        <p className={'text-xs text-base-content/55'}>{user.email}</p>
+                      </TableCell>
+                      <TableCell>
+                        <Select
+                          value={user.role}
+                          onValueChange={(role: ApplicationRole) => {
+                            if (role !== user.role) setPendingRole({ user, role });
+                          }}
+                        >
+                          <SelectTrigger aria-label={`Change role for ${user.displayName}`} className={'w-32'}>
+                            <SelectValue />
+                          </SelectTrigger>
+                          <SelectContent>
+                            {Object.entries(roleLabels).map(([role, label]) => (
+                              <SelectItem key={role} value={role}>{label}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </TableCell>
+                      <TableCell>
+                        <AdminStatusBadge label={statusDetails[user.status].label} tone={statusDetails[user.status].tone} />
+                      </TableCell>
+                      <TableCell className={'whitespace-nowrap text-base-content/60'}>{formatDate(user.createdAt)}</TableCell>
+                      <TableCell>
+                        <div className={'flex justify-end gap-1'}>
+                          <Button type={'button'} variant={'ghost'} size={'icon'} aria-label={`View ${user.displayName}`} onClick={() => setSelectedUser(user)}>
+                            <Eye className={'h-4 w-4'} aria-hidden={'true'} />
+                          </Button>
+                          <Button
+                            type={'button'}
+                            variant={'ghost'}
+                            size={'icon'}
+                            aria-label={user.status === 'SUSPENDED' ? `Restore ${user.displayName}` : `Suspend ${user.displayName}`}
+                            onClick={() => setPendingStatus({ user, status: user.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED' })}
+                          >
+                            {user.status === 'SUSPENDED' ? <UserCog className={'h-4 w-4'} aria-hidden={'true'} /> : <ShieldAlert className={'h-4 w-4 text-error'} aria-hidden={'true'} />}
+                          </Button>
+                        </div>
+                      </TableCell>
+                    </TableRow>
+                  ))}
+                </TableBody>
+              </Table>
+            </div>
+          )}
+
+          <div className={'flex flex-col gap-3 border-t border-base-300 px-5 py-4 sm:flex-row sm:items-center sm:justify-between'}>
+            <p className={'text-sm text-base-content/60'}>Page {result.page} of {Math.max(result.totalPages, 1)}</p>
+            <div className={'flex gap-2'}>
+              <Button type={'button'} variant={'outline'} size={'sm'} disabled={result.page <= 1} onClick={() => updateQuery({ page: String(result.page - 1) })}>
+                <ChevronLeft className={'mr-1 h-4 w-4'} aria-hidden={'true'} />Previous
+              </Button>
+              <Button type={'button'} variant={'outline'} size={'sm'} disabled={result.page >= result.totalPages} onClick={() => updateQuery({ page: String(result.page + 1) })}>
+                Next<ChevronRight className={'ml-1 h-4 w-4'} aria-hidden={'true'} />
+              </Button>
+            </div>
           </div>
         </div>
-        <div className={'space-y-2'}>
-          <label htmlFor={'role-filter'} className={'text-sm font-medium'}>Role</label>
-          <select
-            id={'role-filter'}
-            aria-label={'Role filter'}
-            value={query.role ?? 'ALL'}
-            className={'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm'}
-            onChange={(event) => updateQuery({ role: event.target.value, page: '1' })}
-          >
-            <option value={'ALL'}>All roles</option>
-            <option value={'STUDENT'}>Student</option>
-            <option value={'TUTOR'}>Tutor</option>
-            <option value={'MODERATOR'}>Moderator</option>
-            <option value={'ADMIN'}>Admin</option>
-          </select>
-        </div>
-        <div className={'space-y-2'}>
-          <label htmlFor={'status-filter'} className={'text-sm font-medium'}>Account status</label>
-          <select
-            id={'status-filter'}
-            aria-label={'Account status filter'}
-            value={query.status ?? 'ALL'}
-            className={'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm'}
-            onChange={(event) => updateQuery({ status: event.target.value, page: '1' })}
-          >
-            <option value={'ALL'}>All statuses</option>
-            <option value={'ACTIVE'}>Active</option>
-            <option value={'PENDING'}>Pending</option>
-            <option value={'SUSPENDED'}>Suspended</option>
-            <option value={'DISABLED'}>Disabled</option>
-          </select>
-        </div>
-        <div className={'space-y-2'}>
-          <label htmlFor={'confirmation-filter'} className={'text-sm font-medium'}>Confirmation</label>
-          <select
-            id={'confirmation-filter'}
-            aria-label={'Confirmation filter'}
-            value={query.confirmed === undefined ? 'ALL' : String(query.confirmed)}
-            className={'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm'}
-            onChange={(event) => updateQuery({ confirmed: event.target.value, page: '1' })}
-          >
-            <option value={'ALL'}>All accounts</option>
-            <option value={'true'}>Confirmed</option>
-            <option value={'false'}>Unconfirmed</option>
-          </select>
-        </div>
-        <div className={'space-y-2'}>
-          <label htmlFor={'access-filter'} className={'text-sm font-medium'}>Access</label>
-          <select
-            id={'access-filter'}
-            aria-label={'Access filter'}
-            value={query.blocked === undefined ? 'ALL' : String(query.blocked)}
-            className={'flex h-10 w-full rounded-md border border-input bg-background px-3 text-sm'}
-            onChange={(event) => updateQuery({ blocked: event.target.value, page: '1' })}
-          >
-            <option value={'ALL'}>All accounts</option>
-            <option value={'false'}>Access allowed</option>
-            <option value={'true'}>Blocked</option>
-          </select>
-        </div>
-      </div>
-
-      {result.data.length === 0 ? (
-        <OperationalState
-          kind={'empty'}
-          title={'No users match these filters'}
-          description={'Try clearing a filter or use a different search term.'}
-          action={<Button type={'button'} variant={'outline'} onClick={() => router.push(pathname)}>Clear filters</Button>}
-        />
-      ) : (
-        <div className={'rounded-lg border bg-white'}>
-          <Table>
-            <caption className={'sr-only'}>Application users</caption>
-            <TableHeader>
-              <TableRow>
-                <TableHead>User</TableHead>
-                <TableHead>Role</TableHead>
-                <TableHead>Status</TableHead>
-                <TableHead>Joined</TableHead>
-                <TableHead><span className={'sr-only'}>Actions</span></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {result.data.map((user) => (
-                <TableRow key={user.id}>
-                  <TableCell>
-                    <p className={'font-medium text-gray-900'}>{user.displayName}</p>
-                    <p className={'text-xs text-gray-600'}>{user.email}</p>
-                  </TableCell>
-                  <TableCell>
-                    <Select
-                      value={user.role}
-                      onValueChange={(role: ApplicationRole) => {
-                        if (role !== user.role) setPendingRole({ user, role });
-                      }}
-                    >
-                      <SelectTrigger aria-label={`Change role for ${user.displayName}`} className={'w-32'}>
-                        <SelectValue />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {Object.entries(roleLabels).map(([role, label]) => (
-                          <SelectItem key={role} value={role}>{label}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  </TableCell>
-                  <TableCell>
-                    <Badge variant={'outline'} className={statusStyles[user.status]}>{user.status.replace('_', ' ')}</Badge>
-                  </TableCell>
-                  <TableCell className={'whitespace-nowrap text-gray-600'}>{formatDate(user.createdAt)}</TableCell>
-                  <TableCell>
-                    <div className={'flex justify-end gap-1'}>
-                      <Button type={'button'} variant={'ghost'} size={'icon'} aria-label={`View ${user.displayName}`} onClick={() => setSelectedUser(user)}>
-                        <Eye className={'h-4 w-4'} aria-hidden={'true'} />
-                      </Button>
-                      <Button
-                        type={'button'}
-                        variant={'ghost'}
-                        size={'icon'}
-                        aria-label={user.status === 'SUSPENDED' ? `Restore ${user.displayName}` : `Suspend ${user.displayName}`}
-                        onClick={() => setPendingStatus({ user, status: user.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED' })}
-                      >
-                        {user.status === 'SUSPENDED' ? <UserCog className={'h-4 w-4'} aria-hidden={'true'} /> : <ShieldAlert className={'h-4 w-4 text-red-600'} aria-hidden={'true'} />}
-                      </Button>
-                    </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </div>
-      )}
-
-      <div className={'flex items-center justify-between'}>
-        <p className={'text-sm text-gray-600'}>Page {result.page} of {Math.max(result.totalPages, 1)}</p>
-        <div className={'flex gap-2'}>
-          <Button type={'button'} variant={'outline'} size={'sm'} disabled={result.page <= 1} onClick={() => updateQuery({ page: String(result.page - 1) })}>
-            <ChevronLeft className={'mr-1 h-4 w-4'} aria-hidden={'true'} />Previous
-          </Button>
-          <Button type={'button'} variant={'outline'} size={'sm'} disabled={result.page >= result.totalPages} onClick={() => updateQuery({ page: String(result.page + 1) })}>
-            Next<ChevronRight className={'ml-1 h-4 w-4'} aria-hidden={'true'} />
-          </Button>
-        </div>
-      </div>
+      </section>
 
       <UserDetailDrawer user={selectedUser} open={selectedUser !== null} onOpenChange={(open) => !open && setSelectedUser(null)} />
       <ReasonDialog
@@ -319,6 +331,6 @@ export default function UserManagementTable({
         isSubmitting={isSubmitting}
         onConfirm={confirmStatusChange}
       />
-    </section>
+    </div>
   );
 }

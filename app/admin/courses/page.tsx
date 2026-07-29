@@ -1,14 +1,6 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import AdminCoursesOverview from '@/components/features/admin/AdminCoursesOverview';
+import { adminPreviewFixtures } from '@/lib/admin/fixtures';
 
 export default function AdminCoursesPage() {
-  return (
-    <RoutePlaceholder
-      area="Admin"
-      title="Courses Management"
-      route="/admin/courses"
-      componentName="AdminCoursesPage"
-      description="Review, publish, edit, and organize all platform courses."
-      backHref="/admin"
-    />
-  );
+  return <AdminCoursesOverview courses={adminPreviewFixtures.courses} />;
 }

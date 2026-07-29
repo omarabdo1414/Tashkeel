@@ -1,14 +1,6 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import AdminTeachersOverview from '@/components/features/admin/AdminTeachersOverview';
+import { adminPreviewFixtures } from '@/lib/admin/fixtures';
 
 export default function AdminTeachersPage() {
-  return (
-    <RoutePlaceholder
-      area="Admin"
-      title="Teachers Management"
-      route="/admin/teachers"
-      componentName="AdminTeachersPage"
-      description="Review teacher profiles, verification status, teaching load, and performance."
-      backHref="/admin"
-    />
-  );
+  return <AdminTeachersOverview teachers={adminPreviewFixtures.teachers} />;
 }

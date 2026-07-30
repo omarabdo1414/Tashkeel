@@ -30,6 +30,12 @@ const learners = [
   },
 ] as const;
 
+const makeLearners = (count: number) =>
+  Array.from({ length: count }, (_, index) => ({
+    ...learners[index % learners.length],
+    id: `${learners[index % learners.length].id}-${index + 1}`,
+  }));
+
 const instructorDashboardFixture = {
   metrics: [
     { label: 'Active learners', value: '128', change: '+12 this month', trend: 'UP' },
@@ -57,14 +63,14 @@ const instructorDashboardFixture = {
 
 const instructorClassFixtures = [
   {
-    id: 'react-patterns',
-    title: 'React Patterns for Product Teams',
-    subject: 'Frontend Engineering',
+    id: 'javascript-for-beginners',
+    title: 'JavaScript for Beginners',
+    subject: 'JavaScript',
     level: 'Intermediate',
-    description: 'Reusable component patterns, state boundaries, and review-ready UI delivery.',
-    nextSessionAt: '2026-08-02T16:00:00.000Z',
-    progressPercentage: 68,
-    learners,
+    description: 'Learn JavaScript fundamentals and build interactive web experiences.',
+    nextSessionAt: '2026-08-02T10:00:00.000Z',
+    progressPercentage: 75,
+    learners: makeLearners(25),
     submissions: [
       {
         id: 'submission-layout-audit',
@@ -85,14 +91,14 @@ const instructorClassFixtures = [
     ],
   },
   {
-    id: 'brand-systems',
-    title: 'Brand Systems and Design Tokens',
-    subject: 'Design Systems',
-    level: 'Advanced',
-    description: 'Token strategy, accessibility semantics, and multi-role interface consistency.',
-    nextSessionAt: '2026-08-04T13:30:00.000Z',
-    progressPercentage: 54,
-    learners: [learners[0], learners[2]],
+    id: 'react-basics',
+    title: 'React Basics',
+    subject: 'Frontend Engineering',
+    level: 'Beginner',
+    description: 'Build modern user interfaces with React and understand its core concepts.',
+    nextSessionAt: '2026-08-02T14:00:00.000Z',
+    progressPercentage: 60,
+    learners: makeLearners(18),
     submissions: [
       {
         id: 'submission-token-spec',
@@ -105,14 +111,14 @@ const instructorClassFixtures = [
     ],
   },
   {
-    id: 'studio-critique',
-    title: 'Portfolio Studio Critique',
-    subject: 'Creative Direction',
-    level: 'Beginner',
-    description: 'Weekly critique sessions for portfolio narratives and visual decision making.',
-    nextSessionAt: '2026-08-06T17:00:00.000Z',
-    progressPercentage: 79,
-    learners: [learners[1], learners[2]],
+    id: 'nodejs-backend-development',
+    title: 'Node.js for Backend Development',
+    subject: 'Backend Engineering',
+    level: 'Intermediate',
+    description: 'Build robust server-side applications and APIs with Node.js and Express.',
+    nextSessionAt: '2026-08-02T16:00:00.000Z',
+    progressPercentage: 80,
+    learners: makeLearners(20),
     submissions: [
       {
         id: 'submission-portfolio-story',
@@ -124,41 +130,63 @@ const instructorClassFixtures = [
       },
     ],
   },
+  {
+    id: 'cpp-programming-fundamentals',
+    title: 'C++ Programming Fundamentals',
+    subject: 'C++',
+    level: 'Beginner',
+    description: 'Learn C++ foundations, object-oriented programming, and data structures.',
+    nextSessionAt: '2026-08-04T11:00:00.000Z',
+    progressPercentage: 40,
+    learners: makeLearners(15),
+    submissions: [],
+  },
+  {
+    id: 'python-programming',
+    title: 'Python Programming',
+    subject: 'Python',
+    level: 'Beginner',
+    description: 'Master Python from basic syntax to practical project development.',
+    nextSessionAt: '2026-08-05T13:00:00.000Z',
+    progressPercentage: 65,
+    learners: makeLearners(22),
+    submissions: [],
+  },
 ] as const;
 
 const instructorScheduleFixtures = [
   {
-    id: 'session-react-patterns-1',
-    classId: 'react-patterns',
-    classTitle: 'React Patterns for Product Teams',
-    startsAt: '2026-08-02T16:00:00.000Z',
+    id: 'session-javascript-beginners-1',
+    classId: 'javascript-for-beginners',
+    classTitle: 'JavaScript for Beginners',
+    startsAt: '2026-08-02T10:00:00.000Z',
     durationMinutes: 90,
-    learnerCount: 28,
+    learnerCount: 25,
     status: 'SCHEDULED',
   },
   {
-    id: 'session-brand-systems-1',
-    classId: 'brand-systems',
-    classTitle: 'Brand Systems and Design Tokens',
-    startsAt: '2026-08-04T13:30:00.000Z',
+    id: 'session-react-basics-1',
+    classId: 'react-basics',
+    classTitle: 'React Basics',
+    startsAt: '2026-08-02T14:00:00.000Z',
     durationMinutes: 75,
     learnerCount: 18,
     status: 'SCHEDULED',
   },
   {
-    id: 'session-studio-critique-july',
-    classId: 'studio-critique',
-    classTitle: 'Portfolio Studio Critique',
-    startsAt: '2026-07-24T17:00:00.000Z',
+    id: 'session-nodejs-backend-1',
+    classId: 'nodejs-backend-development',
+    classTitle: 'Node.js for Backend Development',
+    startsAt: '2026-08-02T16:00:00.000Z',
     durationMinutes: 60,
-    learnerCount: 22,
+    learnerCount: 20,
     status: 'COMPLETED',
   },
   {
-    id: 'session-react-patterns-cancelled',
-    classId: 'react-patterns',
-    classTitle: 'React Patterns for Product Teams',
-    startsAt: '2026-07-31T16:00:00.000Z',
+    id: 'session-javascript-beginners-cancelled',
+    classId: 'javascript-for-beginners',
+    classTitle: 'JavaScript for Beginners',
+    startsAt: '2026-07-31T10:00:00.000Z',
     durationMinutes: 90,
     learnerCount: 28,
     status: 'CANCELLED',
@@ -312,8 +340,8 @@ const instructorSettingsFixture = {
 
 export const teacherWorkspaceFixture: TeacherWorkspaceFixture = {
   identity: {
-    displayName: 'Dr. Sarah Johnson',
-    email: 'sarah.johnson@tashkeel.dev',
+    displayName: 'Omar Abdelaleem',
+    email: 'omarabdo6063@gmail.com',
     roleLabel: 'Senior Instructor',
     initials: 'SJ',
     notificationCount: 4,

@@ -8,6 +8,7 @@ import {
   Bell,
   BookOpen,
   CalendarDays,
+  ChevronDown,
   FileBarChart2,
   FolderKanban,
   Home,
@@ -21,21 +22,28 @@ import {
 } from 'lucide-react';
 
 import {
-  Sheet,
-  SheetClose,
-  SheetContent,
-  SheetDescription,
-  SheetHeader,
-  SheetTitle,
-  SheetTrigger,
-} from '@/components/ui/sheet';
-import { isTeacherRouteActive, teacherPrimaryNavigation, teacherSettingsNavigation, type TeacherNavigationItem } from '@/components/teacher/teacherNavigation';
+  isTeacherRouteActive,
+  teacherPrimaryNavigation,
+  teacherSettingsNavigation,
+  type TeacherNavigationItem,
+} from '@/components/teacher/teacherNavigation';
 import type { TeacherIdentity } from '@/types/teacher';
 
 export interface TeacherShellProps {
   identity: TeacherIdentity;
   children: ReactNode;
 }
+
+const teacherTopNavigation = teacherPrimaryNavigation.filter(({ href }) =>
+  ['/teacher/classes', '/teacher/schedule', '/teacher/reports', '/teacher/community'].includes(href),
+);
+
+const teacherOverflowNavigation = [
+  ...teacherPrimaryNavigation.filter(({ href }) =>
+    ['/teacher/dashboard', '/teacher/profile', '/teacher/payroll', '/teacher/projects'].includes(href),
+  ),
+  ...teacherSettingsNavigation,
+] as readonly TeacherNavigationItem[];
 
 const navigationIcons: Record<TeacherNavigationItem['href'], LucideIcon> = {
   '/teacher/dashboard': Home,
@@ -48,6 +56,14 @@ const navigationIcons: Record<TeacherNavigationItem['href'], LucideIcon> = {
   '/teacher/community': UsersRound,
   '/teacher/settings': Settings,
 };
+
+const topNavigationLabels: Partial<Record<TeacherNavigationItem['href'], string>> = {
+  '/teacher/classes': 'Classes',
+  '/teacher/community': 'Community',
+};
+
+const teacherProfileImage =
+  'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=160&q=85';
 
 export default function TeacherShell({ identity, children }: TeacherShellProps) {
   const pathname = usePathname();
@@ -76,227 +92,183 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
 
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-slate-950">
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] flex-col border-r border-slate-200/80 bg-white lg:flex">
-        <TeacherSidebar
-          identity={identity}
-          pathname={pathname}
-          isLoggingOut={isLoggingOut}
-          onLogout={handleLogout}
-        />
-      </aside>
+      <header className="sticky top-0 z-30 border-b border-slate-200/80 bg-[#fbfbf9]/95 backdrop-blur">
+        <div className="relative mx-auto flex h-[72px] min-h-0 max-w-[1460px] items-center px-4 sm:px-6 lg:h-[92px] lg:px-10">
+          <div className="min-w-0 flex-1">
+            <Link href="/teacher/dashboard" className="flex min-w-0 items-center gap-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2" aria-label="Tashkeel instructor dashboard">
+              <Image src="/Tashkeel_Logo-removebg-preview.png" alt="Tashkeel" width={44} height={44} className="h-10 w-10 shrink-0 object-contain sm:h-11 sm:w-11" priority />
+              <span className="truncate text-xl font-black tracking-tight text-slate-950 sm:text-2xl">Tashkeel</span>
+            </Link>
+          </div>
 
-      <section className="min-h-screen lg:pl-[260px]">
-        <header className="sticky top-0 z-20 border-b border-slate-200/80 bg-[#fbfbf9]/95 backdrop-blur lg:border-b-0">
-          <div className="mx-auto flex h-[72px] max-w-[1460px] items-center justify-between px-4 sm:px-6 lg:h-[88px] lg:px-10">
-            <MobileNavigation
+          <nav aria-label="Instructor primary navigation" className="hidden flex-1 items-center justify-center lg:flex">
+            <ul className="flex h-[68px] shrink-0 items-stretch gap-10 whitespace-nowrap">
+              {teacherTopNavigation.map((item) => (
+                <TopNavigationLink key={item.href} item={item} pathname={pathname} />
+              ))}
+            </ul>
+          </nav>
+
+          <div className="flex flex-1 items-center justify-end gap-1.5 sm:gap-3">
+            <IconButton label={`${identity.notificationCount} notifications`} icon={Bell} badge={identity.notificationCount} />
+            <Link href="/teacher/schedule" aria-label="Open teaching calendar" className="btn btn-ghost btn-square hidden text-slate-700 hover:bg-slate-50 hover:text-emerald-700 sm:inline-flex">
+              <CalendarDays className="h-5 w-5" aria-hidden="true" />
+            </Link>
+            <ProfileDropdown
               identity={identity}
               pathname={pathname}
               isLoggingOut={isLoggingOut}
               onLogout={handleLogout}
             />
-
-            <Link href="/teacher/dashboard" className="flex items-center gap-2.5 lg:hidden" aria-label="Tashkeel instructor home">
-              <Image
-                src="/Tashkeel_Logo-removebg-preview.png"
-                alt="Tashkeel"
-                width={42}
-                height={42}
-                className="h-9 w-9 object-contain"
-                priority
-              />
-              <span className="text-lg font-black tracking-tight text-slate-950">Tashkeel</span>
-            </Link>
-
-            <div className="ml-auto flex items-center gap-2 sm:gap-3">
-              <button
-                type="button"
-                aria-label={`${identity.notificationCount} notifications`}
-                className="relative grid h-10 w-10 place-items-center rounded-xl text-slate-600 transition hover:bg-white hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
-              >
-                <Bell className="h-5 w-5" aria-hidden="true" />
-                {identity.notificationCount > 0 && (
-                  <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-orange-500 ring-2 ring-[#fbfbf9]" />
-                )}
-              </button>
-              <div className="hidden items-center gap-3 sm:flex">
-                <InitialsAvatar initials={identity.initials} />
-                <div className="hidden text-left xl:block">
-                  <p className="max-w-44 truncate text-sm font-semibold text-slate-900">{identity.displayName}</p>
-                  <p className="text-xs text-slate-500">{identity.roleLabel}</p>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
-                className="hidden h-10 items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 text-sm font-semibold text-slate-700 transition hover:border-slate-300 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60 sm:inline-flex"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                {isLoggingOut ? 'Signing out…' : 'Logout'}
-              </button>
-            </div>
           </div>
-        </header>
+        </div>
 
-        {logoutError && (
-          <div className="mx-auto max-w-[1460px] px-4 pt-4 sm:px-6 lg:px-10">
-            <p role="alert" aria-live="assertive" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-              {logoutError}
-            </p>
-          </div>
-        )}
+        <nav aria-label="Instructor mobile navigation" className="mx-auto flex max-w-[1460px] gap-2 overflow-x-auto px-4 pb-3 sm:px-6 lg:hidden">
+          {teacherTopNavigation.map((item) => (
+            <MobileNavigationPill key={item.href} item={item} pathname={pathname} />
+          ))}
+        </nav>
+      </header>
 
-        <div className="mx-auto max-w-[1460px] px-4 pb-10 pt-6 sm:px-6 lg:px-10 lg:pt-3">{children}</div>
-      </section>
+      {logoutError && (
+        <div className="mx-auto max-w-[1460px] px-4 pt-4 sm:px-6 lg:px-10">
+          <p role="alert" aria-live="assertive" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
+            {logoutError}
+          </p>
+        </div>
+      )}
+
+      <div className="mx-auto max-w-[1460px] px-4 pb-12 pt-8 sm:px-6 lg:px-10 lg:pt-9">{children}</div>
     </main>
   );
 }
 
-function MobileNavigation({
-  identity,
-  pathname,
-  isLoggingOut,
-  onLogout,
-}: {
-  identity: TeacherIdentity;
-  pathname: string;
-  isLoggingOut: boolean;
-  onLogout: () => Promise<void>;
-}) {
-  return (
-    <Sheet>
-      <SheetTrigger asChild>
-        <button
-          type="button"
-          aria-label="Open instructor navigation"
-          className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 bg-white text-slate-700 shadow-sm transition hover:border-emerald-200 hover:text-emerald-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 lg:hidden"
-        >
-          <Menu className="h-5 w-5" aria-hidden="true" />
-        </button>
-      </SheetTrigger>
-      <SheetContent side="left" className="flex w-[min(260px,88vw)] flex-col gap-0 border-slate-200 bg-white p-0">
-        <SheetHeader className="border-b border-slate-100 px-5 py-6 text-left">
-          <SheetTitle className="flex items-center gap-3 text-xl font-black tracking-tight text-slate-950">
-            <Image src="/Tashkeel_Logo-removebg-preview.png" alt="" width={40} height={40} className="h-10 w-10 object-contain" />
-            Tashkeel
-          </SheetTitle>
-          <SheetDescription>Instructor workspace navigation</SheetDescription>
-        </SheetHeader>
-        <TeacherNavigation pathname={pathname} closeOnNavigate />
-        <div className="mt-auto border-t border-slate-100 p-4">
-          <div className="mb-4 flex items-center gap-3 px-2">
-            <InitialsAvatar initials={identity.initials} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-semibold text-slate-900">{identity.displayName}</p>
-              <p className="truncate text-xs text-slate-500">{identity.roleLabel}</p>
-            </div>
-          </div>
-          <SheetClose asChild>
-            <button
-              type="button"
-              onClick={onLogout}
-              disabled={isLoggingOut}
-              className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-            >
-              <LogOut className="h-4 w-4" aria-hidden="true" />
-              {isLoggingOut ? 'Signing out…' : 'Logout'}
-            </button>
-          </SheetClose>
-        </div>
-      </SheetContent>
-    </Sheet>
-  );
-}
-
-function TeacherSidebar({
-  identity,
-  pathname,
-  isLoggingOut,
-  onLogout,
-}: {
-  identity: TeacherIdentity;
-  pathname: string;
-  isLoggingOut: boolean;
-  onLogout: () => Promise<void>;
-}) {
-  return (
-    <>
-      <Link href="/teacher/dashboard" className="flex items-center gap-3 border-b border-slate-100 px-5 py-6 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-600">
-        <Image src="/Tashkeel_Logo-removebg-preview.png" alt="Tashkeel" width={44} height={44} className="h-11 w-11 object-contain" priority />
-        <span className="text-xl font-black tracking-tight text-slate-950">Tashkeel</span>
-      </Link>
-      <TeacherNavigation pathname={pathname} />
-      <div className="border-t border-slate-100 p-4">
-        <div className="mb-4 flex items-center gap-3 px-2">
-          <InitialsAvatar initials={identity.initials} />
-          <div className="min-w-0">
-            <p className="truncate text-sm font-semibold text-slate-900">{identity.displayName}</p>
-            <p className="truncate text-xs text-slate-500">{identity.roleLabel}</p>
-          </div>
-        </div>
-        <button
-          type="button"
-          onClick={onLogout}
-          disabled={isLoggingOut}
-          className="flex h-11 w-full items-center gap-3 rounded-xl px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          <LogOut className="h-4 w-4" aria-hidden="true" />
-          {isLoggingOut ? 'Signing out…' : 'Logout'}
-        </button>
-      </div>
-    </>
-  );
-}
-
-function TeacherNavigation({ pathname, closeOnNavigate = false }: { pathname: string; closeOnNavigate?: boolean }) {
-  return (
-    <nav aria-label="Instructor navigation" className="min-h-0 flex-1 overflow-y-auto px-3 py-5">
-      <ul className="menu menu-sm gap-1 p-0">
-        {teacherPrimaryNavigation.map((item) => (
-          <TeacherNavigationLink key={item.href} item={item} pathname={pathname} closeOnNavigate={closeOnNavigate} />
-        ))}
-      </ul>
-      <div className="my-4 border-t border-slate-100" />
-      <ul className="menu menu-sm p-0">
-        {teacherSettingsNavigation.map((item) => (
-          <TeacherNavigationLink key={item.href} item={item} pathname={pathname} closeOnNavigate={closeOnNavigate} />
-        ))}
-      </ul>
-    </nav>
-  );
-}
-
-function TeacherNavigationLink({
-  item,
-  pathname,
-  closeOnNavigate,
-}: {
-  item: TeacherNavigationItem;
-  pathname: string;
-  closeOnNavigate: boolean;
-}) {
+function TopNavigationLink({ item, pathname }: { item: TeacherNavigationItem; pathname: string }) {
   const Icon = navigationIcons[item.href];
   const active = isTeacherRouteActive(pathname, item.href);
-  const link = (
+
+  return (
+    <li className="flex shrink-0">
+      <Link
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={`relative inline-flex h-[68px] items-center gap-3 rounded-none border-b-2 px-3 text-base font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${
+          active
+            ? 'border-emerald-600 bg-transparent text-emerald-700'
+            : 'border-transparent bg-transparent text-slate-950 hover:bg-transparent hover:text-emerald-700'
+        }`}
+      >
+        <Icon className="h-6 w-6" aria-hidden="true" />
+        {topNavigationLabels[item.href] ?? item.label}
+      </Link>
+    </li>
+  );
+}
+
+function MobileNavigationPill({ item, pathname }: { item: TeacherNavigationItem; pathname: string }) {
+  const Icon = navigationIcons[item.href];
+  const active = isTeacherRouteActive(pathname, item.href);
+
+  return (
     <Link
       href={item.href}
       aria-current={active ? 'page' : undefined}
-      className={`flex h-10 items-center gap-3 rounded-xl px-3 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${
-        active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-600 hover:bg-slate-50 hover:text-emerald-800'
+      className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-bold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 ${
+        active
+          ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+          : 'border-slate-200 bg-white text-slate-700 hover:border-emerald-200 hover:text-emerald-700'
       }`}
     >
-      <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-      {item.label}
+      <Icon className="h-4 w-4" aria-hidden="true" />
+      {topNavigationLabels[item.href] ?? item.label}
     </Link>
   );
-
-  return <li>{closeOnNavigate ? <SheetClose asChild>{link}</SheetClose> : link}</li>;
 }
 
-function InitialsAvatar({ initials }: { initials: string }) {
+function IconButton({ label, icon: Icon, badge }: { label: string; icon: LucideIcon; badge?: number }) {
   return (
-    <span aria-label={`Instructor ${initials}`} className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-100 text-sm font-bold text-emerald-800">
-      {initials}
-    </span>
+    <button type="button" aria-label={label} className="btn btn-ghost btn-square relative text-slate-700 hover:bg-slate-50 hover:text-emerald-700">
+      <Icon className="h-5 w-5" aria-hidden="true" />
+      {!!badge && (
+        <span className="badge badge-sm absolute -right-1 -top-1 grid h-5 w-5 min-w-5 place-items-center rounded-full border-0 bg-orange-500 p-0 leading-none text-white">
+          {badge}
+        </span>
+      )}
+    </button>
+  );
+}
+
+function ProfileDropdown({
+  identity,
+  pathname,
+  isLoggingOut,
+  onLogout,
+}: {
+  identity: TeacherIdentity;
+  pathname: string;
+  isLoggingOut: boolean;
+  onLogout: () => Promise<void>;
+}) {
+  return (
+    <details className="dropdown dropdown-end">
+      <summary aria-label="Open instructor navigation" className="btn btn-ghost h-12 min-h-0 gap-3 rounded-lg px-2 text-left hover:bg-slate-50 sm:h-14 sm:px-3">
+        <span className="avatar">
+          <span
+            className="h-10 w-10 rounded-full bg-cover bg-center sm:h-12 sm:w-12"
+            style={{ backgroundImage: 'url(' + teacherProfileImage + ')' }}
+            role="img"
+            aria-label={`${identity.displayName} profile photo`}
+          />
+        </span>
+        <span className="hidden min-w-0 text-left lg:block">
+          <span className="block max-w-40 truncate text-sm font-black text-slate-950">{identity.displayName}</span>
+          <span className="block text-xs font-medium text-slate-500">{identity.roleLabel}</span>
+        </span>
+        <ChevronDown className="hidden h-4 w-4 text-slate-500 sm:block" aria-hidden="true" />
+        <Menu className="h-4 w-4 text-slate-500 sm:hidden" aria-hidden="true" />
+      </summary>
+      <div className="dropdown-content z-50 mt-3 w-72 rounded-lg border border-slate-200 bg-white p-2 shadow-xl">
+        <div className="border-b border-slate-100 px-3 py-3">
+          <p className="truncate text-sm font-black text-slate-950">{identity.displayName}</p>
+          <p className="truncate text-xs text-slate-500">{identity.email}</p>
+        </div>
+        <ul className="menu menu-sm p-0 py-2">
+          {teacherOverflowNavigation.map((item) => (
+            <DropdownNavigationLink key={item.href} item={item} pathname={pathname} />
+          ))}
+        </ul>
+        <div className="border-t border-slate-100 pt-2">
+          <button
+            type="button"
+            onClick={onLogout}
+            disabled={isLoggingOut}
+            className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            <LogOut className="h-4 w-4" aria-hidden="true" />
+            {isLoggingOut ? 'Signing out...' : 'Logout'}
+          </button>
+        </div>
+      </div>
+    </details>
+  );
+}
+
+function DropdownNavigationLink({ item, pathname }: { item: TeacherNavigationItem; pathname: string }) {
+  const Icon = navigationIcons[item.href];
+  const active = isTeacherRouteActive(pathname, item.href);
+
+  return (
+    <li>
+      <Link
+        href={item.href}
+        aria-current={active ? 'page' : undefined}
+        className={`h-10 gap-3 rounded-lg text-sm font-semibold ${
+          active ? 'bg-emerald-50 text-emerald-800' : 'text-slate-700 hover:bg-slate-50 hover:text-emerald-800'
+        }`}
+      >
+        <Icon className="h-4 w-4" aria-hidden="true" />
+        {item.label}
+      </Link>
+    </li>
   );
 }

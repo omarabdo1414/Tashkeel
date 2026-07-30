@@ -38,7 +38,7 @@ try {
     pathToFileURL(join(outputDirectory, 'components/teacher/teacherNavigation.js')).href
   );
 
-  test('exports nine unique instructor destinations with settings separate', () => {
+  test('exports nine unique instructor destinations with dashboard and settings available outside top tabs', () => {
     const navigation = [...teacherPrimaryNavigation, ...teacherSettingsNavigation];
     const hrefs = navigation.map(({ href }) => href);
 

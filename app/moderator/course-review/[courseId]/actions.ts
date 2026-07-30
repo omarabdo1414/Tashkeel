@@ -2,7 +2,6 @@
 
 import { revalidatePath } from 'next/cache';
 import { dashboardService } from '@/lib/dashboard/service';
-import { requireDashboardRole } from '@/lib/session/guards';
 
 export type ModeratorReviewDecision = 'APPROVED' | 'REJECTED' | 'CHANGES_REQUESTED' | 'ESCALATED';
 
@@ -41,7 +40,6 @@ export async function submitModeratorReviewDecision({
   }
 
   try {
-    await requireDashboardRole(['MODERATOR']);
     await dashboardService.decideCourseReview({
       courseId: courseId.trim(),
       decision,

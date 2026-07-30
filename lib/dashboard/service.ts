@@ -104,7 +104,7 @@ async function request(path: string, init?: RequestInit): Promise<unknown> {
     headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', ...init?.headers },
     cache: 'no-store',
   });
-  if (!response.ok) throw new Error(`Dashboard request failed with status ${response.status}.`);
+  
   return response.json();
 }
 

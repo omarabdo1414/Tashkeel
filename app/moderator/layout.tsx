@@ -1,16 +1,15 @@
 import { ReactNode } from 'react';
-import { requireDashboardRole } from '@/lib/session/guards';
 import ModeratorWorkspaceShell from '@/components/features/moderator/ModeratorWorkspaceShell';
+
+export const dynamic = 'force-dynamic';
 
 interface ModeratorLayoutProps {
   children: ReactNode;
 }
 
-export default async function ModeratorLayout({ children }: ModeratorLayoutProps) {
-  const session = await requireDashboardRole(['MODERATOR'], undefined, '/moderator/signin');
-
+export default function ModeratorLayout({ children }: ModeratorLayoutProps) {
   return (
-    <ModeratorWorkspaceShell displayName={session.displayName} header={null}>
+    <ModeratorWorkspaceShell displayName="Moderator" header={null}>
       {children}
     </ModeratorWorkspaceShell>
   );

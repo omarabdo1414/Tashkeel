@@ -21,7 +21,7 @@ test('composes grouped instructor dashboard and classes routes from teacher work
   const classesSource = readSource(classesRoute);
 
   assert.match(dashboardSource, /teacherWorkspaceFixture/);
-  assert.match(dashboardSource, /<TeacherOverview\s+data=\{teacherWorkspaceFixture\.dashboard\}\s+classes=\{teacherWorkspaceFixture\.classes\}/);
+  assert.match(dashboardSource, /<TeacherOverview\s+identity=\{teacherWorkspaceFixture\.identity\}\s+data=\{teacherWorkspaceFixture\.dashboard\}\s+classes=\{teacherWorkspaceFixture\.classes\}\s+schedule=\{teacherWorkspaceFixture\.schedule\}\s+community=\{teacherWorkspaceFixture\.community\}/);
   assert.match(classesSource, /<TeacherClassesPanel\s+classes=\{teacherWorkspaceFixture\.classes\}/);
 
   for (const source of [dashboardSource, classesSource]) {
@@ -57,13 +57,22 @@ test('keeps instructor-owned dashboard components fixture driven and links every
   const classesSource = readSource('components/features/teacher/dashboard/TeacherClassesPanel.tsx');
 
   assert.match(overviewSource, /interface TeacherOverviewProps/);
+  assert.match(overviewSource, /identity:\s*TeacherIdentity/);
   assert.match(overviewSource, /data:\s*TeacherDashboardData/);
   assert.match(overviewSource, /classes:\s*readonly TeacherClass\[\]/);
-  for (const heading of ['Instructor dashboard', 'Rating', 'Upcoming classes', 'Teaching overview', 'Recent activity']) {
+  assert.match(overviewSource, /schedule:\s*readonly TeacherScheduleSession\[\]/);
+  assert.match(overviewSource, /community:\s*readonly TeacherCommunityItem\[\]/);
+  for (const heading of ['Good morning', 'My Classes', 'Today', 'Recent Messages']) {
     assert.match(overviewSource, new RegExp(heading, 'i'));
   }
-  assert.match(overviewSource, /data\.metrics\.map/);
+  assert.doesNotMatch(overviewSource, /Instructor dashboard|Teaching command center|Teaching overview|Recent activity/);
   assert.match(overviewSource, /classes\.slice/);
+  assert.match(overviewSource, /import \{ courseCatalog \} from '@\/lib\/courseCatalog';/);
+  assert.match(overviewSource, /getCourseImage/);
+  assert.match(overviewSource, /image=\{getCourseImage\(teacherClass\.title\)\}/);
+  assert.match(overviewSource, /messageAuthorImages/);
+  assert.match(overviewSource, /badge \$\{scheduleBadgeTone\[session\.status\]\} whitespace-nowrap px-3 py-2 font-bold/);
+  assert.doesNotMatch(overviewSource, /classArtwork|getClassInitials|const courseImages/);
 
   assert.match(classesSource, /interface TeacherClassesPanelProps/);
   assert.match(classesSource, /classes:\s*readonly TeacherClass\[\]/);

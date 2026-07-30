@@ -1,0 +1,728 @@
+﻿# Review package: 27d839c..f990f54
+
+## Commits
+f990f54 Build instructor dashboard and classes
+
+## Files changed
+ app/teacher/(workspace)/classes/[classId]/page.tsx |  22 +--
+ app/teacher/(workspace)/classes/page.tsx           |  14 +-
+ app/teacher/(workspace)/dashboard/page.tsx         | 160 +--------------------
+ app/teacher/teacher-workspace-routes.test.mjs      |  74 ++++++++++
+ .../teacher/classes/TeacherClassDetail.tsx         | 134 +++++++++++++++++
+ .../teacher/dashboard/TeacherClassesPanel.tsx      |  96 +++++++++++--
+ .../features/teacher/dashboard/TeacherOverview.tsx | 145 +++++++++++++++----
+ 7 files changed, 430 insertions(+), 215 deletions(-)
+
+## Diff
+diff --git a/app/teacher/(workspace)/classes/[classId]/page.tsx b/app/teacher/(workspace)/classes/[classId]/page.tsx
+index f76b696..5ccecb0 100644
+--- a/app/teacher/(workspace)/classes/[classId]/page.tsx
++++ b/app/teacher/(workspace)/classes/[classId]/page.tsx
+@@ -1,20 +1,24 @@
+-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
++﻿import { notFound } from 'next/navigation';
+ 
+-export default async function TeacherClassDetailPage({
++import TeacherClassDetail from '@/components/features/teacher/classes/TeacherClassDetail';
++import { getTeacherClassById, teacherWorkspaceFixture } from '@/lib/teacherWorkspaceData';
++
++export default async function TeacherClassPage({
+   params,
+ }: {
+   params: Promise<{ classId: string }>;
+ }) {
+   const { classId } = await params;
++  const teacherClass = getTeacherClassById(classId);
++
++  if (!teacherClass) {
++    notFound();
++  }
+ 
+   return (
+-    <RoutePlaceholder
+-      area="Teacher"
+-      title="Class Details"
+-      route={`/teacher/classes/${classId}`}
+-      componentName="TeacherClassDetailPage"
+-      description="Manage a class roster, sessions, resources, attendance, and learner progress."
+-      backHref="/teacher/classes"
++    <TeacherClassDetail
++      teacherClass={teacherClass}
++      sessions={teacherWorkspaceFixture.schedule.filter(({ classId: id }) => id === classId)}
+     />
+   );
+ }
+diff --git a/app/teacher/(workspace)/classes/page.tsx b/app/teacher/(workspace)/classes/page.tsx
+index 7544ce6..889f484 100644
+--- a/app/teacher/(workspace)/classes/page.tsx
++++ b/app/teacher/(workspace)/classes/page.tsx
+@@ -1,14 +1,6 @@
+-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
++﻿import TeacherClassesPanel from '@/components/features/teacher/dashboard/TeacherClassesPanel';
++import { teacherWorkspaceFixture } from '@/lib/teacherWorkspaceData';
+ 
+ export default function TeacherClassesPage() {
+-  return (
+-    <RoutePlaceholder
+-      area="Teacher"
+-      title="My Classes"
+-      route="/teacher/classes"
+-      componentName="TeacherClassesPage"
+-      description="Show active classes, students, upcoming sessions, and class management actions."
+-      backHref="/teacher/dashboard"
+-    />
+-  );
++  return <TeacherClassesPanel classes={teacherWorkspaceFixture.classes} />;
+ }
+diff --git a/app/teacher/(workspace)/dashboard/page.tsx b/app/teacher/(workspace)/dashboard/page.tsx
+index 7e1d6f0..318bc22 100644
+--- a/app/teacher/(workspace)/dashboard/page.tsx
++++ b/app/teacher/(workspace)/dashboard/page.tsx
+@@ -1,159 +1,11 @@
+-'use client';
+-
+-import { useEffect, useState } from 'react';
+-import { Bell, BookOpen, Calendar, DollarSign, Home, MessageCircle, User, ClipboardList, BarChart3, Users } from 'lucide-react';
+-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+-import { Button } from '@/components/ui/button';
+-import DashboardShell from '@/components/layout/DashboardShell';
+-import SidebarNav from '@/components/layout/SidebarNav';
+-import PageHeader from '@/components/shared/PageHeader';
+-import EmptyState from '@/components/shared/EmptyState';
+-import TeacherOverview from '@/components/features/teacher/dashboard/TeacherOverview';
+-import TeacherClassesPanel from '@/components/features/teacher/dashboard/TeacherClassesPanel';
+-import TeacherReportsPanel from '@/components/features/teacher/dashboard/TeacherReportsPanel';
+-import { NavItem } from '@/types/common';
+-import { TeacherDashboardUser } from '@/types/teacher';
+-
+-const sidebarItems: NavItem[] = [
+-  { id: 'home', label: 'Dashboard', icon: Home },
+-  { id: 'classes', label: 'My Classes', icon: BookOpen },
+-  { id: 'profile', label: 'Profile', icon: User },
+-  { id: 'schedule', label: 'Schedule', icon: Calendar },
+-  { id: 'reports', label: 'Reports', icon: BarChart3 },
+-  { id: 'payroll', label: 'Payroll', icon: DollarSign },
+-  { id: 'projects', label: 'Student Projects', icon: ClipboardList },
+-  { id: 'community', label: 'Community', icon: MessageCircle },
+-];
++﻿import TeacherOverview from '@/components/features/teacher/dashboard/TeacherOverview';
++import { teacherWorkspaceFixture } from '@/lib/teacherWorkspaceData';
+ 
+ export default function TeacherDashboardPage() {
+-  const [user, setUser] = useState<TeacherDashboardUser | null>(null);
+-  const [activeTab, setActiveTab] = useState('home');
+-
+-  useEffect(() => {
+-    setTimeout(() => {
+-      setUser({
+-        firstName: 'Dr. Sarah',
+-        lastName: 'Johnson',
+-        email: 'sarah.johnson@eds.com',
+-        profileImage: 'https://images.pexels.com/photos/3777931/pexels-photo-3777931.jpeg?auto=compress&cs=tinysrgb&w=200&h=200',
+-        totalStudents: 245,
+-        activeCourses: 4,
+-        completedSessions: 128,
+-        monthlyRating: 4.9,
+-        monthlyEarnings: 8500,
+-      });
+-    }, 500);
+-  }, []);
+-
+-  const handleSignOut = () => {
+-    document.cookie = 'auth-token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
+-    window.location.href = '/';
+-  };
+-
+-  if (!user) {
+-    return (
+-      <div className="min-h-screen bg-orange-50 flex items-center justify-center">
+-        <div className="text-center">
+-          <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-lg bg-gradient-to-br from-orange-600 to-orange-700">
+-            <Users className="h-8 w-8 animate-pulse text-white" />
+-          </div>
+-          <p className="text-gray-600">Loading your dashboard...</p>
+-        </div>
+-      </div>
+-    );
+-  }
+-
+-  const pageTitles: Record<string, string> = {
+-    home: 'Teacher Dashboard',
+-    classes: 'My Classes',
+-    profile: 'Profile',
+-    schedule: 'Schedule',
+-    reports: 'Reports',
+-    payroll: 'Payroll',
+-    projects: 'Student Projects',
+-    community: 'Community',
+-    settings: 'Settings',
+-  };
+-
+-  const pageSubtitles: Record<string, string> = {
+-    home: `Welcome back, ${user.firstName}! Manage your classes and students.`,
+-    classes: 'View your active classes and upcoming sessions.',
+-    profile: 'Keep your profile and teaching bio up to date.',
+-    schedule: 'Track all upcoming teaching sessions.',
+-    reports: 'Review monthly teaching quality metrics.',
+-    payroll: 'Check your earnings and payment history.',
+-    projects: 'Review student project submissions.',
+-    community: 'Stay connected with learners and fellow teachers.',
+-    settings: 'Manage account preferences and notifications.',
+-  };
+-
+   return (
+-    <DashboardShell
+-      backgroundClass="bg-orange-50"
+-      sidebar={
+-        <SidebarNav
+-          accent="orange"
+-          activeTab={activeTab}
+-          items={sidebarItems}
+-          onTabChange={setActiveTab}
+-          onSettings={() => setActiveTab('settings')}
+-          onSignOut={handleSignOut}
+-          profile={
+-            <>
+-              <div className="mb-4 flex items-center space-x-3">
+-                <Avatar className="h-12 w-12">
+-                  <AvatarImage src={user.profileImage} alt={user.firstName} />
+-                  <AvatarFallback>
+-                    {user.firstName[0]}
+-                    {user.lastName[0]}
+-                  </AvatarFallback>
+-                </Avatar>
+-                <div>
+-                  <h3 className="font-semibold text-gray-900">
+-                    {user.firstName} {user.lastName}
+-                  </h3>
+-                  <p className="text-sm text-gray-600">Senior Instructor</p>
+-                </div>
+-              </div>
+-              <div className="rounded-lg bg-orange-50 p-3">
+-                <div className="mb-2 flex items-center justify-between">
+-                  <span className="text-sm font-medium text-orange-700">Monthly Rating</span>
+-                  <span className="text-lg font-bold text-orange-600">{user.monthlyRating}</span>
+-                </div>
+-                <p className="text-xs text-orange-600">Based on {user.totalStudents} student reviews</p>
+-              </div>
+-            </>
+-          }
+-        />
+-      }
+-      header={
+-        <PageHeader
+-          title={pageTitles[activeTab] ?? 'Teacher Dashboard'}
+-          subtitle={pageSubtitles[activeTab]}
+-          actions={
+-            <Button variant="ghost" size="sm" className="hover:text-orange-600">
+-              <Bell className="h-4 w-4" />
+-            </Button>
+-          }
+-        />
+-      }
+-    >
+-      <div className="space-y-6">
+-        {activeTab === 'home' && <TeacherOverview user={user} />}
+-        {activeTab === 'classes' && <TeacherClassesPanel />}
+-        {activeTab === 'reports' && <TeacherReportsPanel />}
+-        {(activeTab === 'profile' ||
+-          activeTab === 'schedule' ||
+-          activeTab === 'payroll' ||
+-          activeTab === 'projects' ||
+-          activeTab === 'community' ||
+-          activeTab === 'settings') && (
+-          <EmptyState
+-            title={`No ${pageTitles[activeTab]} data yet`}
+-            description="This screen is scaffolded and ready to be connected to backend APIs in the next phase."
+-          />
+-        )}
+-      </div>
+-    </DashboardShell>
++    <TeacherOverview
++      data={teacherWorkspaceFixture.dashboard}
++      classes={teacherWorkspaceFixture.classes}
++    />
+   );
+ }
+diff --git a/app/teacher/teacher-workspace-routes.test.mjs b/app/teacher/teacher-workspace-routes.test.mjs
+new file mode 100644
+index 0000000..9979fb6
+--- /dev/null
++++ b/app/teacher/teacher-workspace-routes.test.mjs
+@@ -0,0 +1,74 @@
++import assert from 'node:assert/strict';
++import { existsSync, readFileSync } from 'node:fs';
++import { dirname, join } from 'node:path';
++import test from 'node:test';
++import { fileURLToPath } from 'node:url';
++
++const repositoryRoot = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
++
++function readSource(path) {
++  return readFileSync(join(repositoryRoot, path), 'utf8');
++}
++
++test('composes grouped instructor dashboard and classes routes from teacher workspace fixtures', () => {
++  const dashboardRoute = 'app/teacher/(workspace)/dashboard/page.tsx';
++  const classesRoute = 'app/teacher/(workspace)/classes/page.tsx';
++
++  assert.equal(existsSync(join(repositoryRoot, dashboardRoute)), true);
++  assert.equal(existsSync(join(repositoryRoot, classesRoute)), true);
++
++  const dashboardSource = readSource(dashboardRoute);
++  const classesSource = readSource(classesRoute);
++
++  assert.match(dashboardSource, /teacherWorkspaceFixture/);
++  assert.match(dashboardSource, /<TeacherOverview\s+data=\{teacherWorkspaceFixture\.dashboard\}\s+classes=\{teacherWorkspaceFixture\.classes\}/);
++  assert.match(classesSource, /<TeacherClassesPanel\s+classes=\{teacherWorkspaceFixture\.classes\}/);
++
++  for (const source of [dashboardSource, classesSource]) {
++    assert.doesNotMatch(source, /DashboardShell|SidebarNav|StudentShell|RoutePlaceholder|\bEDS\b|pexels|auth-token|useState|useEffect|setTimeout/);
++  }
++});
++
++test('resolves grouped class details through the fixture lookup and matching schedule sessions', () => {
++  const detailRoute = 'app/teacher/(workspace)/classes/[classId]/page.tsx';
++  const detailComponent = 'components/features/teacher/classes/TeacherClassDetail.tsx';
++
++  assert.equal(existsSync(join(repositoryRoot, detailRoute)), true);
++  assert.equal(existsSync(join(repositoryRoot, detailComponent)), true);
++
++  const routeSource = readSource(detailRoute);
++  const componentSource = readSource(detailComponent);
++
++  assert.match(routeSource, /params:\s*Promise<\{\s*classId:\s*string\s*\}>/);
++  assert.match(routeSource, /await\s+params/);
++  assert.match(routeSource, /getTeacherClassById\(classId\)/);
++  assert.match(routeSource, /if\s*\(!teacherClass\)\s*\{?\s*notFound\(\)/);
++  assert.match(routeSource, /teacherWorkspaceFixture\.schedule\.filter/);
++  assert.match(routeSource, /<TeacherClassDetail\s+teacherClass=\{teacherClass\}\s+sessions=\{/);
++  assert.doesNotMatch(routeSource, /RoutePlaceholder|DashboardShell|SidebarNav|StudentShell|\bEDS\b|pexels|auth-token/);
++
++  for (const heading of ['Learners', 'Schedule', 'Progress', 'Recent submissions']) {
++    assert.match(componentSource, new RegExp(heading));
++  }
++});
++
++test('keeps instructor-owned dashboard components fixture driven and links every class to its detail screen', () => {
++  const overviewSource = readSource('components/features/teacher/dashboard/TeacherOverview.tsx');
++  const classesSource = readSource('components/features/teacher/dashboard/TeacherClassesPanel.tsx');
++
++  assert.match(overviewSource, /interface TeacherOverviewProps/);
++  assert.match(overviewSource, /data:\s*TeacherDashboardData/);
++  assert.match(overviewSource, /classes:\s*readonly TeacherClass\[\]/);
++  for (const heading of ['Instructor dashboard', 'Rating', 'Upcoming classes', 'Teaching overview', 'Recent activity']) {
++    assert.match(overviewSource, new RegExp(heading, 'i'));
++  }
++  assert.match(overviewSource, /data\.metrics\.map/);
++  assert.match(overviewSource, /classes\.slice/);
++
++  assert.match(classesSource, /interface TeacherClassesPanelProps/);
++  assert.match(classesSource, /classes:\s*readonly TeacherClass\[\]/);
++  assert.match(classesSource, /classes\.map/);
++  assert.match(classesSource, /href=\{`\/teacher\/classes\/\$\{teacherClass\.id\}`\}/);
++  assert.match(classesSource, /table/);
++  assert.doesNotMatch(classesSource, /DataTable|classRows|RoutePlaceholder|DashboardShell|SidebarNav|StudentShell|\bEDS\b|pexels/);
++});
+diff --git a/components/features/teacher/classes/TeacherClassDetail.tsx b/components/features/teacher/classes/TeacherClassDetail.tsx
+new file mode 100644
+index 0000000..a7887ba
+--- /dev/null
++++ b/components/features/teacher/classes/TeacherClassDetail.tsx
+@@ -0,0 +1,134 @@
++﻿import { CalendarDays, CheckCircle2, Clock, FileText, UsersRound } from 'lucide-react';
++
++import type { TeacherClass, TeacherScheduleSession } from '@/types/teacher';
++
++export interface TeacherClassDetailProps {
++  teacherClass: TeacherClass;
++  sessions: readonly TeacherScheduleSession[];
++}
++
++const sessionTone = {
++  SCHEDULED: 'bg-orange-50 text-orange-700',
++  COMPLETED: 'bg-emerald-50 text-emerald-700',
++  CANCELLED: 'bg-slate-100 text-slate-700',
++} as const;
++
++const submissionTone = {
++  PENDING_REVIEW: 'bg-orange-50 text-orange-700',
++  REVIEWED: 'bg-emerald-50 text-emerald-700',
++  REVISION_REQUESTED: 'bg-slate-100 text-slate-700',
++} as const;
++
++export default function TeacherClassDetail({ teacherClass, sessions }: TeacherClassDetailProps) {
++  return (
++    <div className="space-y-6">
++      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
++        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
++          <div>
++            <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Class workspace</p>
++            <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">{teacherClass.title}</h1>
++            <p className="mt-3 max-w-3xl text-sm leading-6 text-slate-600">{teacherClass.description}</p>
++          </div>
++          <div className="rounded-2xl bg-slate-50 p-4 text-sm font-semibold text-slate-700">
++            <p>{teacherClass.subject}</p>
++            <p className="mt-1 text-orange-700">{teacherClass.level}</p>
++          </div>
++        </div>
++      </section>
++
++      <section className="grid gap-4 sm:grid-cols-3" aria-label="Progress summary">
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <CheckCircle2 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
++          <h2 className="mt-3 text-sm font-bold uppercase tracking-wide text-slate-500">Progress</h2>
++          <p className="mt-2 text-3xl font-black text-slate-950">{teacherClass.progressPercentage}%</p>
++          <progress className="progress progress-success mt-3 h-2 w-full" value={teacherClass.progressPercentage} max="100" />
++        </article>
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <UsersRound className="h-5 w-5 text-emerald-700" aria-hidden="true" />
++          <h2 className="mt-3 text-sm font-bold uppercase tracking-wide text-slate-500">Learners</h2>
++          <p className="mt-2 text-3xl font-black text-slate-950">{teacherClass.learners.length}</p>
++        </article>
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <FileText className="h-5 w-5 text-orange-600" aria-hidden="true" />
++          <h2 className="mt-3 text-sm font-bold uppercase tracking-wide text-slate-500">Recent submissions</h2>
++          <p className="mt-2 text-3xl font-black text-slate-950">{teacherClass.submissions.length}</p>
++        </article>
++      </section>
++
++      <section className="grid gap-5 xl:grid-cols-[1.1fr_0.9fr]">
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <h2 className="text-lg font-black text-slate-950">Learners</h2>
++          <div className="mt-4 divide-y divide-slate-100">
++            {teacherClass.learners.map((learner) => (
++              <div key={learner.id} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between">
++                <div className="flex min-w-0 items-center gap-3">
++                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-emerald-50 text-sm font-black text-emerald-700">{learner.initials}</span>
++                  <div className="min-w-0">
++                    <p className="truncate font-bold text-slate-950">{learner.displayName}</p>
++                    <p className="truncate text-sm text-slate-500">{learner.email}</p>
++                  </div>
++                </div>
++                <div className="w-full sm:w-40">
++                  <div className="flex justify-between text-xs font-semibold text-slate-600">
++                    <span>Progress</span>
++                    <span>{learner.progressPercentage}%</span>
++                  </div>
++                  <progress className="progress progress-success mt-2 h-2 w-full" value={learner.progressPercentage} max="100" />
++                </div>
++              </div>
++            ))}
++          </div>
++        </article>
++
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <div className="flex items-center gap-2">
++            <CalendarDays className="h-5 w-5 text-orange-600" aria-hidden="true" />
++            <h2 className="text-lg font-black text-slate-950">Schedule</h2>
++          </div>
++          <div className="mt-4 space-y-3">
++            {sessions.map((session) => (
++              <div key={session.id} className="rounded-xl border border-slate-100 p-4">
++                <div className="flex items-center justify-between gap-3">
++                  <p className="font-bold text-slate-950">{new Date(session.startsAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })}</p>
++                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${sessionTone[session.status]}`}>{session.status.replace('_', ' ')}</span>
++                </div>
++                <p className="mt-2 inline-flex items-center gap-2 text-sm text-slate-600"><Clock className="h-4 w-4" aria-hidden="true" />{session.durationMinutes} minutes with {session.learnerCount} learners</p>
++              </div>
++            ))}
++          </div>
++        </article>
++      </section>
++
++      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++        <h2 className="text-lg font-black text-slate-950">Recent submissions</h2>
++        <div className="mt-4 overflow-x-auto">
++          <table className="table min-w-[680px]">
++            <thead>
++              <tr>
++                <th>Submission</th>
++                <th>Learner</th>
++                <th>Status</th>
++                <th>Score</th>
++                <th>Submitted</th>
++              </tr>
++            </thead>
++            <tbody>
++              {teacherClass.submissions.map((submission) => {
++                const learner = teacherClass.learners.find(({ id }) => id === submission.learnerId);
++                return (
++                  <tr key={submission.id}>
++                    <td className="font-semibold text-slate-900">{submission.title}</td>
++                    <td>{learner?.displayName ?? 'Learner'}</td>
++                    <td><span className={`rounded-full px-2.5 py-1 text-xs font-bold ${submissionTone[submission.status]}`}>{submission.status.replace('_', ' ')}</span></td>
++                    <td>{submission.score ?? 'Pending'}</td>
++                    <td>{new Date(submission.submittedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</td>
++                  </tr>
++                );
++              })}
++            </tbody>
++          </table>
++        </div>
++      </section>
++    </div>
++  );
++}
+diff --git a/components/features/teacher/dashboard/TeacherClassesPanel.tsx b/components/features/teacher/dashboard/TeacherClassesPanel.tsx
+index d617af8..af274b1 100644
+--- a/components/features/teacher/dashboard/TeacherClassesPanel.tsx
++++ b/components/features/teacher/dashboard/TeacherClassesPanel.tsx
+@@ -1,18 +1,86 @@
+-import DataTable, { DataTableColumn } from '@/components/shared/DataTable';
+-import { TeacherClassRow } from '@/types/teacher';
++﻿import Link from 'next/link';
++import { ArrowRight, CalendarDays, UsersRound } from 'lucide-react';
+ 
+-const classRows: TeacherClassRow[] = [
+-  { id: '1', className: 'React Advanced Patterns', nextSession: '2026-04-16 09:00', students: 34 },
+-  { id: '2', className: 'Node.js APIs', nextSession: '2026-04-17 14:00', students: 28 },
+-  { id: '3', className: 'Intro to AI', nextSession: '2026-04-19 11:00', students: 41 },
+-];
++import type { TeacherClass } from '@/types/teacher';
+ 
+-const columns: DataTableColumn<TeacherClassRow>[] = [
+-  { key: 'className', header: 'Class' },
+-  { key: 'nextSession', header: 'Next Session' },
+-  { key: 'students', header: 'Students' },
+-];
++export interface TeacherClassesPanelProps {
++  classes: readonly TeacherClass[];
++}
++
++export default function TeacherClassesPanel({ classes }: TeacherClassesPanelProps) {
++  return (
++    <div className="space-y-6">
++      <section>
++        <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">My Classes</p>
++        <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Active teaching rooms</h1>
++        <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
++          Track learner progress, upcoming sessions, and submissions that need instructor review.
++        </p>
++      </section>
++
++      <section className="grid gap-4 lg:grid-cols-3" aria-label="Class cards">
++        {classes.map((teacherClass) => (
++          <article key={teacherClass.id} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++            <div className="flex items-start justify-between gap-4">
++              <div>
++                <p className="text-xs font-bold uppercase tracking-wide text-orange-600">{teacherClass.level}</p>
++                <h2 className="mt-2 text-lg font-black leading-6 text-slate-950">{teacherClass.title}</h2>
++              </div>
++              <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-xs font-bold text-emerald-700">{teacherClass.subject}</span>
++            </div>
++            <p className="mt-3 text-sm leading-6 text-slate-600">{teacherClass.description}</p>
++            <div className="mt-5 space-y-3">
++              <div className="flex items-center justify-between text-sm font-semibold text-slate-700">
++                <span>Progress</span>
++                <span>{teacherClass.progressPercentage}%</span>
++              </div>
++              <progress className="progress progress-success h-2 w-full" value={teacherClass.progressPercentage} max="100" />
++              <div className="flex items-center justify-between text-sm text-slate-600">
++                <span className="inline-flex items-center gap-2"><UsersRound className="h-4 w-4" aria-hidden="true" />{teacherClass.learners.length} learners</span>
++                <span className="inline-flex items-center gap-2"><CalendarDays className="h-4 w-4" aria-hidden="true" />{new Date(teacherClass.nextSessionAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}</span>
++              </div>
++            </div>
++            <Link href={`/teacher/classes/${teacherClass.id}`} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-800">
++              Open class
++              <ArrowRight className="h-4 w-4" aria-hidden="true" />
++            </Link>
++          </article>
++        ))}
++      </section>
+ 
+-export default function TeacherClassesPanel() {
+-  return <DataTable rows={classRows} columns={columns} rowKey={(row) => row.id} />;
++      <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
++        <div className="border-b border-slate-100 px-5 py-4">
++          <h2 className="text-lg font-black text-slate-950">Class roster overview</h2>
++        </div>
++        <div className="overflow-x-auto">
++          <table className="table min-w-[720px]">
++            <thead>
++              <tr>
++                <th>Class</th>
++                <th>Level</th>
++                <th>Learners</th>
++                <th>Progress</th>
++                <th>Next session</th>
++                <th></th>
++              </tr>
++            </thead>
++            <tbody>
++              {classes.map((teacherClass) => (
++                <tr key={teacherClass.id}>
++                  <td className="font-semibold text-slate-900">{teacherClass.title}</td>
++                  <td>{teacherClass.level}</td>
++                  <td>{teacherClass.learners.length}</td>
++                  <td>{teacherClass.progressPercentage}%</td>
++                  <td>{new Date(teacherClass.nextSessionAt).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric' })}</td>
++                  <td>
++                    <Link href={`/teacher/classes/${teacherClass.id}`} className="font-bold text-emerald-700 hover:text-emerald-800">Details</Link>
++                  </td>
++                </tr>
++              ))}
++            </tbody>
++          </table>
++        </div>
++      </section>
++    </div>
++  );
+ }
+diff --git a/components/features/teacher/dashboard/TeacherOverview.tsx b/components/features/teacher/dashboard/TeacherOverview.tsx
+index 2450bff..2f4af88 100644
+--- a/components/features/teacher/dashboard/TeacherOverview.tsx
++++ b/components/features/teacher/dashboard/TeacherOverview.tsx
+@@ -1,34 +1,125 @@
+-import { Clock, DollarSign, BookOpen, Users } from 'lucide-react';
+-import StatCard from '@/components/shared/StatCard';
+-import { TeacherDashboardUser } from '@/types/teacher';
++﻿import Link from 'next/link';
++import { ArrowRight, BarChart3, BookOpen, CalendarDays, Star, TrendingUp } from 'lucide-react';
+ 
+-interface TeacherOverviewProps {
+-  user: TeacherDashboardUser;
++import type { TeacherClass, TeacherDashboardData } from '@/types/teacher';
++
++export interface TeacherOverviewProps {
++  data: TeacherDashboardData;
++  classes: readonly TeacherClass[];
+ }
+ 
+-export default function TeacherOverview({ user }: TeacherOverviewProps) {
++const trendTone = {
++  UP: 'text-emerald-700 bg-emerald-50',
++  DOWN: 'text-orange-700 bg-orange-50',
++  STEADY: 'text-slate-700 bg-slate-100',
++} as const;
++
++export default function TeacherOverview({ data, classes }: TeacherOverviewProps) {
++  const upcomingClasses = classes.slice(0, 3);
++
+   return (
+-    <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+-      <StatCard
+-        label="Total Students"
+-        value={user.totalStudents}
+-        icon={Users}
+-        iconBgClass="bg-orange-100"
+-        iconClass="text-orange-600"
+-      />
+-      <StatCard label="Active Courses" value={user.activeCourses} icon={BookOpen} />
+-      <StatCard
+-        label="Sessions Completed"
+-        value={user.completedSessions}
+-        icon={Clock}
+-        iconBgClass="bg-orange-100"
+-        iconClass="text-orange-600"
+-      />
+-      <StatCard
+-        label="Monthly Earnings"
+-        value={`$${user.monthlyEarnings}`}
+-        icon={DollarSign}
+-      />
++    <div className="space-y-6">
++      <section className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
++        <div>
++          <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700">Instructor dashboard</p>
++          <h1 className="mt-2 text-3xl font-black tracking-tight text-slate-950">Teaching command center</h1>
++          <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-600">
++            Monitor live classes, learner progress, review work, and quality signals from one focused instructor workspace.
++          </p>
++        </div>
++        <div className="rounded-2xl border border-emerald-100 bg-white px-4 py-3 shadow-sm">
++          <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Rating</p>
++          <div className="mt-1 flex items-center gap-2 text-2xl font-black text-slate-950">
++            <Star className="h-5 w-5 fill-orange-400 text-orange-400" aria-hidden="true" />
++            {data.rating.toFixed(1)}
++          </div>
++        </div>
++      </section>
++
++      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Teaching overview metrics">
++        {data.metrics.map((metric) => (
++          <article key={metric.label} className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++            <p className="text-sm font-semibold text-slate-500">{metric.label}</p>
++            <p className="mt-3 text-3xl font-black tracking-tight text-slate-950">{metric.value}</p>
++            <span className={`mt-4 inline-flex rounded-full px-2.5 py-1 text-xs font-bold ${trendTone[metric.trend]}`}>
++              {metric.change}
++            </span>
++          </article>
++        ))}
++      </section>
++
++      <section className="grid gap-5 xl:grid-cols-[1.2fr_0.8fr]">
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <div className="flex items-center justify-between gap-4">
++            <div>
++              <h2 className="text-lg font-black text-slate-950">Upcoming classes</h2>
++              <p className="mt-1 text-sm text-slate-600">The next sessions that need preparation.</p>
++            </div>
++            <Link href="/teacher/classes" className="inline-flex items-center gap-1 text-sm font-bold text-emerald-700 hover:text-emerald-800">
++              View all
++              <ArrowRight className="h-4 w-4" aria-hidden="true" />
++            </Link>
++          </div>
++          <div className="mt-5 space-y-3">
++            {upcomingClasses.map((teacherClass) => (
++              <Link
++                key={teacherClass.id}
++                href={`/teacher/classes/${teacherClass.id}`}
++                className="flex flex-col gap-3 rounded-xl border border-slate-100 p-4 transition hover:border-emerald-200 hover:bg-emerald-50/40 sm:flex-row sm:items-center sm:justify-between"
++              >
++                <div>
++                  <p className="font-bold text-slate-950">{teacherClass.title}</p>
++                  <p className="mt-1 text-sm text-slate-600">{teacherClass.subject} - {teacherClass.level}</p>
++                </div>
++                <div className="flex items-center gap-2 text-sm font-semibold text-orange-700">
++                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
++                  {new Date(teacherClass.nextSessionAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
++                </div>
++              </Link>
++            ))}
++          </div>
++        </article>
++
++        <article className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++          <h2 className="text-lg font-black text-slate-950">Teaching overview</h2>
++          <div className="mt-5 space-y-5">
++            <div>
++              <div className="flex items-center justify-between text-sm font-semibold text-slate-700">
++                <span>Completion progress</span>
++                <span>{data.completionRate}%</span>
++              </div>
++              <progress className="progress progress-success mt-2 h-2 w-full" value={data.completionRate} max="100" />
++            </div>
++            <div className="grid grid-cols-2 gap-3">
++              <div className="rounded-xl bg-slate-50 p-4">
++                <BookOpen className="h-5 w-5 text-emerald-700" aria-hidden="true" />
++                <p className="mt-3 text-2xl font-black text-slate-950">{classes.length}</p>
++                <p className="text-xs font-semibold text-slate-500">Active classes</p>
++              </div>
++              <div className="rounded-xl bg-slate-50 p-4">
++                <TrendingUp className="h-5 w-5 text-orange-600" aria-hidden="true" />
++                <p className="mt-3 text-2xl font-black text-slate-950">{data.recentActivity.length}</p>
++                <p className="text-xs font-semibold text-slate-500">Recent updates</p>
++              </div>
++            </div>
++          </div>
++        </article>
++      </section>
++
++      <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
++        <div className="flex items-center gap-2">
++          <BarChart3 className="h-5 w-5 text-emerald-700" aria-hidden="true" />
++          <h2 className="text-lg font-black text-slate-950">Recent activity</h2>
++        </div>
++        <div className="mt-4 divide-y divide-slate-100">
++          {data.recentActivity.map((activity) => (
++            <article key={activity.id} className="py-4 first:pt-0 last:pb-0">
++              <p className="font-bold text-slate-950">{activity.title}</p>
++              <p className="mt-1 text-sm text-slate-600">{activity.detail}</p>
++            </article>
++          ))}
++        </div>
++      </section>
+     </div>
+   );
+ }

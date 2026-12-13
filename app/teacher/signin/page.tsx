@@ -16,7 +16,6 @@ export default function TeacherSignInPage() {
     rememberMe: false,
   });
   const [showPassword, setShowPassword] = useState(false);
-  const [isLoading, setIsLoading] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -54,40 +53,11 @@ export default function TeacherSignInPage() {
       return;
     }
 
-    setIsLoading(true);
-    setErrors({});
-
-    try {
-      const response = await fetch("/api/auth/signin", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          email: formData.email,
-          password: formData.password,
-          rememberMe: formData.rememberMe,
-          userType: "teacher",
-        }),
-      });
-
-      const data = await response.json();
-
-      if (response.ok) {
-        localStorage.setItem("user", JSON.stringify(data.user));
-        window.location.href = "/teacher/dashboard";
-      } else {
-        setErrors({ submit: data.message || "Invalid email or password" });
-      }
-    } catch (error) {
-      setErrors({ submit: "Network error. Please try again." });
-    } finally {
-      setIsLoading(false);
-    }
+    setErrors({ submit: "Sign-in is temporarily unavailable." });
   };
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] p-4 md:flex md:items-center md:justify-center md:p-8">
+    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-4 pb-4 pt-24 md:flex md:items-center md:justify-center md:px-8 md:pb-8 md:pt-28">
       <Navbar />
       <div className="mx-auto grid w-full max-w-6xl items-stretch gap-4 lg:grid-cols-[0.95fr_1.2fr] md:gap-6">
         <section className="hidden lg:flex relative min-h-[220px] overflow-hidden rounded-[32px] bg-white">
@@ -208,10 +178,9 @@ export default function TeacherSignInPage() {
 
             <button
               type="submit"
-              disabled={isLoading}
-              className="h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+              className="h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110"
             >
-              {isLoading ? "Signing In..." : "Sign In to Dashboard"}
+              Sign In to Dashboard
             </button>
           </form>
         </section>

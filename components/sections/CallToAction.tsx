@@ -4,7 +4,7 @@ import Link from 'next/link';
 
 export default function CallToAction() {
   return (
-    <section className="py-20 bg-gradient-to-r from-green-600 via-green-700 to-green-800 relative overflow-hidden">
+    <section className="py-20 bg-linear-to-r from-green-600 via-green-700 to-green-800 relative overflow-hidden">
       {/* Background Pattern */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0" style={{

@@ -4,15 +4,12 @@ import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
-import axios from 'axios';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
-import { useRouter } from 'next/navigation';
 import * as Yup from 'yup';
 import toast from 'react-hot-toast';
 
 import signInImage from '../../../public/assets/signing/Sign-In_Image.png';
 import Navbar from '@/components/sections/Navbar';
-import domain from '@/store/index';
 
 
 const SigninSchema = Yup.object({
@@ -26,36 +23,15 @@ const initialValues = {
 };
 
 export default function StudentSignInPage() {
-  const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
 
-  const handleSubmit = async (values: typeof initialValues) => {
-    
-    const url = `${domain}api/auth/local`;
-      await axios.post(url, {
-        identifier: values.identifier.trim(),
-        password: values.password,
-        populate: "*"
-      }).then((res) => {
-        console.log(res);
-        const user = res.data.user;
-        console.log(user.system_role);
-        if (user.system_role === "Student" || user.system_role === "App Admin") {
-          router.push('/student/dashboard');
-          toast.success('Welcome back!');
-        }
-      }).catch((error) => {
-        console.log(error);
-        const message = axios.isAxiosError(error)
-          ? error.response?.data?.error?.message ?? 'Unable to sign in.'
-          : 'Unable to sign in.';
-        toast.error(message);
-      })
+  const handleSubmit = async () => {
+    toast.error('Sign-in is temporarily unavailable.');
   };
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] p-4 md:p-8">
+    <main className="min-h-screen bg-linear-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-4 pb-4 pt-24 md:px-8 md:pb-8 md:pt-28">
       <Navbar />
-      <div className="mx-auto grid w-full max-w-6xl gap-4 rounded-[24px] mt-10 bg-white p-4 shadow-xl shadow-[#1d4ed8]/10 md:grid-cols-[1.2fr_0.88fr] md:gap-6 md:p-6">
+      <div className="mx-auto grid w-full max-w-6xl gap-4 rounded-3xl bg-white p-4 shadow-xl shadow-[#1d4ed8]/10 md:grid-cols-[1.2fr_0.88fr] md:gap-6 md:p-6">
         <section className="relative overflow-hidden rounded-[28px] p-7 md:p-10">
           <div>
             <Image src={signInImage.src} alt="Sign In Image" fill className='object-cover w-full h-full' />

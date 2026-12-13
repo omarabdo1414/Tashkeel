@@ -16,7 +16,7 @@ export default function DemoHero() {
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
               See Tashkeel{' '}
-              <span className="bg-gradient-to-r from-green-600 to-green-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-green-600 to-green-500 bg-clip-text text-transparent">
                 in Action
               </span>
             </h1>
@@ -52,7 +52,7 @@ export default function DemoHero() {
           </div>
 
           {/* Illustration */}
-          <div className="relative hidden lg:flex justify-center items-end min-h-[380px]">
+          <div className="relative hidden lg:flex justify-center items-end min-h-95">
             <div className="absolute bottom-8 left-8 w-24 h-24 bg-green-100 rounded-full opacity-60" />
             <div className="absolute top-12 right-12 w-16 h-16 bg-orange-100 rounded-full opacity-60" />
 
@@ -63,7 +63,7 @@ export default function DemoHero() {
                 <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
                 <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
               </div>
-              <div className="p-6 flex flex-col items-center justify-center min-h-[180px] bg-gradient-to-br from-green-50 to-orange-50">
+              <div className="p-6 flex flex-col items-center justify-center min-h-45 bg-linear-to-br from-green-50 to-orange-50">
                 <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center shadow-lg mb-3">
                   <Play className="h-8 w-8 text-white fill-white ml-1" />
                 </div>

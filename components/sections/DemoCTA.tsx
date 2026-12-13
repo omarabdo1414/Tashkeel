@@ -6,7 +6,7 @@ export default function DemoCTA() {
   return (
     <section className="py-16 bg-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-gradient-to-r from-green-50 via-green-50/80 to-orange-50 rounded-3xl p-8 sm:p-10 lg:p-12 border border-green-100">
+        <div className="bg-linear-to-r from-green-50 via-green-50/80 to-orange-50 rounded-3xl p-8 sm:p-10 lg:p-12 border border-green-100">
           <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
             {/* Illustration */}
             <div className="relative shrink-0 hidden sm:flex items-end justify-center w-40 h-32">

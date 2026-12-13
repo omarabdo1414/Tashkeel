@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import {
   Bell,
   BookOpen,
@@ -68,26 +68,8 @@ const teacherProfileImage =
 export default function TeacherShell({ identity, children }: TeacherShellProps) {
   const pathname = usePathname();
   const router = useRouter();
-  const [logoutError, setLogoutError] = useState<string | null>(null);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-
   const handleLogout = async () => {
-    setLogoutError(null);
-    setIsLoggingOut(true);
-
-    try {
-      const response = await fetch('/api/auth/logout', { method: 'POST' });
-
-      if (!response.ok) {
-        throw new Error('Unable to sign out. Please try again.');
-      }
-
-      router.replace('/teacher/signin');
-    } catch {
-      setLogoutError('We could not sign you out. Please try again.');
-    } finally {
-      setIsLoggingOut(false);
-    }
+    router.replace('/teacher/signin');
   };
 
   return (
@@ -117,7 +99,6 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
             <ProfileDropdown
               identity={identity}
               pathname={pathname}
-              isLoggingOut={isLoggingOut}
               onLogout={handleLogout}
             />
           </div>
@@ -129,14 +110,6 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
           ))}
         </nav>
       </header>
-
-      {logoutError && (
-        <div className="mx-auto max-w-[1460px] px-4 pt-4 sm:px-6 lg:px-10">
-          <p role="alert" aria-live="assertive" className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm font-medium text-amber-900">
-            {logoutError}
-          </p>
-        </div>
-      )}
 
       <div className="mx-auto max-w-[1460px] px-4 pb-12 pt-8 sm:px-6 lg:px-10 lg:pt-9">{children}</div>
     </main>
@@ -201,12 +174,10 @@ function IconButton({ label, icon: Icon, badge }: { label: string; icon: LucideI
 function ProfileDropdown({
   identity,
   pathname,
-  isLoggingOut,
   onLogout,
 }: {
   identity: TeacherIdentity;
   pathname: string;
-  isLoggingOut: boolean;
   onLogout: () => Promise<void>;
 }) {
   return (
@@ -241,11 +212,10 @@ function ProfileDropdown({
           <button
             type="button"
             onClick={onLogout}
-            disabled={isLoggingOut}
-            className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
+            className="flex h-10 w-full items-center gap-3 rounded-lg px-3 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 hover:text-slate-950 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2"
           >
             <LogOut className="h-4 w-4" aria-hidden="true" />
-            {isLoggingOut ? 'Signing out...' : 'Logout'}
+            Logout
           </button>
         </div>
       </div>

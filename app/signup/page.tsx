@@ -6,10 +6,7 @@ import Link from 'next/link';
 import signUpImage from '../../public/assets/signing/sign-up_pic.png';
 import Navbar from '@/components/sections/Navbar';
 
-// domain
-import domain from '@/store/index';
-import axios from 'axios';
-import { useRouter } from 'next/navigation';
+
 
 // Login validation
 import * as Yup from "yup";
@@ -18,8 +15,6 @@ import toast from 'react-hot-toast';
 
 
 export default function SignUpPage() {
-  const router = useRouter();
-
   // SignUpSchema
   const SignupSchema = Yup.object({
     username: Yup.string().required("User name must be added"),
@@ -33,27 +28,14 @@ export default function SignUpPage() {
     password: "",
   }
 
-  const handelSignUp = async (values: typeof initialValues) => {
-    const end_point = 'api/auth/local/register';
-    const url = domain + end_point;
-    try {
-      await axios.post(url, values).then((res) => {
-        console.log(res);
-        toast.success('Account created successfully.');
-        router.push('/student/signin');
-      });
-    } catch (error) {
-      const message = axios.isAxiosError(error)
-        ? error.response?.data?.error?.message ?? 'Unable to create your account.'
-        : 'Unable to create your account.';
-      toast.error(message);
-    }
+  const handelSignUp = async () => {
+    toast.error('Account creation is temporarily unavailable.');
   }
 
   return (
-    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-3 py-3 sm:px-4 sm:py-4 md:p-7">
+    <main className="min-h-screen bg-gradient-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-3 pb-3 pt-24 sm:px-4 sm:pb-4 md:px-7 md:pb-7 md:pt-28">
       <Navbar />
-      <div className="mx-auto mt-10 grid justify-center min-h-[calc(100vh-1.5rem)] w-full max-w-7xl rounded-[20px] bg-white p-4 shadow-xl shadow-[#1d4ed8]/10 sm:p-5 md:min-h-[calc(100vh-2rem)] md:rounded-[24px] md:grid-cols-[1fr_1fr] md:gap-8 md:p-8">
+      <div className="mx-auto grid justify-center min-h-[calc(100vh-6.75rem)] w-full max-w-7xl rounded-[20px] bg-white p-4 shadow-xl shadow-[#1d4ed8]/10 sm:min-h-[calc(100vh-7rem)] sm:p-5 md:min-h-[calc(100vh-8.75rem)] md:rounded-[24px] md:grid-cols-[1fr_1fr] md:gap-8 md:p-8">
         <section className="flex flex-col justify-center items-center py-1 sm:py-2 md:py-8">
           <Image 
             src={signUpImage}

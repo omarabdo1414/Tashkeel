@@ -31,12 +31,11 @@ assert.match(source, /flex flex-1 items-center justify-end gap-1\.5/);
 assert.match(source, /badge badge-sm absolute -right-1 -top-1 grid h-5 w-5 min-w-5 place-items-center rounded-full border-0 bg-orange-500 p-0 leading-none text-white/);
   assert.doesNotMatch(source, /navbar-start|navbar-center|navbar-end/);
   assert.doesNotMatch(source, /menu-horizontal.*bg-white/);
-  assert.match(source, /fetch\(['"]\/api\/auth\/logout['"], \{ method: ['"]POST['"] \}\)/);
+  assert.doesNotMatch(source, /fetch\(/);
   assert.match(source, /router\.replace\(['"]\/teacher\/signin['"]\)/);
 });
 
 test('uses calm recovery styling for ordinary workspace failures', () => {
-  assert.match(source, /role="alert" aria-live="assertive" className="rounded-xl border border-amber-200 bg-amber-50/);
   assert.doesNotMatch(source, /red-/);
   assert.match(source, /h-\[72px\]/);
   assert.match(source, /lg:h-\[92px\]/);

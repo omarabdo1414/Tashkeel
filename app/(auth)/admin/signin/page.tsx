@@ -1,44 +1,15 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { useRouter } from 'next/navigation';
-
-interface SignInResponse {
-  message?: unknown;
-  redirectTo?: unknown;
-}
 
 export default function AdminSignInPage() {
-  const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('');
-    setIsSubmitting(true);
-
-    try {
-      const response = await fetch('/api/auth/signin', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ identifier, password }),
-      });
-      const data = await response.json() as SignInResponse;
-
-      if (!response.ok || typeof data.redirectTo !== 'string') {
-        setError(typeof data.message === 'string' ? data.message : 'Unable to sign in. Please try again.');
-        return;
-      }
-
-      router.replace(data.redirectTo);
-    } catch {
-      setError('Unable to sign in. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
+    setError('Sign-in is temporarily unavailable.');
   }
 
   return (
@@ -71,11 +42,10 @@ export default function AdminSignInPage() {
           </label>
           {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
           <button
-            className="w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-60"
+            className="w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white transition hover:bg-blue-800"
             type="submit"
-            disabled={isSubmitting}
           >
-            {isSubmitting ? 'Signing in…' : 'Sign in'}
+            Sign in
           </button>
         </form>
       </section>

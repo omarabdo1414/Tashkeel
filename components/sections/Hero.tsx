@@ -45,7 +45,7 @@ export default function Hero() {
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold text-gray-900 mb-6 leading-tight">
             Learn Anywhere,{' '}
-            <span className="bg-gradient-to-r from-green-600 to-green-500 bg-clip-text text-transparent">
+            <span className="bg-linear-to-r from-green-600 to-green-500 bg-clip-text text-transparent">
               Grow Everywhere
             </span>
           </h1>

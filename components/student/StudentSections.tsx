@@ -263,6 +263,7 @@ export function SettingsContent() {
 function PageHeading({ title, description }: { title: string; description: string }) {
   return (
     <section className="mb-8">
+      <span className="inline-flex rounded-full bg-amber-50 px-3 py-1 text-xs font-semibold text-amber-800">Preview data</span>
       <h1 className="text-3xl font-bold tracking-normal text-slate-950 sm:text-4xl">{title}</h1>
       <p className="mt-4 text-lg text-slate-500">{description}</p>
     </section>

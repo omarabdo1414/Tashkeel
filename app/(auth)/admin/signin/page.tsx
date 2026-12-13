@@ -1,6 +1,7 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
+import { getAuthUnavailableMessage } from '@/lib/auth/service';
 
 export default function AdminSignInPage() {
   const [identifier, setIdentifier] = useState('');
@@ -9,7 +10,7 @@ export default function AdminSignInPage() {
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError('Sign-in is temporarily unavailable.');
+    setError(getAuthUnavailableMessage());
   }
 
   return (

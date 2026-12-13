@@ -7,7 +7,7 @@ export default function StudentForgotPasswordPage() {
       title="Student Password Recovery"
       route="/student/forgot-password"
       componentName="StudentForgotPasswordPage"
-      description="Let students request a password reset link and recover account access."
+      description="Password recovery is temporarily unavailable until Supabase Auth is configured."
       backHref="/student/signin"
     />
   );

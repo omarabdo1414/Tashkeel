@@ -13,7 +13,7 @@ interface SidebarNavProps {
   onNavigate?: () => void;
   profile: ReactNode;
   onSignOut: () => void;
-  onSettings: () => void;
+  onSettings?: () => void;
 }
 
 const accentStyles = {
@@ -51,7 +51,7 @@ export default function SidebarNav({
           <span className={'flex h-8 w-8 items-center justify-center rounded-lg bg-green-700'}>
             <Code className={'h-5 w-5 text-white'} aria-hidden={'true'} />
           </span>
-          <span className={'text-xl font-bold text-gray-900'}>EDS</span>
+          <span className={'text-xl font-bold text-gray-900'}>Tashkeel</span>
         </Link>
         <div className={'mb-8'}>{profile}</div>
         <nav className={'mb-8 space-y-2'} aria-label={'Primary navigation'}>
@@ -104,14 +104,16 @@ export default function SidebarNav({
         aria-label={'Account actions'}
       >
         <div className={'space-y-2'}>
-          <Button
-            variant={'ghost'}
-            size={'sm'}
-            className={cn('w-full justify-start', styles.hover)}
-            onClick={onSettings}
-          >
-            Settings
-          </Button>
+          {onSettings ? (
+            <Button
+              variant={'ghost'}
+              size={'sm'}
+              className={cn('w-full justify-start', styles.hover)}
+              onClick={onSettings}
+            >
+              Settings
+            </Button>
+          ) : null}
           <Button
             variant={'ghost'}
             size={'sm'}

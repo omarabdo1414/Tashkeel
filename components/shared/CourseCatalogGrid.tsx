@@ -1,6 +1,6 @@
 import Image from 'next/image';
 import Link from 'next/link';
-import { ArrowRight, CalendarDays, Clock3, Folder } from 'lucide-react';
+import { ArrowRight, CalendarDays, Code2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader } from '@/components/ui/card';
 import { courseCatalog } from '@/lib/courseCatalog';
@@ -10,11 +10,22 @@ export default function CourseCatalogGrid({
   courses = courseCatalog,
   actionHref = (courseId) => `/courses/${courseId}`,
   columns = 4,
+  emptyMessage,
 }: {
   courses?: typeof courseCatalog;
   actionHref?: (courseId: number) => string;
   columns?: 3 | 4;
+  emptyMessage?: string;
 }) {
+  if (courses.length === 0) {
+    return (
+      <div className="rounded-lg border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+        <h2 className="text-lg font-semibold text-slate-900">No courses found</h2>
+        <p className="mt-2 text-sm text-slate-600">{emptyMessage ?? 'Try a different search or category.'}</p>
+      </div>
+    );
+  }
+
   return (
     <div
       className={cn(
@@ -48,24 +59,22 @@ export default function CourseCatalogGrid({
               {course.description}
             </p>
 
-            <div className="mt-5 grid grid-cols-3 gap-2 text-xs font-medium text-slate-600">
+            <div className="mt-5 grid grid-cols-2 gap-2 text-xs font-medium text-slate-600">
               <span className="flex min-w-0 items-center gap-2 capitalize">
                 <CalendarDays className="h-4 w-4 shrink-0 text-slate-700" />
                 <span className="truncate">{course.duration}</span>
               </span>
               <span className="flex min-w-0 items-center gap-2">
-                <Clock3 className="h-4 w-4 shrink-0 text-slate-700" />
-                <span className="truncate">{course.hours} Hours</span>
-              </span>
-              <span className="flex min-w-0 items-center gap-2">
-                <Folder className="h-4 w-4 shrink-0 text-slate-700" />
-                <span className="truncate">{course.projects} Projects</span>
+                <Code2 className="h-4 w-4 shrink-0 text-slate-700" />
+                <span className="truncate">{course.category}</span>
               </span>
             </div>
           </CardContent>
 
           <CardFooter className="flex items-center justify-between gap-4 p-4 pt-0">
-            <span className="text-xl font-bold text-orange-600">{course.price}</span>
+            <span className="text-xl font-bold text-orange-600">
+              {course.price.toLocaleString('en-EG')} EGP
+            </span>
             <Button
               asChild
               size="sm"

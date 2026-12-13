@@ -26,14 +26,6 @@ export const adminDashboardMock: AdminDashboardMock = {
       tone: 'amber',
       icon: 'teachers',
     },
-    {
-      id: 'revenue',
-      label: 'Total Revenue',
-      value: '$24,560',
-      change: '+12% this month',
-      tone: 'purple',
-      icon: 'revenue',
-    },
   ],
   trends: [
     { label: 'May 1', users: 510, courses: 205, revenue: 890 },
@@ -111,7 +103,7 @@ export const adminDashboardMock: AdminDashboardMock = {
     },
     {
       id: 'activity-payment',
-      description: 'Payment of $120 received from “Alex Johnson”',
+      description: 'Payment activity is unavailable in preview mode',
       occurred: '2 days ago',
       tone: 'amber',
       icon: 'payment',

@@ -4,9 +4,9 @@ import { Toaster } from 'react-hot-toast';
 
 export const metadata: Metadata = {
   title: 'Tashkeel',
-  description: 'Master Education, Development & Skills with EDS. Join 10,000+ learners building real apps with expert mentors. Learn programming, AI, web development, and more.',
-  keywords: 'education, development, skills, programming courses, web development, AI, machine learning, tech education, coding bootcamp, EDS',
-  authors: [{ name: 'EDS Team' }],
+  description: 'Practical programming courses for learners building real skills.',
+  keywords: 'programming courses, web development, coding, technology education',
+  authors: [{ name: 'Tashkeel' }],
   openGraph: {
     title: 'Tashkeel',
     description: 'Transform your career with expert-led tech courses and real-world projects.',

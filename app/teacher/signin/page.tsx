@@ -8,6 +8,7 @@ import Image from "next/image";
 
 import SingInTutor from "../../../public/assets/signing/Sign_in_Teacher.png";
 import Navbar from "@/components/sections/Navbar";
+import { getAuthUnavailableMessage } from "@/lib/auth/service";
 
 export default function TeacherSignInPage() {
   const [formData, setFormData] = useState({
@@ -53,7 +54,7 @@ export default function TeacherSignInPage() {
       return;
     }
 
-    setErrors({ submit: "Sign-in is temporarily unavailable." });
+    setErrors({ submit: getAuthUnavailableMessage() });
   };
 
   return (
@@ -82,12 +83,16 @@ export default function TeacherSignInPage() {
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             <button
               type="button"
+              disabled
+              title="Google sign-in will be available after Supabase is configured."
               className="h-11 rounded-full border border-[#c7d2fe] bg-[#eff6ff] px-4 text-sm font-semibold text-[#4a5278] shadow-sm"
             >
               Google for Education
             </button>
             <button
               type="button"
+              disabled
+              title="Microsoft sign-in will be available after Supabase is configured."
               className="h-11 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] px-4 text-sm font-semibold text-[#4a5278] shadow-sm"
             >
               Microsoft Teams

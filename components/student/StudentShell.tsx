@@ -20,6 +20,7 @@ import {
   X,
   type LucideIcon,
 } from 'lucide-react';
+import { signOutDashboard } from '@/lib/dashboard/sign-out';
 
 type StudentNavItem = {
   href: string;
@@ -38,11 +39,6 @@ const navItems: StudentNavItem[] = [
   { href: '/student/projects', label: 'Projects', icon: ClipboardList },
   { href: '/student/resources', label: 'Resources', icon: Folder },
 ];
-
-const handleSignOut = () => {
-  document.cookie = 'auth-token=; expires=Thu, 01 Jan 1970 00:00:00 UTC; path=/;';
-  window.location.href = '/';
-};
 
 export default function StudentShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -68,7 +64,7 @@ export default function StudentShell({ children }: { children: React.ReactNode }
       </aside>
 
       <section className="xl:pl-[260px]">
-        <TopNavbar sidebarOpen={sidebarOpen} onMenuClick={() => setSidebarOpen(true)} onSignOut={handleSignOut} />
+        <TopNavbar sidebarOpen={sidebarOpen} onMenuClick={() => setSidebarOpen(true)} onSignOut={() => signOutDashboard()} />
         <div className="mx-auto max-w-[1460px] px-5 pb-10 pt-8 md:px-10 xl:px-16 xl:pt-2">{children}</div>
       </section>
     </main>
@@ -115,7 +111,7 @@ function SidebarContent({ pathname, onClose }: { pathname: string; onClose: () =
           />
           <button
             type="button"
-            onClick={handleSignOut}
+            onClick={() => signOutDashboard()}
             className="flex h-12 w-full items-center gap-4 rounded-lg px-5 text-left text-sm font-medium text-slate-700 transition hover:bg-red-50 hover:text-red-600"
           >
             <LogOut className="h-5 w-5 shrink-0" />

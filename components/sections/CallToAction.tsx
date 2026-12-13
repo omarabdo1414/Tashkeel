@@ -24,31 +24,21 @@ export default function CallToAction() {
             Ready to Upskill?
           </h2>
           <p className="text-xl text-white/90 mb-8 leading-relaxed">
-            Join our community of 10,000+ learners and start building your future in tech today. 
-            Your dream career is just one course away.
+             Choose a course and start building practical programming skills at your own pace.
           </p>
         </div>
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
-          <Link href="/signup">
-            <Button
-              size="lg"
-              className="bg-white text-green-600 hover:bg-gray-100 px-8 py-4 text-lg font-semibold rounded-full shadow-xl hover:shadow-2xl transition-all duration-300 transform hover:scale-105"
-            >
-              Create Account
-              <ArrowRight className="ml-2 h-5 w-5" />
-            </Button>
-          </Link>
-          <Button
+           <Button
             variant="outline"
             size="lg"
             className="border-white/30 bg-green-600 text-white hover:bg-white/10 px-8 py-4 text-lg font-semibold rounded-full backdrop-blur-sm transition-all duration-300"
             asChild
           >
-            <a href="#courses">
+            <Link href="/courses">
               Browse All Courses
               <ArrowRight className="ml-2 h-5 w-5" />
-            </a>
+            </Link>
           </Button>
         </div>
 

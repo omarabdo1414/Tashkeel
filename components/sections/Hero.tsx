@@ -40,7 +40,7 @@ export default function Hero() {
           {/* Badge */}
           <div className="inline-flex items-center px-4 py-2 bg-green-50 border border-green-200 rounded-full text-green-700 text-sm font-medium mb-6">
             <span className="w-2 h-2 bg-green-500 rounded-full mr-2 animate-pulse"></span>
-            Join 1000+ Active Learners
+             Learn at your own pace
           </div>
 
           <h1 className="text-4xl sm:text-6xl lg:text-7xl font-bold text-gray-900 mb-6 leading-tight">
@@ -81,21 +81,6 @@ export default function Hero() {
           </Button>
         </div>
 
-        {/* Stats */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 max-w-4xl mx-auto">
-          <div className="text-center p-6 bg-white rounded-2xl shadow-lg border border-green-100">
-            <div className="text-3xl sm:text-4xl font-bold text-green-600 mb-2">1000+</div>
-            <div className="text-gray-600 font-medium">Active Learners</div>
-          </div>
-          <div className="text-center p-6 bg-white rounded-2xl shadow-lg border border-green-100">
-            <div className="text-3xl sm:text-4xl font-bold text-orange-500 mb-2">95%</div>
-            <div className="text-gray-600 font-medium">Student Satisfaction</div>
-          </div>
-          <div className="text-center p-6 bg-white rounded-2xl shadow-lg border border-green-100">
-            <div className="text-3xl sm:text-4xl font-bold text-green-600 mb-2">12+</div>
-            <div className="text-gray-600 font-medium">Courses</div>
-          </div>
-        </div>
       </div>
 
       {/* Scroll indicator */}

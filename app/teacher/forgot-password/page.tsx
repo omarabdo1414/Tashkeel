@@ -7,7 +7,7 @@ export default function TeacherForgotPasswordPage() {
       title="Teacher Password Recovery"
       route="/teacher/forgot-password"
       componentName="TeacherForgotPasswordPage"
-      description="Let teachers request a password reset link and recover account access."
+      description="Password recovery is temporarily unavailable until Supabase Auth is configured."
       backHref="/teacher/signin"
     />
   );

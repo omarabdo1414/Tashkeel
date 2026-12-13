@@ -76,3 +76,19 @@ into a work order). Settled decisions (AGENTS.md §3) are never changed here.
 - **Reasoning:** Satisfies "nav item only if the page is real" (the
   page exists and is honest) without inventing data, and swapping the
   service implementation for Supabase later touches no UI.
+
+### D-2026-12-13-5: Fail closed while Supabase configuration is absent
+- **Context:** The required `NEXT_PUBLIC_SUPABASE_URL` and
+  `NEXT_PUBLIC_SUPABASE_ANON_KEY` values are not present in this environment.
+  The work order explicitly forbids fake credentials or fake authentication.
+- **Decision:** Dashboard layouts redirect to their role sign-in route whenever
+  Supabase is not configured. Auth pages show a truthful unavailable message;
+  no local cookie or mock session is created. The real Supabase session and
+  sign-out implementation remains blocked until Omar supplies the variables.
+- **Reasoning:** Logged-out visitors must never see dashboard UI, and a
+  fail-closed route is safer than pretending a preview identity is authenticated.
+
+> **Implementation note:** The earlier D-2026-12-13-1 references the planned
+> `lib/auth/session.ts` boundary. That boundary is not present in this checkout;
+> current layouts use the available Supabase configuration capability check
+> directly until real session wiring is supplied.

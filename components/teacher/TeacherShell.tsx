@@ -2,7 +2,7 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
 import {
   Bell,
@@ -28,6 +28,7 @@ import {
   type TeacherNavigationItem,
 } from '@/components/teacher/teacherNavigation';
 import type { TeacherIdentity } from '@/types/teacher';
+import { signOutDashboard } from '@/lib/dashboard/sign-out';
 
 export interface TeacherShellProps {
   identity: TeacherIdentity;
@@ -67,10 +68,7 @@ const teacherProfileImage =
 
 export default function TeacherShell({ identity, children }: TeacherShellProps) {
   const pathname = usePathname();
-  const router = useRouter();
-  const handleLogout = async () => {
-    router.replace('/teacher/signin');
-  };
+  const handleLogout = async () => signOutDashboard('/teacher/signin');
 
   return (
     <main className="min-h-screen bg-[#fbfbf9] text-slate-950">

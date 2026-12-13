@@ -12,7 +12,7 @@ import Navbar from '@/components/sections/Navbar';
 import * as Yup from "yup";
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import toast from 'react-hot-toast';
-
+import { getAuthUnavailableMessage } from '@/lib/auth/service';
 
 export default function SignUpPage() {
   // SignUpSchema
@@ -29,7 +29,7 @@ export default function SignUpPage() {
   }
 
   const handelSignUp = async () => {
-    toast.error('Account creation is temporarily unavailable.');
+    toast.error(getAuthUnavailableMessage());
   }
 
   return (

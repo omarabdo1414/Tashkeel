@@ -1,28 +1,29 @@
-import { ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal } from 'lucide-react';
+'use client';
+
+import { Search, SlidersHorizontal } from 'lucide-react';
+import { useMemo, useState } from 'react';
 import CourseCatalogGrid from '@/components/shared/CourseCatalogGrid';
 import Footer from '@/components/sections/Footer';
 import Navbar from '@/components/sections/Navbar';
-import {
-  Pagination,
-  PaginationContent,
-  PaginationItem,
-  PaginationLink,
-} from '@/components/ui/pagination';
 import { courseCatalog } from '@/lib/courseCatalog';
-import { COURSES_PER_PAGE, paginateItems } from '@/lib/coursePagination';
-import { cn } from '@/lib/utils';
 
-export default async function CoursesCatalogPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string | string[] }>;
-}) {
-  const { page } = await searchParams;
-  const { currentPage, totalPages, items } = paginateItems(
-    courseCatalog,
-    page,
-    COURSES_PER_PAGE
-  );
+export default function CoursesCatalogPage() {
+  const [search, setSearch] = useState('');
+  const [category, setCategory] = useState('All categories');
+  const categories = ['All categories', ...new Set(courseCatalog.map((course) => course.category))];
+
+  const filteredCourses = useMemo(() => {
+    const normalizedSearch = search.trim().toLowerCase();
+
+    return courseCatalog.filter((course) => {
+      const searchableText = [course.title, course.description, course.category, ...course.technologies]
+        .join(' ')
+        .toLowerCase();
+      const matchesSearch = normalizedSearch.length === 0 || searchableText.includes(normalizedSearch);
+      const matchesCategory = category === 'All categories' || course.category === category;
+      return matchesSearch && matchesCategory;
+    });
+  }, [category, search]);
 
   return (
     <>
@@ -33,7 +34,7 @@ export default async function CoursesCatalogPage({
             <div className="max-w-xl">
               <h1 className="text-4xl font-bold tracking-normal sm:text-5xl">Courses</h1>
               <p className="mt-3 max-w-lg text-base leading-7 text-slate-600 sm:text-lg">
-                Choose from our curated courses to improve your skills and build amazing projects.
+                Choose a practical course and build your programming skills at your own pace.
               </p>
             </div>
 
@@ -43,97 +44,35 @@ export default async function CoursesCatalogPage({
                 <Search className="pointer-events-none absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-slate-500" />
                 <input
                   type="search"
+                  value={search}
+                  onChange={(event) => setSearch(event.target.value)}
                   placeholder="Search courses..."
-                  disabled
-                  title="Course search is not available yet"
-                  className="h-[52px] w-full rounded-lg border border-slate-200 bg-white pl-12 pr-4 text-sm text-slate-700 shadow-sm outline-none disabled:cursor-not-allowed disabled:opacity-100"
+                  className="h-[52px] w-full rounded-lg border border-slate-200 bg-white pl-12 pr-4 text-sm text-slate-700 shadow-sm outline-none focus:border-emerald-500 focus:ring-2 focus:ring-emerald-100"
                 />
               </label>
 
-              <button
-                type="button"
-                disabled
-                title="Course filters are not available yet"
-                className="flex h-[52px] min-w-[142px] items-center justify-center gap-3 rounded-lg border border-slate-200 bg-white px-5 text-sm font-semibold text-slate-800 shadow-sm disabled:cursor-not-allowed disabled:opacity-100"
-              >
+              <label className="flex h-[52px] min-w-[210px] items-center gap-3 rounded-lg border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-800 shadow-sm">
                 <SlidersHorizontal className="h-5 w-5" />
-                Filter
-                <ChevronDown className="h-4 w-4" />
-              </button>
+                <span className="sr-only">Filter by category</span>
+                <select
+                  value={category}
+                  onChange={(event) => setCategory(event.target.value)}
+                  className="h-full w-full bg-transparent outline-none"
+                  aria-label="Filter by category"
+                >
+                  {categories.map((item) => (
+                    <option key={item}>{item}</option>
+                  ))}
+                </select>
+              </label>
             </div>
           </header>
 
-          <CourseCatalogGrid
-            courses={items}
-            columns={3}
-            actionHref={(courseId) => `/courses/${courseId}`}
-          />
-
-          <Pagination className="mt-12">
-              <PaginationContent className="gap-2">
-                <PaginationItem>
-                  {currentPage > 1 ? (
-                    <PaginationLink
-                      href={`/courses?page=${currentPage - 1}`}
-                      aria-label="Go to previous page"
-                      className="rounded-full"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </PaginationLink>
-                  ) : (
-                    <span
-                      aria-disabled="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-slate-300"
-                    >
-                      <ChevronLeft className="h-4 w-4" />
-                    </span>
-                  )}
-                </PaginationItem>
-
-                {Array.from({ length: totalPages }, (_, index) => {
-                  const pageNumber = index + 1;
-
-                  return (
-                    <PaginationItem key={pageNumber}>
-                      <PaginationLink
-                        href={`/courses?page=${pageNumber}`}
-                        isActive={pageNumber === currentPage}
-                        className={cn(
-                          'rounded-full border-0',
-                          pageNumber === currentPage &&
-                            'bg-emerald-600 text-white hover:bg-emerald-700 hover:text-white'
-                        )}
-                      >
-                        {pageNumber}
-                      </PaginationLink>
-                    </PaginationItem>
-                  );
-                })}
-
-                <PaginationItem>
-                  {currentPage < totalPages ? (
-                    <PaginationLink
-                      href={`/courses?page=${currentPage + 1}`}
-                      aria-label="Go to next page"
-                      className="rounded-full"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </PaginationLink>
-                  ) : (
-                    <span
-                      aria-disabled="true"
-                      className="flex h-10 w-10 items-center justify-center rounded-full text-slate-300"
-                    >
-                      <ChevronRight className="h-4 w-4" />
-                    </span>
-                  )}
-                </PaginationItem>
-              </PaginationContent>
-          </Pagination>
-
-          <p className="sr-only" aria-live="polite">
-            Page {currentPage} of {totalPages}
+          <p className="mb-5 text-sm text-slate-600" aria-live="polite">
+            {filteredCourses.length} {filteredCourses.length === 1 ? 'course' : 'courses'}
           </p>
+
+          <CourseCatalogGrid courses={filteredCourses} columns={3} />
         </section>
       </main>
       <Footer />

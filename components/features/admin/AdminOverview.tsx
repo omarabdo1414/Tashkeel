@@ -23,6 +23,7 @@ import type {
 } from '@/types/admin-dashboard';
 import AdminActivityCharts from './AdminActivityCharts';
 import AdminPageHeading from './AdminPageHeading';
+import AdminPreviewBadge from './AdminPreviewBadge';
 
 const metricIcons: Record<AdminDashboardMetric['icon'], LucideIcon> = {
   courses: BookOpen,
@@ -107,7 +108,7 @@ function RecentCourses() {
                     <p className={'mt-1 truncate text-xs text-base-content/55'}>Created by {course.creator}</p>
                   </div>
                   <span className={`badge badge-sm badge-soft ${course.status === 'Published' ? 'badge-success' : 'badge-warning'}`}>{course.status}</span>
-                  <button type={'button'} className={'btn btn-ghost btn-xs btn-square'} aria-label={`More options for ${course.title}`}>
+                  <button type={'button'} disabled className={'btn btn-ghost btn-xs btn-square'} aria-label={`More options for ${course.title}`} title={'Course actions are unavailable in preview mode'}>
                     <EllipsisVertical className={'h-4 w-4'} aria-hidden={'true'} />
                   </button>
                 </li>
@@ -192,7 +193,7 @@ function RecentActivities() {
           </ul>
         )}
         <div className={'card-actions mt-auto'}>
-          <button type={'button'} className={'btn btn-outline btn-sm btn-block border-base-300 font-medium'} aria-label={'View all activities'} aria-disabled={'true'}>
+          <button type={'button'} disabled className={'btn btn-outline btn-sm btn-block border-base-300 font-medium'} aria-label={'View all activities'} title={'Activity history is unavailable in preview mode'}>
             View all activities
           </button>
         </div>
@@ -208,6 +209,7 @@ export default function AdminOverview() {
         eyebrow={'Platform command center'}
         title={'Welcome back, Admin'}
         description={'Track learning operations, people, and platform performance.'}
+        actions={<AdminPreviewBadge />}
       />
       <section className={'grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4'} aria-label={'Platform metrics'}>
         {adminDashboardMock.metrics.map((metric) => <MetricCard key={metric.id} metric={metric} />)}

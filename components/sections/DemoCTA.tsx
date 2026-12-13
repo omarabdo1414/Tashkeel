@@ -1,6 +1,4 @@
-import { Button } from '@/components/ui/button';
 import { GraduationCap, BookOpen } from 'lucide-react';
-import Link from 'next/link';
 
 export default function DemoCTA() {
   return (
@@ -29,22 +27,10 @@ export default function DemoCTA() {
                 Ready to get started?
               </h2>
               <p className="text-gray-600 mb-0 max-w-md mx-auto lg:mx-0">
-                Join thousands of students and instructors already learning and teaching on Tashkeel.
+                 Explore practical courses and start learning with Tashkeel at your own pace.
               </p>
             </div>
 
-            {/* CTA */}
-            <div className="shrink-0 text-center">
-              <Link href="/signup">
-                <Button
-                  size="lg"
-                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-lg whitespace-nowrap"
-                >
-                  Create Free Account
-                </Button>
-              </Link>
-              <p className="text-sm text-gray-500 mt-3">No credit card required</p>
-            </div>
           </div>
         </div>
       </div>

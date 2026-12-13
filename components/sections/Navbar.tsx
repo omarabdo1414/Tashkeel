@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, X, User } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -45,22 +45,6 @@ export default function Navbar() {
             ))}
           </div>
 
-          {/* Desktop CTA */}
-          <div className="hidden items-center space-x-4 md:flex">
-            <Link href="/student/signin">
-              <Button size="sm" className="rounded-full border border-green-700 bg-white text-green-700 hover:bg-green-700 hover:text-white">
-                <User className="mr-2 h-4 w-4" />
-                Login
-              </Button>
-            </Link>
-            <Link href="/signup">
-              <Button size="sm" className="rounded-full bg-green-600 text-white hover:bg-green-700">
-                <User className="mr-2 h-4 w-4" />
-                Sign Up
-              </Button>
-            </Link>
-          </div>
-
           {/* Mobile menu button */}
           <div className="relative z-20 md:hidden">
             <Button
@@ -91,20 +75,6 @@ export default function Navbar() {
                   {item.label}
                 </Link>
               ))}
-              <div className="flex flex-col space-y-2 border-t border-green-100 pt-4">
-                <Link href="/student/signin" onClick={() => setIsOpen(false)}>
-                  <Button variant="ghost" size="sm" className="w-full justify-start hover:text-green-600">
-                    <User className="mr-2 h-4 w-4" />
-                    Login
-                  </Button>
-                </Link>
-                <Link href="/signup" onClick={() => setIsOpen(false)}>
-                  <Button variant="ghost" size="sm" className="w-full justify-start hover:text-green-600">
-                    <User className="mr-2 h-4 w-4" />
-                    Sign Up
-                  </Button>
-                </Link>
-              </div>
             </div>
           </div>
         )}

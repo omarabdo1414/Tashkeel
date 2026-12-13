@@ -48,7 +48,7 @@ export default function WhyLearnWithUs() {
               className="group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-0 shadow-lg bg-white"
             >
               <CardContent className="p-8 text-center">
-                <div className={`w-16 h-16 mx-auto mb-6 bg-gradient-to-br ${
+                <div className={`w-16 h-16 mx-auto mb-6 bg-linear-to-br ${
                   feature.color === 'green' 
                     ? 'from-green-500 to-green-600' 
                     : 'from-orange-500 to-orange-600'

@@ -10,7 +10,7 @@ import toast from 'react-hot-toast';
 
 import signInImage from '../../../public/assets/signing/Sign-In_Image.png';
 import Navbar from '@/components/sections/Navbar';
-
+import { getAuthUnavailableMessage } from '@/lib/auth/service';
 
 const SigninSchema = Yup.object({
   identifier: Yup.string().trim().required('Username or email is required'),
@@ -26,7 +26,7 @@ export default function StudentSignInPage() {
   const [showPassword, setShowPassword] = useState(false);
 
   const handleSubmit = async () => {
-    toast.error('Sign-in is temporarily unavailable.');
+    toast.error(getAuthUnavailableMessage());
   };
   return (
     <main className="min-h-screen bg-linear-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-4 pb-4 pt-24 md:px-8 md:pb-8 md:pt-28">
@@ -102,12 +102,12 @@ export default function StudentSignInPage() {
           <div className="mt-6 text-center">
             <p className="text-[11px] uppercase tracking-wide text-slate-500">Or continue with</p>
             <div className="mt-3 grid grid-cols-2 gap-3">
-              <button type="button" className="h-11 rounded-full border border-[#c7d2fe] bg-[#eff6ff] text-sm font-semibold text-[#1a2454]">
-                GOOGLE
-              </button>
-              <button type="button" className="h-11 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] text-sm font-semibold text-[#1a2454]">
-                School ID
-              </button>
+               <button type="button" disabled title="Social sign-in will be available after the backend is connected." className="h-11 rounded-full border border-[#c7d2fe] bg-[#eff6ff] text-sm font-semibold text-[#1a2454]">
+                 GOOGLE
+               </button>
+               <button type="button" disabled title="School ID sign-in will be available after the backend is connected." className="h-11 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] text-sm font-semibold text-[#1a2454]">
+                 School ID
+               </button>
             </div>
           </div>
 

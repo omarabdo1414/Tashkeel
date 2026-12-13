@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { NavItem } from '@/types/common';
+import { signOutDashboard } from '@/lib/dashboard/sign-out';
 
 interface AdminWorkspaceProps {
   displayName: string;
@@ -173,7 +174,7 @@ export default function AdminWorkspace({ displayName, children }: AdminWorkspace
           pathname={pathname}
           onNavigate={() => setIsDrawerOpen(false)}
           onSettings={() => router.push('/admin/settings')}
-          onSignOut={() => router.push('/')}
+          onSignOut={() => signOutDashboard()}
         />
       </div>
     </div>

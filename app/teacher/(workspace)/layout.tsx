@@ -1,10 +1,10 @@
 import TeacherShell from '@/components/teacher/TeacherShell';
 import { teacherWorkspaceFixture } from '@/lib/teacherWorkspaceData';
-import { isSupabaseAuthConfigured } from '@/lib/auth/config';
+import { getSupabaseServerUser } from '@/lib/auth/server';
 import { redirect } from 'next/navigation';
 
-export default function TeacherWorkspaceLayout({ children }: { children: React.ReactNode }) {
-  if (!isSupabaseAuthConfigured()) {
+export default async function TeacherWorkspaceLayout({ children }: { children: React.ReactNode }) {
+  if (!await getSupabaseServerUser()) {
     redirect('/teacher/signin');
   }
 

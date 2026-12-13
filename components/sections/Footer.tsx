@@ -1,13 +1,5 @@
-import { Facebook, Instagram, Linkedin, Youtube } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
-
-const socialLinks = [
-  { icon: Linkedin, href: 'https://www.linkedin.com/', label: 'LinkedIn' },
-  { icon: Youtube, href: 'https://www.youtube.com/@tashkeel-14', label: 'YouTube' },
-  { icon: Instagram, href: 'https://www.instagram.com/tashkeel887/?hl=en', label: 'Instagram' },
-  { icon: Facebook, href: 'https://www.facebook.com/profile.php?id=61591802827064', label: 'Facebook' },
-];
 
 export default function Footer() {
   return (
@@ -22,20 +14,6 @@ export default function Footer() {
             <p className="mb-6 leading-relaxed text-gray-400">
               Practical programming courses for learners building their skills in Egypt.
             </p>
-            <div className="flex space-x-4">
-              {socialLinks.map((social) => (
-                <a
-                  key={social.label}
-                  href={social.href}
-                  className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-800 transition-colors duration-200 hover:bg-green-600"
-                  aria-label={social.label}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <social.icon className="h-5 w-5" />
-                </a>
-              ))}
-            </div>
           </div>
 
           <div>

@@ -1,14 +1,5 @@
-import RoutePlaceholder from '@/components/shared/RoutePlaceholder';
+import PasswordResetForm from '@/components/auth/PasswordResetForm';
 
 export default function TeacherForgotPasswordPage() {
-  return (
-    <RoutePlaceholder
-      area="Teacher"
-      title="Teacher Password Recovery"
-      route="/teacher/forgot-password"
-      componentName="TeacherForgotPasswordPage"
-      description="Password recovery is temporarily unavailable until Supabase Auth is configured."
-      backHref="/teacher/signin"
-    />
-  );
+  return <PasswordResetForm role="Teacher" signInHref="/teacher/signin" />;
 }

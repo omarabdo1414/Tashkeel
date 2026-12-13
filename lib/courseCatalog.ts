@@ -16,7 +16,7 @@ export const courseCatalog: CourseCatalogItem[] = [
     id: 1,
     title: 'Git & GitHub',
     description: 'Learn the essential version-control workflow for collaborating on software projects.',
-    image: '/assets/courses/cpp-programming-fundamentals.png',
+    image: '/assets/courses/git-github.svg',
     level: 'Beginner',
     duration: 'Short course',
     technologies: ['Git', 'GitHub'],

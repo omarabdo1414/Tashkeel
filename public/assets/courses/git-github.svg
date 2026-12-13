@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500" role="img" aria-labelledby="title desc">
+  <title id="title">Git and GitHub</title>
+  <desc id="desc">A Git branching diagram with GitHub collaboration symbols</desc>
+  <rect width="800" height="500" rx="36" fill="#111827"/>
+  <path d="M180 130v190m0-95h180m0 0v-95m0 95v95m0 0h180" fill="none" stroke="#f97316" stroke-width="20" stroke-linecap="round"/>
+  <circle cx="180" cy="130" r="30" fill="#fff"/>
+  <circle cx="180" cy="320" r="30" fill="#fff"/>
+  <circle cx="360" cy="130" r="30" fill="#fff"/>
+  <circle cx="360" cy="320" r="30" fill="#fff"/>
+  <circle cx="540" cy="320" r="30" fill="#fff"/>
+  <path d="M640 136c-46 0-84 38-84 84 0 37 24 69 58 80 4 1 6-2 6-5v-18c-24 5-29-10-29-10-4-10-10-13-10-13-8-5 1-5 1-5 9 1 14 9 14 9 8 14 21 10 26 8 1-6 3-10 5-12-19-2-39-10-39-43 0-9 3-17 9-23-1-2-4-11 1-23 0 0 7-2 24 9 7-2 15-3 22-3s15 1 22 3c17-11 24-9 24-9 5 12 2 21 1 23 6 6 9 14 9 23 0 33-20 41-39 43 3 3 5 8 5 16v24c0 3 2 6 6 5 34-11 58-43 58-80 0-46-38-84-84-84Z" fill="#fff"/>
+  <text x="400" y="455" fill="#fff" font-family="Arial, sans-serif" font-size="38" font-weight="700" text-anchor="middle">GIT &amp; GITHUB</text>
+</svg>

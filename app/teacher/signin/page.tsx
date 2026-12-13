@@ -80,29 +80,6 @@ export default function TeacherSignInPage() {
             Sign in to manage your kinetic library.
           </p>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            <button
-              type="button"
-              disabled
-              title="Google sign-in will be available after Supabase is configured."
-              className="h-11 rounded-full border border-[#c7d2fe] bg-[#eff6ff] px-4 text-sm font-semibold text-[#4a5278] shadow-sm"
-            >
-              Google for Education
-            </button>
-            <button
-              type="button"
-              disabled
-              title="Microsoft sign-in will be available after Supabase is configured."
-              className="h-11 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] px-4 text-sm font-semibold text-[#4a5278] shadow-sm"
-            >
-              Microsoft Teams
-            </button>
-          </div>
-
-          <p className="mt-6 text-center text-[11px] font-semibold uppercase tracking-[0.08em] text-[#7e87a8]">
-            Or use email
-          </p>
-
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <label className="block">
               <span className="mb-2 block text-xs font-semibold text-[#4a5278]">

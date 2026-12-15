@@ -5,12 +5,14 @@ import Link from "next/link";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 import SingInTutor from "../../../public/assets/signing/Sign_in_Teacher.png";
 import Navbar from "@/components/sections/Navbar";
-import { getAuthUnavailableMessage } from "@/lib/auth/service";
+import { dashboardForRole, signInWithPassword } from "@/lib/auth/service";
 
 export default function TeacherSignInPage() {
+  const router = useRouter();
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -54,7 +56,12 @@ export default function TeacherSignInPage() {
       return;
     }
 
-    setErrors({ submit: getAuthUnavailableMessage() });
+    const result = await signInWithPassword(formData.email.trim(), formData.password);
+    if (result.error) {
+      setErrors({ submit: result.error.message });
+      return;
+    }
+    router.replace(dashboardForRole(result.role ?? 'student'));
   };
 
   return (
@@ -126,7 +133,7 @@ export default function TeacherSignInPage() {
                 <button
                   type="button"
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-500"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? (
@@ -160,7 +167,7 @@ export default function TeacherSignInPage() {
 
             <button
               type="submit"
-              className="h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110"
+              className="h-12 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110"
             >
               Sign In to Dashboard
             </button>

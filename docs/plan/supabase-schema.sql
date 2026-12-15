@@ -277,7 +277,7 @@ on conflict (slug) do nothing;
 --
 -- insert into public.users (id, email, display_name, role)
 -- select id, email, 'Omar', 'admin' from auth.users
--- where email = 'YOUR-EMAIL@example.com'
+-- where email = 'oabdo6063@gmail.com'
 -- on conflict (id) do update set role = 'admin';
 
 -- ============ TRACKS (added 2026-12-15 at Omar's request) ============

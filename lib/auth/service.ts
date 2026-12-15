@@ -1,20 +1,85 @@
-import { isSupabaseAuthConfigured } from './config';
+import { getSupabaseBrowserClient } from './supabase-browser';
 
 export const AUTH_NOT_CONFIGURED_MESSAGE =
-  'Sign-in is UI-only for now. No account was signed in.';
+  'Account access is not configured yet. Please try again later.';
 
-export const AUTH_NOT_WIRED_MESSAGE =
-  'Sign-in is UI-only for now. No account was signed in.';
+export function dashboardForRole(role: string) {
+  switch (role) {
+    case 'admin':
+      return '/admin/dashboard';
+    case 'moderator':
+      return '/moderator/dashboard';
+    case 'instructor':
+      return '/teacher/dashboard';
+    case 'student':
+      return '/student/dashboard';
+    default:
+      return '/student/signin';
+  }
+}
 
-/**
- * Temporary service boundary for auth UI.
- *
- * This deliberately performs no network request. Supabase credentials and
- * the client implementation belong behind this boundary once Phase 1 wiring
- * is approved and configured.
- */
-export function getAuthUnavailableMessage(): string {
-  return isSupabaseAuthConfigured()
-    ? AUTH_NOT_WIRED_MESSAGE
-    : AUTH_NOT_CONFIGURED_MESSAGE;
+export async function ensureStudentProfile(
+  user: { id: string; email?: string; user_metadata?: Record<string, unknown> },
+) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase || !user.email) return { error: new Error(AUTH_NOT_CONFIGURED_MESSAGE) };
+
+  const { data: existing, error: readError } = await supabase
+    .from('users')
+    .select('id, role')
+    .eq('id', user.id)
+    .maybeSingle();
+  if (readError) return { error: readError };
+  if (existing) return { data: existing, error: null };
+
+  const rawName = user.user_metadata?.display_name;
+  const displayName = typeof rawName === 'string' ? rawName : user.email.split('@')[0];
+  const { data, error } = await supabase
+    .from('users')
+    .insert({ id: user.id, email: user.email, display_name: displayName, role: 'student' })
+    .select('id, role')
+    .single();
+  return { data, error };
+}
+
+export async function signInWithPassword(email: string, password: string) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return { error: new Error(AUTH_NOT_CONFIGURED_MESSAGE) };
+
+  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  if (error || !data.user) return { error: error ?? new Error('Unable to sign in.') };
+
+  const profile = await ensureStudentProfile(data.user);
+  if (profile.error || !profile.data) {
+    await supabase.auth.signOut();
+    return { error: profile.error ?? new Error('Your account profile is unavailable.') };
+  }
+  return { role: profile.data.role as string, error: null };
+}
+
+export async function signUpStudent(displayName: string, email: string, password: string) {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return { error: new Error(AUTH_NOT_CONFIGURED_MESSAGE) };
+
+  const { data, error } = await supabase.auth.signUp({
+    email,
+    password,
+    options: {
+      data: { display_name: displayName },
+      emailRedirectTo: `${window.location.origin}/auth/callback?next=/student/dashboard`,
+    },
+  });
+  if (error) return { error };
+
+  if (data.user && data.session) {
+    const profile = await ensureStudentProfile(data.user);
+    if (profile.error) return { error: profile.error };
+  }
+  return { confirmationRequired: !data.session, error: null };
+}
+
+export async function signOutSupabase() {
+  const supabase = getSupabaseBrowserClient();
+  if (!supabase) return { error: new Error(AUTH_NOT_CONFIGURED_MESSAGE) };
+  return supabase.auth.signOut();
 }

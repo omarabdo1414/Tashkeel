@@ -2,45 +2,55 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerClient } from '@supabase/ssr';
 import { getSupabasePublicConfig } from '@/lib/auth/config';
 
-const publicStudentRoutes = new Set([
+const publicAuthRoutes = new Set([
   '/student/signin',
   '/student/signup',
   '/student/forgot-password',
+  '/teacher/signin',
+  '/teacher/forgot-password',
+  '/admin/signin',
+  '/admin/forgot-password',
+  '/moderator/signin',
+  '/moderator/forgot-password',
 ]);
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+  const roleForPath = pathname.startsWith('/admin') ? 'admin'
+    : pathname.startsWith('/moderator') ? 'moderator'
+      : pathname.startsWith('/teacher') ? 'instructor'
+        : pathname.startsWith('/student') ? 'student' : null;
+  if (!roleForPath || publicAuthRoutes.has(pathname)) return NextResponse.next();
 
-  if (pathname === '/student' || (pathname.startsWith('/student/') && !publicStudentRoutes.has(pathname))) {
-    const config = getSupabasePublicConfig();
-    let response = NextResponse.next({ request });
+  const config = getSupabasePublicConfig();
+  if (!config) return NextResponse.redirect(new URL(`/${roleForPath === 'instructor' ? 'teacher' : roleForPath}/signin`, request.url));
 
-    if (config) {
-      const supabase = createServerClient(config.url, config.anonKey, {
-        cookies: {
-          getAll() {
-            return request.cookies.getAll();
-          },
-          setAll(cookiesToSet) {
-            cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-            response = NextResponse.next({ request });
-            cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
-          },
-        },
-      });
-      const { data } = await supabase.auth.getUser();
-      if (data.user) {
-        return response;
-      }
-    }
+  let response = NextResponse.next({ request });
+  const supabase = createServerClient(config.url, config.anonKey, {
+    cookies: {
+      getAll: () => request.cookies.getAll(),
+      setAll(cookiesToSet) {
+        cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+        response = NextResponse.next({ request });
+        cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+      },
+    },
+  });
+  const { data: authData, error: authError } = await supabase.auth.getUser();
+  const signInPath = roleForPath === 'instructor' ? '/teacher/signin' : `/${roleForPath}/signin`;
+  if (authError || !authData.user) return NextResponse.redirect(new URL(signInPath, request.url));
 
-    const signInUrl = new URL('/student/signin', request.url);
-    return NextResponse.redirect(signInUrl);
+  const { data: profile } = await supabase.from('users').select('role').eq('id', authData.user.id).maybeSingle();
+  if (!profile) return NextResponse.redirect(new URL(signInPath, request.url));
+  if (profile.role !== 'admin' && profile.role !== roleForPath) {
+    const dashboard = profile.role === 'instructor' ? '/teacher/dashboard'
+      : profile.role === 'admin' ? '/admin/dashboard'
+        : profile.role === 'moderator' ? '/moderator/dashboard' : '/student/dashboard';
+    return NextResponse.redirect(new URL(dashboard, request.url));
   }
-
-  return NextResponse.next();
+  return response;
 }
 
 export const config = {
-  matcher: ['/student', '/student/:path*'],
+  matcher: ['/student/:path*', '/teacher/:path*', '/admin/:path*', '/moderator/:path*'],
 };

@@ -18,9 +18,15 @@ interface ModeratorWorkspaceShellProps {
   children: ReactNode;
   header: ReactNode;
   displayName: string;
+  roleLabel?: string;
 }
 
-export default function ModeratorWorkspaceShell({ children, header, displayName }: ModeratorWorkspaceShellProps) {
+export default function ModeratorWorkspaceShell({
+  children,
+  header,
+  displayName,
+  roleLabel = 'Moderator',
+}: ModeratorWorkspaceShellProps) {
   const pathname = usePathname();
   const activeItem = moderatorNavItems.find((item) => item.href === pathname) ?? moderatorNavItems[0];
   const initials = displayName
@@ -48,7 +54,7 @@ export default function ModeratorWorkspaceShell({ children, header, displayName 
               </Avatar>
               <div className={'min-w-0'}>
                 <p className={'truncate font-semibold text-gray-900'}>{displayName}</p>
-                <p className={'text-sm text-gray-600'}>Moderator</p>
+                <p className={'text-sm text-gray-600'}>{roleLabel}</p>
               </div>
             </div>
           }

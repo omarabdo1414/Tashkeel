@@ -236,14 +236,31 @@ state / removed) → actions verified. Rules:
   locked/unlocked, player + mark-complete (Chunk C); profile
   page that saves; no stale demo content (no "John Doe", no
   2025 calendar).
+- Omar inspects every dashboard using his single admin Auth account;
+  do not create separate admin/moderator/instructor/student accounts
+  for him. Admin may enter all four dashboards, but this exception
+  is server-side and applies only to the `admin` role. Every other
+  role remains restricted to its own dashboard.
+- For the admin's teacher-dashboard inspection, seed his admin user
+  as `lead` instructor on his 9 courses. For student-dashboard
+  inspection, seed one `active` enrollment for that same admin user.
+  The teacher/student dashboard views must scope to those assignment
+  and enrollment rows respectively, and surface them even when a
+  course is `coming_soon`. This is an admin inspection exception
+  only: do not change public catalog visibility or what real
+  instructors and students can see.
 - Sign-out works from every dashboard and really ends the
   session. Wrong-role access is refused server-side, not just
   hidden.
 
-Exit check D: Omar logs in as each role (test accounts you set up
-and document) and clicks through every nav item: each page loads
-real data or an honest empty state, each button does what it
-says, and your route-by-route table matches what he sees.
+Exit check D: Omar signs in once with his admin email, visits all
+four dashboards, and clicks through every nav item. The teacher
+dashboard shows his 9 explicitly assigned courses and the student
+dashboard shows his explicitly active enrollment, including
+`coming_soon` courses. Each page otherwise loads real data or an
+honest empty state, each button does what it says, and the
+route-by-route table matches what he sees. Separately verify that
+a non-admin role is refused from the other dashboards server-side.
 
 ### Small cleanups to fold in (from the 2026-12-15 audit)
 

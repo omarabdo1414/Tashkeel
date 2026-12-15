@@ -12,9 +12,11 @@ import Navbar from '@/components/sections/Navbar';
 import * as Yup from "yup";
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import toast from 'react-hot-toast';
-import { getAuthUnavailableMessage } from '@/lib/auth/service';
+import { useRouter } from 'next/navigation';
+import { signUpStudent } from '@/lib/auth/service';
 
 export default function SignUpPage() {
+  const router = useRouter();
   // SignUpSchema
   const SignupSchema = Yup.object({
     username: Yup.string().required("User name must be added"),
@@ -28,8 +30,19 @@ export default function SignUpPage() {
     password: "",
   }
 
-  const handelSignUp = async () => {
-    toast.error(getAuthUnavailableMessage());
+  const handelSignUp = async (values: typeof initialValues) => {
+    const result = await signUpStudent(values.username.trim(), values.email.trim(), values.password);
+    if (result.error) {
+      toast.error(result.error.message);
+      return;
+    }
+    if (result.confirmationRequired) {
+      toast.success('Check your email to confirm your account, then sign in.');
+      router.replace('/student/signin');
+      return;
+    }
+    toast.success('Your account is ready.');
+    router.replace('/student/dashboard');
   }
 
   return (
@@ -95,7 +108,7 @@ export default function SignUpPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="mt-2 h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#16a34a] to-[#15803d] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/25 transition hover:brightness-110 sm:h-14"
+                className="mt-2 h-12 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#1d4ed8] via-[#16a34a] to-[#15803d] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/25 transition hover:brightness-110 sm:h-14"
               >
                 {isSubmitting ? 'Creating account...' : "Let's Start"}
               </button>

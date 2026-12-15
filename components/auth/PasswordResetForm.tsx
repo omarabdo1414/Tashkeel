@@ -6,7 +6,7 @@ import { Mail } from 'lucide-react';
 import { getSupabaseBrowserClient } from '@/lib/auth/supabase-browser';
 
 interface PasswordResetFormProps {
-  role: 'Student' | 'Teacher';
+  role: 'Student' | 'Teacher' | 'Admin' | 'Moderator';
   signInHref: string;
 }
 
@@ -30,7 +30,7 @@ export default function PasswordResetForm({ role, signInHref }: PasswordResetFor
     }
 
     const { error: resetError } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/auth/update-password`,
+      redirectTo: `${window.location.origin}/auth/callback?next=/auth/update-password`,
     });
 
     if (resetError) {
@@ -49,7 +49,7 @@ export default function PasswordResetForm({ role, signInHref }: PasswordResetFor
           Reset your password
         </h1>
         <p className="mt-2 text-sm text-[#5f6990]">
-          Enter your {role.toLowerCase()} account&apos;s email and we&apos;ll send you a reset link.
+          Enter your {role.toLowerCase()}{' '}account&apos;s email and we&apos;ll send you a reset link.
         </p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -75,7 +75,7 @@ export default function PasswordResetForm({ role, signInHref }: PasswordResetFor
           <button
             type="submit"
             disabled={isSubmitting}
-            className="h-12 w-full rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+            className="h-12 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
           >
             {isSubmitting ? 'Sending...' : 'Send reset link'}
           </button>

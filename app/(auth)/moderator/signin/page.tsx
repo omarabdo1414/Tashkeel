@@ -1,39 +1,47 @@
 'use client';
 
 import { FormEvent, useState } from 'react';
-import { getAuthUnavailableMessage } from '@/lib/auth/service';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { dashboardForRole, signInWithPassword } from '@/lib/auth/service';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 
 export default function ModeratorSignInPage() {
+  const router = useRouter();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setError(getAuthUnavailableMessage());
+    const result = await signInWithPassword(identifier.trim(), password);
+    if (result.error) setError(result.error.message);
+    else router.replace(dashboardForRole(result.role ?? 'student'));
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-10">
-      <section className="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
-        <h1 className="text-3xl font-bold text-slate-900">Moderator sign in</h1>
-        <p className="mt-2 text-sm text-slate-600">Sign in to review and moderate platform content.</p>
+    <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
+      <section className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-sm">
+        <h1 className="text-3xl font-bold text-foreground">Moderator sign in</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Sign in to review and moderate platform content.</p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
-          <label className="block text-sm font-medium text-slate-700">
-            Email or username
-            <input
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+          <label className="block text-sm font-medium text-foreground">
+            Email
+            <Input
+              className="mt-1"
               value={identifier}
               onChange={(event) => setIdentifier(event.target.value)}
               autoComplete="username"
               required
             />
           </label>
-          <label className="block text-sm font-medium text-slate-700">
+          <p className="text-right text-sm"><Link href="/moderator/forgot-password" className="text-primary underline">Forgot password?</Link></p>
+          <label className="block text-sm font-medium text-foreground">
             Password
-            <input
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-slate-900 outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-200"
+            <Input
+              className="mt-1"
               type="password"
               value={password}
               onChange={(event) => setPassword(event.target.value)}
@@ -41,13 +49,10 @@ export default function ModeratorSignInPage() {
               required
             />
           </label>
-          {error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700" role="alert">{error}</p>}
-          <button
-            className="w-full rounded-lg bg-blue-700 px-4 py-2 font-semibold text-white transition hover:bg-blue-800"
-            type="submit"
-          >
+          {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{error}</p>}
+          <Button className="w-full" type="submit">
             Sign in
-          </button>
+          </Button>
         </form>
       </section>
     </main>

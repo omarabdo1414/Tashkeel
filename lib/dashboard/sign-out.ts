@@ -1,10 +1,13 @@
 'use client';
 
-/**
- * Dashboard shells use one boundary so the real Supabase sign-out call can be
- * added in one place. Until Supabase is configured, there is no local session
- * or legacy cookie to clear; navigation is deliberately fail-closed.
- */
-export function signOutDashboard(destination = '/') {
+import { signOutSupabase } from '@/lib/auth/service';
+import { toast } from 'sonner';
+
+export async function signOutDashboard(destination = '/') {
+  const { error } = await signOutSupabase();
+  if (error) {
+    toast.error(error.message);
+    return;
+  }
   window.location.assign(destination);
 }

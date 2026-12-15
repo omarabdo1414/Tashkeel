@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Eye, EyeOff, Lock, User } from 'lucide-react';
 import { ErrorMessage, Field, Form, Formik } from 'formik';
 import * as Yup from 'yup';
@@ -10,7 +11,7 @@ import toast from 'react-hot-toast';
 
 import signInImage from '../../../public/assets/signing/Sign-In_Image.png';
 import Navbar from '@/components/sections/Navbar';
-import { getAuthUnavailableMessage } from '@/lib/auth/service';
+import { dashboardForRole, signInWithPassword } from '@/lib/auth/service';
 
 const SigninSchema = Yup.object({
   identifier: Yup.string().trim().required('Username or email is required'),
@@ -24,9 +25,15 @@ const initialValues = {
 
 export default function StudentSignInPage() {
   const [showPassword, setShowPassword] = useState(false);
+  const router = useRouter();
 
-  const handleSubmit = async () => {
-    toast.error(getAuthUnavailableMessage());
+  const handleSubmit = async (values: typeof initialValues) => {
+    const result = await signInWithPassword(values.identifier.trim(), values.password);
+    if (result.error) {
+      toast.error(result.error.message);
+      return;
+    }
+    router.replace(dashboardForRole(result.role ?? 'student'));
   };
   return (
     <main className="min-h-screen bg-linear-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-4 pb-4 pt-24 md:px-8 md:pb-8 md:pt-28">
@@ -46,14 +53,14 @@ export default function StudentSignInPage() {
             {({ isSubmitting }) => (
           <Form className="mt-6 space-y-4">
             <label className="block">
-              <span className="mb-2 block text-xs font-semibold text-slate-700">Username or Email</span>
+                  <span className="mb-2 block text-xs font-semibold text-slate-700">Email</span>
               <div className="relative">
                 <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
                 <Field
                   name="identifier"
                   id="identifier"
                   type="text"
-                  placeholder="Enter your username or email"
+                  placeholder="Enter your email"
                   className="h-11 w-full rounded-xl border border-[#dbeafe] bg-white pl-9 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd]"
                 />
               </div>
@@ -79,7 +86,7 @@ export default function StudentSignInPage() {
                 <button
                   type="button"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-500"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-500"
                   onClick={() => setShowPassword(!showPassword)}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -91,7 +98,7 @@ export default function StudentSignInPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="mt-1 h-12 w-full rounded-full bg-[#1d4ed8] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
+              className="mt-1 h-12 w-full cursor-pointer rounded-full bg-[#1d4ed8] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110 disabled:cursor-not-allowed disabled:opacity-70"
             >
               {isSubmitting ? 'Signing In...' : 'Sign In'}
             </button>
@@ -100,15 +107,7 @@ export default function StudentSignInPage() {
           </Formik>
 
           <div className="mt-6 text-center">
-            <p className="text-[11px] uppercase tracking-wide text-slate-500">Or continue with</p>
-            <div className="mt-3 grid grid-cols-2 gap-3">
-               <button type="button" disabled title="Social sign-in will be available after the backend is connected." className="h-11 rounded-full border border-[#c7d2fe] bg-[#eff6ff] text-sm font-semibold text-[#1a2454]">
-                 GOOGLE
-               </button>
-               <button type="button" disabled title="School ID sign-in will be available after the backend is connected." className="h-11 rounded-full border border-[#bbf7d0] bg-[#f0fdf4] text-sm font-semibold text-[#1a2454]">
-                 School ID
-               </button>
-            </div>
+            <p className="mt-3 text-sm text-slate-500">Use your email and password to sign in.</p>
           </div>
 
           <p className="mt-6 text-center text-sm text-slate-600">

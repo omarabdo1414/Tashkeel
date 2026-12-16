@@ -7,20 +7,20 @@ const home = fs.readFileSync('app/admin/page.tsx', 'utf8');
 
 test('uses one Tashkeel shell for every admin route', () => {
   assert.match(workspace, /export function isAdminRouteActive/);
-  assert.match(workspace, /TASHKEEL/);
+  assert.match(workspace, /DashboardShell/);
+  assert.match(workspace, /SidebarNav/);
   assert.doesNotMatch(workspace, /EDS|isReferenceDashboard/);
   for (const href of [
     '/admin/dashboard',
     '/admin/users',
     '/admin/courses',
-    '/admin/teachers',
-    '/admin/payroll',
-    '/admin/reports',
-    '/admin/audit-logs',
-    '/admin/settings',
+    '/admin/tracks',
+    '/admin/enrollments',
+    '/admin/payments',
   ]) {
     assert.match(workspace, new RegExp(href.replaceAll('/', '\\/')));
   }
+  assert.match(workspace, /onSettings=\{\(\) => router\.push\('\/admin\/settings'\)\}/);
 });
 
 test('redirects the duplicate admin home to the dashboard', () => {

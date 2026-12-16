@@ -135,7 +135,7 @@ export default function UserManagementTable({
       <AdminPageHeading
         eyebrow={'People'}
         title={'User management'}
-        description={'Search application users, review safe account details, and manage role or access changes.'}
+        description={'Search application users, review account details, and manage roles.'}
         actions={<span className={'badge badge-ghost whitespace-nowrap font-semibold'}>{result.total} total users</span>}
       />
 
@@ -143,7 +143,7 @@ export default function UserManagementTable({
         <div className={'card-body gap-0 p-0'}>
           <div className={'border-b border-base-300 px-5 py-4'}>
             <h2 id={'users-table-heading'} className={'font-bold text-base-content'}>Application users</h2>
-            <p className={'mt-1 text-xs text-base-content/55'}>Live account records and operational controls.</p>
+            <p className={'mt-1 text-xs text-base-content/55'}>Account records and role controls from Supabase.</p>
           </div>
 
           <div className={'grid grid-cols-1 gap-4 border-b border-base-300 bg-base-200/55 p-5 md:grid-cols-4'}>
@@ -178,50 +178,6 @@ export default function UserManagementTable({
                 <option value={'TUTOR'}>Tutor</option>
                 <option value={'MODERATOR'}>Moderator</option>
                 <option value={'ADMIN'}>Admin</option>
-              </select>
-            </div>
-            <div className={'space-y-2'}>
-              <label htmlFor={'status-filter'} className={'text-xs font-bold text-base-content/70'}>Account status</label>
-              <select
-                id={'status-filter'}
-                aria-label={'Account status filter'}
-                value={query.status ?? 'ALL'}
-                className={'select w-full bg-base-100'}
-                onChange={(event) => updateQuery({ status: event.target.value, page: '1' })}
-              >
-                <option value={'ALL'}>All statuses</option>
-                <option value={'ACTIVE'}>Active</option>
-                <option value={'PENDING'}>Pending</option>
-                <option value={'SUSPENDED'}>Suspended</option>
-                <option value={'DISABLED'}>Disabled</option>
-              </select>
-            </div>
-            <div className={'space-y-2'}>
-              <label htmlFor={'confirmation-filter'} className={'text-xs font-bold text-base-content/70'}>Confirmation</label>
-              <select
-                id={'confirmation-filter'}
-                aria-label={'Confirmation filter'}
-                value={query.confirmed === undefined ? 'ALL' : String(query.confirmed)}
-                className={'select w-full bg-base-100'}
-                onChange={(event) => updateQuery({ confirmed: event.target.value, page: '1' })}
-              >
-                <option value={'ALL'}>All accounts</option>
-                <option value={'true'}>Confirmed</option>
-                <option value={'false'}>Unconfirmed</option>
-              </select>
-            </div>
-            <div className={'space-y-2'}>
-              <label htmlFor={'access-filter'} className={'text-xs font-bold text-base-content/70'}>Access</label>
-              <select
-                id={'access-filter'}
-                aria-label={'Access filter'}
-                value={query.blocked === undefined ? 'ALL' : String(query.blocked)}
-                className={'select w-full bg-base-100'}
-                onChange={(event) => updateQuery({ blocked: event.target.value, page: '1' })}
-              >
-                <option value={'ALL'}>All accounts</option>
-                <option value={'false'}>Access allowed</option>
-                <option value={'true'}>Blocked</option>
               </select>
             </div>
           </div>
@@ -271,7 +227,11 @@ export default function UserManagementTable({
                         </Select>
                       </TableCell>
                       <TableCell>
-                        <AdminStatusBadge label={statusDetails[user.status].label} tone={statusDetails[user.status].tone} />
+                        {user.status ? (
+                          <AdminStatusBadge label={statusDetails[user.status].label} tone={statusDetails[user.status].tone} />
+                        ) : (
+                          <span className={'text-sm text-muted-foreground'}>Not tracked</span>
+                        )}
                       </TableCell>
                       <TableCell className={'whitespace-nowrap text-base-content/60'}>{formatDate(user.createdAt)}</TableCell>
                       <TableCell>
@@ -284,6 +244,8 @@ export default function UserManagementTable({
                             variant={'ghost'}
                             size={'icon'}
                             aria-label={user.status === 'SUSPENDED' ? `Restore ${user.displayName}` : `Suspend ${user.displayName}`}
+                            disabled={!user.status}
+                            title={!user.status ? 'Account status is not stored in the current schema' : undefined}
                             onClick={() => setPendingStatus({ user, status: user.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED' })}
                           >
                             {user.status === 'SUSPENDED' ? <UserCog className={'h-4 w-4'} aria-hidden={'true'} /> : <ShieldAlert className={'h-4 w-4 text-error'} aria-hidden={'true'} />}

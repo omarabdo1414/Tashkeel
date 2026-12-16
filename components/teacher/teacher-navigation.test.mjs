@@ -38,21 +38,16 @@ try {
     pathToFileURL(join(outputDirectory, 'components/teacher/teacherNavigation.js')).href
   );
 
-  test('exports nine unique instructor destinations with dashboard and settings available outside top tabs', () => {
+  test('exports current instructor destinations with settings available outside primary navigation', () => {
     const navigation = [...teacherPrimaryNavigation, ...teacherSettingsNavigation];
     const hrefs = navigation.map(({ href }) => href);
 
-    assert.equal(hrefs.length, 9);
-    assert.equal(new Set(hrefs).size, 9);
+    assert.equal(hrefs.length, 4);
+    assert.equal(new Set(hrefs).size, 4);
     assert.deepEqual(teacherPrimaryNavigation.map(({ label }) => label), [
       'Dashboard',
-      'My Classes',
-      'Profile',
-      'Schedule',
-      'Reports',
-      'Payroll',
-      'Student Projects',
-      'Community',
+      'My Courses',
+      'Students',
     ]);
     assert.deepEqual(teacherSettingsNavigation, [{ href: '/teacher/settings', label: 'Settings' }]);
   });

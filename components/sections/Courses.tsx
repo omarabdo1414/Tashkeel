@@ -1,29 +1,27 @@
 import Link from 'next/link';
 import CourseCatalogGrid from '@/components/shared/CourseCatalogGrid';
 import { Button } from '@/components/ui/button';
-import { courseCatalog } from '@/lib/courseCatalog';
+import type { PublicCourse } from '@/lib/catalog/service';
 
-const COLUMNS = 3;
-const INITIAL_ROWS = 2;
-
-export default function Courses() {
-  const visibleCount = Math.min(INITIAL_ROWS * COLUMNS, courseCatalog.length);
-  const visibleCourses = courseCatalog.slice(0, visibleCount);
+export default function Courses({ courses }: { courses: PublicCourse[] | null }) {
+  const visibleCourses = courses?.slice(0, 6) ?? [];
 
   return (
     <section id="courses" className="bg-white py-20">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="mb-16 text-center">
           <h2 className="mb-4 text-3xl font-bold text-gray-900 sm:text-4xl lg:text-5xl">
-            Top Courses
+            Courses
           </h2>
           <p className="mx-auto max-w-3xl text-xl text-gray-600">
-            Choose from our carefully crafted courses designed to take you from beginner to professional.
+            Courses are listed from the live catalog. Availability and pricing are shown only when configured.
           </p>
         </div>
 
         <div className="mb-12">
-          <CourseCatalogGrid courses={visibleCourses} columns={3} />
+          {courses ? <CourseCatalogGrid courses={visibleCourses} columns={3} /> : (
+            <p className="rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-600">Courses are temporarily unavailable.</p>
+          )}
         </div>
 
         <div className="text-center">

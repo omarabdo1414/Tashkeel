@@ -13,6 +13,7 @@ export default function Navbar() {
     { label: 'Home', href: '/' },
     { label: 'About', href: '/#about' },
     { label: 'Courses', href: '/courses' },
+    { label: 'Tracks', href: '/tracks' },
     { label: 'Contact', href: '/#contact' },
   ];
 

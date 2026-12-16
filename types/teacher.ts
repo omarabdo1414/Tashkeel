@@ -22,7 +22,6 @@ export interface TeacherIdentity {
   email: string;
   roleLabel: string;
   initials: string;
-  notificationCount: number;
 }
 
 export interface TeacherMetric {

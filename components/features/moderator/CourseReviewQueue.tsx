@@ -2,18 +2,9 @@ import Link from 'next/link';
 import { ArrowRight, Clock3 } from 'lucide-react';
 import DataTable, { DataTableColumn } from '@/components/shared/DataTable';
 import OperationalState from '@/components/shared/OperationalState';
-import { getStatusPresentation } from '@/lib/dashboard/status';
-import { ModerationStatus } from '@/types/dashboard';
+import type { ReviewQueueItem } from '@/types/dashboard';
 
-export interface CourseReviewQueueItem {
-  id: string;
-  title: string;
-  tutorName: string;
-  submittedAt: string;
-  status: ModerationStatus;
-  category?: string;
-  reviewNotes?: string;
-}
+export type CourseReviewQueueItem = ReviewQueueItem;
 
 interface CourseReviewQueueProps {
   items: CourseReviewQueueItem[];
@@ -48,25 +39,16 @@ export default function CourseReviewQueue({ items }: CourseReviewQueueProps) {
         </div>
       ),
     },
-    { key: 'tutorName', header: 'Tutor' },
     {
-      key: 'submittedAt',
-      header: 'Submitted',
-      render: (course) => <span className={'whitespace-nowrap'}>{formatSubmittedAt(course.submittedAt)}</span>,
+      key: 'createdAt',
+      header: 'Created',
+      render: (course) => <span className={'whitespace-nowrap'}>{formatSubmittedAt(course.createdAt)}</span>,
     },
     {
       key: 'status',
       header: 'Status',
       render: (course) => {
-        const presentation = getStatusPresentation(course.status);
-        const toneClass = {
-          neutral: 'bg-gray-100 text-gray-700',
-          success: 'bg-green-100 text-green-800',
-          warning: 'bg-orange-100 text-orange-800',
-          destructive: 'bg-red-100 text-red-800',
-        }[presentation.tone];
-
-        return <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${toneClass}`}>{presentation.label}</span>;
+        return <span className={'inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize text-muted-foreground'}>{course.status.replace('_', ' ')}</span>;
       },
     },
     {
@@ -88,7 +70,7 @@ export default function CourseReviewQueue({ items }: CourseReviewQueueProps) {
       <h2 id={'course-review-queue-title'} className={'sr-only'}>Course review queue</h2>
       <div className={'mb-4 flex items-center gap-2 text-sm text-gray-600'}>
         <Clock3 className={'h-4 w-4 text-orange-700'} aria-hidden={'true'} />
-        Review each submission against its published course requirements.
+        Draft and coming-soon courses from the database.
       </div>
       <DataTable rows={items} columns={columns} rowKey={(course) => course.id} />
     </section>

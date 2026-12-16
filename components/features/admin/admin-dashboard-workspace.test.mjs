@@ -5,10 +5,10 @@ import test from 'node:test';
 const source = readFileSync(new URL('./AdminWorkspace.tsx', import.meta.url), 'utf8');
 
 test('uses the Tashkeel workspace on every admin route', () => {
-  assert.match(source, /Tashkeel_Logo-removebg-preview\.png/);
-  assert.match(source, />TASHKEEL<\/span>/);
+  assert.match(source, /DashboardShell/);
+  assert.match(source, /SidebarNav/);
   assert.doesNotMatch(source, /isReferenceDashboard/);
-  for (const label of ['Dashboard', 'Users', 'Courses', 'Teachers', 'Payroll', 'Reports', 'Audit Activity', 'Settings']) {
+  for (const label of ['Dashboard', 'Users', 'Courses', 'Tracks', 'Enrollments', 'Payments', 'Administrator']) {
     assert.match(source, new RegExp(label));
   }
 });

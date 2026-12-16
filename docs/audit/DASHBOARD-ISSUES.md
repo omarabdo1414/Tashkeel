@@ -28,6 +28,31 @@
 > against a real API · **Mock** = renders fixture data · **Placeholder** = `RoutePlaceholder`
 > stub · **Broken** = fails at runtime · **Missing** = route does not exist (404).
 
+> **Update 2026-12-15 — MVP dashboards + Tracks implementation:** the findings below are
+> the historical 2026-12-12 audit and are superseded for MVP routes by this working-tree
+> change. Dashboard/catalog reads now use Supabase through `lib/dashboard/service.ts` and
+> `lib/catalog/service.ts`; sidebars were cut to MVP links; fixture-backed legacy routes
+> were removed; admin Courses/Tracks and public Tracks/course pages are data-backed. The
+> landing page includes Tracks. Manual SQL additions (metadata-safe lesson listing and an
+> instructor-scoped learner summary RPC) are in `docs/plan/mvp-dashboards-tracks.sql` and
+> must be run in Supabase SQL Editor. A browser walkthrough was performed as Omar's admin;
+> alternate-role login was unavailable for cross-role refusal testing. `npm run build`
+> passes; lint has four existing warnings. `node --test` reports 27/42 passing; 15 legacy
+> assertions still expect removed fixture routes, old navigation, or mock UI. No test files
+> were added or changed.
+
+> **Update 2026-12-16 — shared dashboard shell + visual polish:** all four guarded
+> dashboards now use `components/layout/DashboardShell.tsx` with a fixed 16rem desktop
+> sidebar, sticky route-title/identity navbar, constrained content area, and mobile drawer.
+> The sidebar keeps account identity and available Settings/Sign Out actions in a pinned
+> footer. Dashboard stat cards use icons and soft brand tints; teacher and student course
+> cards use database covers with an icon fallback. User-facing SQL-install instructions
+> were removed. Omar's admin account was used to inspect all four dashboards at desktop
+> (1440px) and mobile (390px; overflow additionally checked at 320px); drawer actions were
+> verified. Eight screenshots are in `artifacts/dashboard-shell/`. Logged-out `/admin/dashboard`
+> returns 307 to `/admin/signin`. `npm run build` passes; `npm run lint` has four unrelated
+> warnings; `node --test` is 39/49 passing, with 10 remaining legacy fixture/mock assertions.
+
 ---
 
 ## 0. Summary by dashboard

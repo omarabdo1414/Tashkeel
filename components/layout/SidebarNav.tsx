@@ -1,6 +1,6 @@
 import { ReactNode } from 'react';
 import Link from 'next/link';
-import { Code } from 'lucide-react';
+import Image from 'next/image';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { NavItem } from '@/types/common';
@@ -43,18 +43,15 @@ export default function SidebarNav({
 
   return (
     <aside
-      className={cn('relative flex h-full w-64 flex-col border-r bg-white shadow-lg', styles.border)}
+      className={cn('flex h-full w-64 flex-col border-r bg-card text-card-foreground shadow-sm', styles.border)}
       aria-label={'Dashboard sidebar'}
     >
-      <div className={'flex-1 overflow-y-auto p-6 pb-28'}>
-        <Link href={'/'} className={'mb-8 flex items-center space-x-2'} onClick={onNavigate}>
-          <span className={'flex h-8 w-8 items-center justify-center rounded-lg bg-green-700'}>
-            <Code className={'h-5 w-5 text-white'} aria-hidden={'true'} />
-          </span>
-          <span className={'text-xl font-bold text-gray-900'}>Tashkeel</span>
+      <div className={'flex min-h-0 flex-1 flex-col overflow-y-auto p-5'}>
+        <Link href={'/'} className={'mb-8 flex shrink-0 items-center gap-2'} onClick={onNavigate}>
+          <Image src="/Tashkeel_Logo-removebg-preview.png" alt="" width={40} height={40} className="h-9 w-9 shrink-0 object-contain" priority />
+          <span className={'text-xl font-bold tracking-tight text-foreground'}>Tashkeel</span>
         </Link>
-        <div className={'mb-8'}>{profile}</div>
-        <nav className={'mb-8 space-y-2'} aria-label={'Primary navigation'}>
+        <nav className={'min-h-0 flex-1 space-y-1'} aria-label={'Primary navigation'}>
           {items.map((item) => {
             const isActive = activeTab === item.id;
             if (!item.href) {
@@ -64,8 +61,8 @@ export default function SidebarNav({
                   type={'button'}
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center space-x-3 rounded-lg px-4 py-3 text-left transition-colors',
-                    isActive ? styles.active : 'text-gray-600 hover:bg-gray-50',
+                    'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                    isActive ? styles.active : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                   onClick={() => {
                     onTabChange?.(item.id);
@@ -84,8 +81,8 @@ export default function SidebarNav({
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex w-full items-center space-x-3 rounded-lg px-4 py-3 text-left transition-colors',
-                  isActive ? styles.active : 'text-gray-600 hover:bg-gray-50',
+                  'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                  isActive ? styles.active : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
                 onClick={() => {
                   onTabChange?.(item.id);
@@ -100,16 +97,22 @@ export default function SidebarNav({
         </nav>
       </div>
       <footer
-        className={cn('absolute inset-x-0 bottom-0 border-t bg-white p-6', styles.border)}
+        className={cn('shrink-0 space-y-3 border-t bg-card p-4', styles.border)}
         aria-label={'Account actions'}
       >
-        <div className={'space-y-2'}>
+        <div className="flex min-w-0 items-center gap-3 px-2 pb-1">
+          {profile}
+        </div>
+        <div className={'space-y-1'}>
           {onSettings ? (
             <Button
               variant={'ghost'}
               size={'sm'}
               className={cn('w-full justify-start', styles.hover)}
-              onClick={onSettings}
+              onClick={() => {
+                onSettings();
+                onNavigate?.();
+              }}
             >
               Settings
             </Button>
@@ -120,7 +123,7 @@ export default function SidebarNav({
             className={'w-full justify-start hover:text-red-600'}
             onClick={onSignOut}
           >
-            Sign Out
+            <span className="mr-2">Sign Out</span>
           </Button>
         </div>
       </footer>

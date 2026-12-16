@@ -1,10 +1,5 @@
-import StudentShell from '@/components/student/StudentShell';
-import { ProgressContent } from '@/components/student/StudentSections';
+import { redirect } from 'next/navigation';
 
 export default function StudentProgressPage() {
-  return (
-    <StudentShell>
-      <ProgressContent />
-    </StudentShell>
-  );
+  redirect('/student/learning');
 }

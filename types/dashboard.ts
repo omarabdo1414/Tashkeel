@@ -31,9 +31,7 @@ export interface DashboardUser {
   displayName: string;
   email: string;
   role: ApplicationRole;
-  status: AccountStatus;
-  confirmed: boolean;
-  blocked: boolean;
+  status?: AccountStatus | null;
   createdAt: string;
   lastActiveAt?: string;
   avatarUrl?: string;
@@ -62,31 +60,21 @@ export interface DashboardActivityItem {
 
 export interface AdminOverview {
   totalUsers: number;
-  activeUsers: number;
-  pendingApprovals: number;
-  openReports: number;
   totalStudents: number;
-  approvedTutors: number;
-  pendingTutorApprovals: number;
+  totalInstructors: number;
+  totalModerators: number;
+  draftCourses: number;
   publishedCourses: number;
-  coursesInReview: number;
-  enrollments: number;
-  signupActivity: ActivitySeriesPoint[];
-  enrollmentActivity: ActivitySeriesPoint[];
-  actionQueue: DashboardActionItem[];
-  activity: DashboardActivityItem[];
+  comingSoonCourses: number;
+  totalTracks: number;
+  totalEnrollments: number;
+  pendingPayments: number;
 }
 
 export interface ModeratorOverview {
-  pendingReviews: number;
-  inReview: number;
-  escalated: number;
-  openReports: number;
-  pendingTutorVerifications: number;
-  reportedUsers: number;
-  weeklyCompletions: number;
-  averageReviewHours: number;
-  activity: DashboardActivityItem[];
+  coursesAwaitingReview: number;
+  pendingPayments: number;
+  totalStudents: number;
 }
 
 export interface ListUsersQuery {
@@ -102,12 +90,9 @@ export interface ListUsersQuery {
 export interface ReviewQueueItem {
   id: string;
   title: string;
-  tutorId: string;
-  tutorName: string;
-  submittedAt: string;
-  status: ModerationStatus;
-  category?: string;
-  reviewNotes?: string;
+  status: 'draft' | 'coming_soon';
+  createdAt: string;
+  category: string | null;
 }
 
 export interface ListReviewQueueQuery {

@@ -1,12 +1,7 @@
 export type TeacherNavigationHref =
   | '/teacher/dashboard'
-  | '/teacher/classes'
-  | '/teacher/profile'
-  | '/teacher/schedule'
-  | '/teacher/reports'
-  | '/teacher/payroll'
-  | '/teacher/projects'
-  | '/teacher/community'
+  | '/teacher/courses'
+  | '/teacher/students'
   | '/teacher/settings';
 
 export interface TeacherNavigationItem {
@@ -16,13 +11,8 @@ export interface TeacherNavigationItem {
 
 export const teacherPrimaryNavigation: readonly TeacherNavigationItem[] = [
   { href: '/teacher/dashboard', label: 'Dashboard' },
-  { href: '/teacher/classes', label: 'My Classes' },
-  { href: '/teacher/profile', label: 'Profile' },
-  { href: '/teacher/schedule', label: 'Schedule' },
-  { href: '/teacher/reports', label: 'Reports' },
-  { href: '/teacher/payroll', label: 'Payroll' },
-  { href: '/teacher/projects', label: 'Student Projects' },
-  { href: '/teacher/community', label: 'Community' },
+  { href: '/teacher/courses', label: 'My Courses' },
+  { href: '/teacher/students', label: 'Students' },
 ];
 
 export const teacherSettingsNavigation: readonly TeacherNavigationItem[] = [

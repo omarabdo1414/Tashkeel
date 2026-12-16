@@ -13,21 +13,19 @@ export default function StatCard({
   label,
   value,
   icon: Icon,
-  iconBgClass = 'bg-green-100',
-  iconClass = 'text-green-600',
+  iconBgClass = 'bg-primary/10',
+  iconClass = 'text-primary',
 }: StatCardProps) {
   return (
-    <Card>
-      <CardContent className="p-6">
-        <div className="flex items-center">
-          <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${iconBgClass}`}>
-            <Icon className={`h-6 w-6 ${iconClass}`} />
+    <Card className="min-w-0 overflow-hidden border-border/70 shadow-sm">
+      <CardContent className="flex min-w-0 items-center gap-4 p-5 sm:p-6">
+        <div className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl ${iconBgClass}`}>
+            <Icon className={`h-5 w-5 ${iconClass}`} aria-hidden="true" />
           </div>
-          <div className="ml-4">
-            <p className="text-sm font-medium text-gray-600">{label}</p>
-            <p className="text-2xl font-bold text-gray-900">{value}</p>
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-muted-foreground">{label}</p>
+            <p className="mt-1 break-words text-2xl font-semibold tracking-tight text-foreground">{value}</p>
           </div>
-        </div>
       </CardContent>
     </Card>
   );

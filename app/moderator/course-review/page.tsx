@@ -9,7 +9,7 @@ export default async function CourseReviewPage() {
     <div className={'space-y-6'}>
       <PageHeader
         title={'Course review queue'}
-        subtitle={'Open a submitted course to inspect its read-only content and record a moderation decision.'}
+        subtitle={'Courses in draft or coming-soon status, loaded from Supabase.'}
       />
       <CourseReviewQueue items={reviews.data} />
     </div>

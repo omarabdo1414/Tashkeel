@@ -8,31 +8,20 @@ interface AdminUsersPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }
 
-const accountStatuses = new Set<AccountStatus>(['PENDING', 'ACTIVE', 'SUSPENDED', 'DISABLED']);
 const applicationRoles = new Set<ApplicationRole>(['STUDENT', 'TUTOR', 'MODERATOR', 'ADMIN']);
 
 function firstParam(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
 }
 
-function booleanParam(value: string | undefined) {
-  if (value === 'true') return true;
-  if (value === 'false') return false;
-  return undefined;
-}
-
 function normalizeQuery(params: Record<string, string | string[] | undefined>): ListUsersQuery {
   const role = firstParam(params.role);
-  const status = firstParam(params.status);
   const page = Number(firstParam(params.page));
 
   return {
     page: Number.isInteger(page) && page > 0 ? page : 1,
     search: firstParam(params.search)?.trim() || undefined,
     role: role && applicationRoles.has(role as ApplicationRole) ? role as ApplicationRole : undefined,
-    status: status && accountStatuses.has(status as AccountStatus) ? status as AccountStatus : undefined,
-    confirmed: booleanParam(firstParam(params.confirmed)),
-    blocked: booleanParam(firstParam(params.blocked)),
   };
 }
 

@@ -40,9 +40,7 @@ export default function UserDetailDrawer({ user, open, onOpenChange }: UserDetai
         <dl className={'card card-border mt-6 bg-base-100 px-4 shadow-none'}>
           <DetailRow label={'Email'} value={user.email} />
           <DetailRow label={'Role'} value={user.role.replace('_', ' ')} />
-          <DetailRow label={'Account status'} value={user.status.replace('_', ' ')} />
-          <DetailRow label={'Confirmation'} value={user.confirmed ? 'Confirmed' : 'Pending confirmation'} />
-          <DetailRow label={'Access'} value={user.blocked ? 'Blocked' : 'Allowed'} />
+          <DetailRow label={'Account status'} value={user.status?.replace('_', ' ') ?? 'Not tracked in the current schema'} />
           <DetailRow label={'Joined'} value={new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(user.createdAt))} />
           {user.lastActiveAt ? (
             <DetailRow

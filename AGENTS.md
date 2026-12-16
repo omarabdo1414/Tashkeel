@@ -159,57 +159,44 @@ never commit a secret or a real key.
 
 ## 6. Current status — Implemented / Mock / Missing
 
-Snapshot 2026-12-12: code audit (`docs/audits/DASHBOARD-ISSUES.md`)
-+ production audit (`docs/audits/site-audit-2026-12-12.md`).
+Snapshot 2026-12-16: MVP dashboard/catalog implementation is in the
+working tree; see the latest note in `docs/audit/DASHBOARD-ISSUES.md`.
 Omar's local copy may be ahead of GitHub — **verify against the
 working tree before assuming**; if reality differs, update this
 table and the audits.
 
 | Area | Status | Notes |
 |---|---|---|
-| Marketing pages, course catalog UI | Implemented (UI), dishonest data | Fake stats/testimonials, $ prices, old "EDS" branding, dead footer links — Phase 0 cleanup |
-| Dashboard shells (4) | Converged 2026-12-13 | One shadcn `DashboardShell` (sidebar + topbar) for all roles; old shells orphaned unwired (decisions-log D-2026-12-13-3) |
-| Route guards | Wired 2026-12-13 | All 4 layouts call `requireRole` (`lib/auth/session.ts`); session is `null` until Supabase, so dashboards redirect to sign-in stubs (D-2026-12-13-1) |
-| Sign-out | Service boundary | Unified shell calls `lib/auth/sign-out.ts` (no-op until Supabase), then navigates to sign-in |
-| Student sign-in | Stub | All auth routes render `AuthStub` ("temporarily unavailable") since the Strapi removal |
-| Dashboard data | Preview service | `lib/dashboard/service.ts` fixture-only + schema-typed preview reads (`types/schema.ts`); mutations throw "unavailable until Supabase"; preview surfaces labeled |
-| Public pages | Honesty pass 2026-12-13 | Fake stats/testimonials/EDS/$ prices/dead links removed; catalog shows "Coming soon", course detail built, branded 404 |
-| Auth | **Removed 2026-12-12** | Strapi BFF/session/login/signup deleted by Omar's request (remove-only, stub pages kept); Supabase Auth is Phase 1 (D8). `tashkeel_backend/` still exists on disk — untouched, separate repo |
-| Database / Supabase schema + RLS | Missing in repo | Phase 1 |
+| Marketing pages, course catalog, Tracks | Supabase-backed, honest availability | Catalog/detail/track pages and landing Tracks section read real data; absent prices/weeks remain unset |
+| Dashboard shells (4) | Shared responsive shell | Fixed 16rem sidebar, sticky title/identity navbar, role-specific nav, mobile drawer; desktop/mobile screenshots in `artifacts/dashboard-shell/` |
+| Route guards | Supabase-backed | Server-side role guards; admin can enter all four dashboards, non-admin roles remain restricted |
+| Sign-out | Supabase service boundary | Dashboard shells use the shared sign-out boundary |
+| Dashboard data | Supabase-backed reads | `lib/dashboard/service.ts` reads dashboard totals and role-scoped records |
+| Supabase SQL additions | Awaiting manual install | Run `docs/plan/mvp-dashboards-tracks.sql` in Supabase SQL Editor for lesson metadata and instructor learner summaries |
+| Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states |
+| Auth | Supabase Auth | Strapi frontend auth was removed; password-reset flow remains unavailable |
 | Recorded sessions, player, unlock, completion | Missing | Phase 2 — the core build |
 | Course CRUD / instructor assignment | Missing | Phase 2 (admin) |
 | Enrollment + manual payment | Missing | Phase 3 |
 | Live sessions, scheduling, recordings | Missing | Parked until recorded core ships |
 | Design system | shadcn decided 2026-12-12 (O5) | Tokens in `app/globals.css` (single source); daisyUI plugin removed 2026-12-13 — legacy untouched files may still reference daisy classes (unstyled, behind guards) |
-| Tests | Partial | 58 pass / 1 fail of 59 (`node --test`); pre-existing teacher fixture-identity failure; mostly source-string assertions; no test script, no CI |
+| Tests | Legacy assertions need updating | Latest `node --test`: 39 pass / 10 fail of 49; remaining failures assert removed fixture routes or outdated mock UI. Shell/navigation tests were updated for the current routes and shared shell. |
 
 ## 7. Known traps
 
-- **Guards are wired but always redirect right now.** Layouts call
-  `requireRole` (`lib/auth/session.ts`); `getSession()` returns
-  `null` until Supabase Auth replaces its body in Phase 1
-  (decisions-log D-2026-12-13-1). Dashboards are unreachable until
-  then — by design (Phase 0 exit check), not a bug.
+- **Dashboard role checks are now backed by Supabase Auth.** Admin
+  can inspect all four dashboards; other accounts should remain
+  limited to their server-checked role.
 - **Frontend Strapi code is gone; the backend folder is not.**
   `tashkeel_backend/` (separate git repo) was deliberately left
-  untouched and is deleted only once Supabase Auth replaces it
-  (D8, Phase 1 exit check). `lib/dashboard/service.ts` is now
-  fixture-only; its old `/api/platform-admin/*` /
-  `/api/moderation/*` endpoints were never implemented anywhere.
-- **Mock data looks real.** `lib/courseCatalog.ts`,
-  `lib/database.ts` (stub class, methods throw), 
-  `lib/teacherWorkspaceData.ts`, `lib/studentLearningData.ts`,
-  `lib/admin/*` fixtures contain invented numbers. Never present
-  them as real (§5); label fixture mode visibly or remove.
-  Consolidate behind one service boundary — do not add another
-  fixture system.
-- **Sign-out currently just navigates** because there is no
-  session. With Supabase Auth (Phase 1) sign-out must call
-  Supabase signOut and clear the real session — navigating home
-  alone is not sign-out.
-- **Forgot-password routes render `AuthStub`** ("temporarily
-  unavailable") since the Strapi removal. Replace with the real
-  Supabase Auth reset flow in Phase 1.
+  untouched and is deleted only once the frontend migration is
+  fully verified. Dashboard reads use the Supabase service; avoid
+  wiring archived fixture modules into active routes.
+- **Lesson totals and teacher learner rows need the SQL additions**
+  in `docs/plan/mvp-dashboards-tracks.sql`. Run them manually in
+  Supabase SQL Editor before relying on those sections.
+- **Password reset remains unavailable.** Settings pages explain
+  this rather than linking to the reset stub.
 - **Two form libraries** (react-hook-form + formik), **three toast
   systems** (shadcn toast, sonner, react-hot-toast). Standardize on
   one each during Phase 1/2 (recommendation: react-hook-form + zod,

@@ -22,7 +22,6 @@ export default async function ModeratorLayout({ children }: ModeratorLayoutProps
     <ModeratorWorkspaceShell
       displayName={profile.displayName}
       roleLabel={profile.role === 'admin' ? 'Administrator' : 'Moderator'}
-      header={null}
     >
       {children}
     </ModeratorWorkspaceShell>

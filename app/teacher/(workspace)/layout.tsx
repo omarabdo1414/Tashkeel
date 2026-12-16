@@ -16,6 +16,5 @@ export default async function TeacherWorkspaceLayout({ children }: { children: R
     email: profile.email,
     roleLabel: profile.role === 'admin' ? 'Administrator' : 'Instructor',
     initials: profile.displayName.split(/\s+/).map((part) => part[0] ?? '').join('').slice(0, 2).toUpperCase(),
-    notificationCount: 0,
   }}>{children}</TeacherShell>;
 }

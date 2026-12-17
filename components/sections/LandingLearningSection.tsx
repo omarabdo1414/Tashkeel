@@ -2,31 +2,34 @@ import Link from 'next/link';
 import { Brain, Blocks, Route, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { localizedHref, translate } from '@/lib/i18n/messages';
+import { getRequestLocale } from '@/lib/i18n/server';
 
 const learningPoints = [
   {
     icon: Brain,
-    title: 'Think like a programmer',
-    description: 'Learn a new way of thinking and solving problems, not just writing code.',
+    title: 'landing.thinkTitle',
+    description: 'landing.thinkText',
     color: 'green' as const,
   },
   {
     icon: Blocks,
-    title: 'Build what you imagine',
-    description:
-      'A game, an app, a website. Learn step by step, from your first lesson to a real project of your own.',
+    title: 'landing.buildTitle',
+    description: 'landing.buildText',
     color: 'orange' as const,
   },
   {
     icon: Route,
-    title: 'A clear path, no confusion',
-    description:
-      'Recorded lessons unlock in order, and free preview lessons let you try before you buy.',
+    title: 'landing.pathTitle',
+    description: 'landing.pathText',
     color: 'green' as const,
   },
 ];
 
-export default function LandingLearningSection() {
+export default async function LandingLearningSection() {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
+
   return (
     <section className="py-20 bg-green-50/50" aria-labelledby="what-you-will-learn-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -35,7 +38,7 @@ export default function LandingLearningSection() {
             id="what-you-will-learn-heading"
             className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4"
           >
-            What will you learn?
+            {t('landing.whatTitle')}
           </h2>
         </div>
 
@@ -52,15 +55,15 @@ export default function LandingLearningSection() {
                 >
                   <point.icon className="h-8 w-8 text-white" aria-hidden="true" />
                 </div>
-                <h3 className="text-xl font-semibold text-gray-900 mb-4">{point.title}</h3>
-                <p className="text-gray-600 leading-relaxed">{point.description}</p>
+                <h3 className="text-xl font-semibold text-gray-900 mb-4">{t(point.title)}</h3>
+                <p className="text-gray-600 leading-relaxed">{t(point.description)}</p>
               </CardContent>
             </Card>
           ))}
         </div>
 
         <p className="text-xl text-gray-600 text-center mt-12">
-          For learners across the Arab world.
+          {t('landing.vision')}
         </p>
 
         <div className="flex justify-center mt-8">
@@ -69,8 +72,8 @@ export default function LandingLearningSection() {
             className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-xl transition-all duration-100"
             asChild
           >
-            <Link href="/courses">
-              Start learning
+            <Link href={localizedHref(locale, '/courses')}>
+              {t('common.startLearning')}
               <ChevronRight className="ml-2 h-5 w-5" aria-hidden="true" />
             </Link>
           </Button>

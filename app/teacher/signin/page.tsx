@@ -10,9 +10,14 @@ import { useRouter } from "next/navigation";
 import SingInTutor from "../../../public/assets/signing/Sign_in_Teacher.png";
 import Navbar from "@/components/sections/Navbar";
 import { dashboardForRole, signInWithPassword } from "@/lib/auth/service";
+import { useLocale, useT } from '@/components/i18n/LocaleProvider';
+import { translateAuthError } from '@/lib/auth/ui';
 
 export default function TeacherSignInPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useT();
+  const localize = (path: string) => `/${locale}${path}`;
   const [formData, setFormData] = useState({
     email: "",
     password: "",
@@ -36,13 +41,13 @@ export default function TeacherSignInPage() {
     const newErrors: Record<string, string> = {};
 
     if (!formData.email.trim()) {
-      newErrors.email = "Email is required";
+      newErrors.email = t('auth.emailRequired');
     } else if (!/\S+@\S+\.\S+/.test(formData.email)) {
-      newErrors.email = "Please enter a valid email address";
+      newErrors.email = t('auth.validEmail');
     }
 
     if (!formData.password) {
-      newErrors.password = "Password is required";
+      newErrors.password = t('auth.passwordRequired');
     }
 
     setErrors(newErrors);
@@ -58,10 +63,10 @@ export default function TeacherSignInPage() {
 
     const result = await signInWithPassword(formData.email.trim(), formData.password);
     if (result.error) {
-      setErrors({ submit: result.error.message });
+      setErrors({ submit: translateAuthError(result.error.message, t) });
       return;
     }
-    router.replace(dashboardForRole(result.role ?? 'student'));
+    router.replace(localize(dashboardForRole(result.role ?? 'student')));
   };
 
   return (
@@ -71,7 +76,7 @@ export default function TeacherSignInPage() {
         <section className="hidden lg:flex relative min-h-[220px] overflow-hidden rounded-[32px] bg-white">
           <Image
             src={SingInTutor}
-            alt="Teacher Sign In"
+            alt={t('auth.teacherSignInImageAlt')}
             fill
             priority
             sizes="(max-width: 768px) 100vw, 45vw"
@@ -81,16 +86,16 @@ export default function TeacherSignInPage() {
 
         <section className="flex flex-col justify-center rounded-[32px] bg-gradient-to-br from-white via-[#f7fffb] to-[#eff6ff] p-7 shadow-xl md:p-10">
           <h2 className="text-[44px] font-extrabold leading-[0.95] tracking-[-0.02em] text-[#2b355a]">
-            Welcome Back, Educator
+            {t('auth.educatorWelcome')}
           </h2>
           <p className="mt-2 text-sm text-[#5f6990]">
-            Sign in to manage your kinetic library.
+            {t('auth.educatorDescription')}
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 space-y-4">
             <label className="block">
               <span className="mb-2 block text-xs font-semibold text-[#4a5278]">
-                Institutional Email
+                {t('auth.institutionalEmail')}
               </span>
               <div className="relative">
                 <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#8b94b4]" />
@@ -99,7 +104,7 @@ export default function TeacherSignInPage() {
                   type="email"
                   value={formData.email}
                   onChange={handleChange}
-                  placeholder="name@school.edu"
+                  placeholder={t('auth.schoolEmailPlaceholder')}
                   className="h-11 w-full rounded-full border border-[#dbeafe] bg-white pl-9 pr-4 text-sm text-slate-800 outline-none transition focus:border-[#1d4ed8] focus:ring-2 focus:ring-[#93c5fd]"
                 />
               </div>
@@ -111,13 +116,13 @@ export default function TeacherSignInPage() {
             <label className="block">
               <div className="mb-2 flex items-center justify-between">
                 <span className="text-xs font-semibold text-[#4a5278]">
-                  Password
+                  {t('auth.password')}
                 </span>
                 <Link
-                  href="/teacher/forgot-password"
+                  href={localize('/teacher/forgot-password')}
                   className="text-[11px] font-semibold text-[#ea580c] hover:underline"
                 >
-                  Forgot password?
+                  {t('auth.forgotPassword')}
                 </Link>
               </div>
               <div className="relative">
@@ -132,7 +137,7 @@ export default function TeacherSignInPage() {
                 />
                 <button
                   type="button"
-                  aria-label={showPassword ? "Hide password" : "Show password"}
+                  aria-label={showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
                   className="absolute right-3 top-1/2 -translate-y-1/2 cursor-pointer text-slate-500"
                   onClick={() => setShowPassword(!showPassword)}
                 >
@@ -156,7 +161,7 @@ export default function TeacherSignInPage() {
                 onChange={handleChange}
                 className="h-4 w-4 rounded border-slate-300 text-[#1d4ed8] focus:ring-[#1d4ed8]"
               />
-              Stay signed in for 30 days
+              {t('auth.staySignedIn')}
             </label>
 
             {errors.submit && (
@@ -169,7 +174,7 @@ export default function TeacherSignInPage() {
               type="submit"
               className="h-12 w-full cursor-pointer rounded-full bg-gradient-to-r from-[#1d4ed8] to-[#16a34a] text-base font-semibold text-white shadow-lg shadow-[#1d4ed8]/20 transition hover:brightness-110"
             >
-              Sign In to Dashboard
+              {t('auth.signInToDashboard')}
             </button>
           </form>
         </section>

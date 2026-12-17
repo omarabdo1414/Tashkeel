@@ -6,9 +6,14 @@ import { useRouter } from 'next/navigation';
 import { dashboardForRole, signInWithPassword } from '@/lib/auth/service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useLocale, useT } from '@/components/i18n/LocaleProvider';
+import { translateAuthError } from '@/lib/auth/ui';
 
 export default function ModeratorSignInPage() {
   const router = useRouter();
+  const locale = useLocale();
+  const t = useT();
+  const localize = (path: string) => `/${locale}${path}`;
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -16,19 +21,19 @@ export default function ModeratorSignInPage() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const result = await signInWithPassword(identifier.trim(), password);
-    if (result.error) setError(result.error.message);
-    else router.replace(dashboardForRole(result.role ?? 'student'));
+    if (result.error) setError(translateAuthError(result.error.message, t));
+    else router.replace(localize(dashboardForRole(result.role ?? 'student')));
   }
 
   return (
     <main className="flex min-h-screen items-center justify-center bg-background px-4 py-10">
       <section className="w-full max-w-md rounded-2xl border bg-card p-8 shadow-sm">
-        <h1 className="text-3xl font-bold text-foreground">Moderator sign in</h1>
-        <p className="mt-2 text-sm text-muted-foreground">Sign in to review and moderate platform content.</p>
+        <h1 className="text-3xl font-bold text-foreground">{t('auth.moderatorTitle')}</h1>
+        <p className="mt-2 text-sm text-muted-foreground">{t('auth.moderatorDescription')}</p>
 
         <form className="mt-6 space-y-4" onSubmit={handleSubmit}>
           <label className="block text-sm font-medium text-foreground">
-            Email
+            {t('auth.email')}
             <Input
               className="mt-1"
               value={identifier}
@@ -37,9 +42,9 @@ export default function ModeratorSignInPage() {
               required
             />
           </label>
-          <p className="text-right text-sm"><Link href="/moderator/forgot-password" className="text-primary underline">Forgot password?</Link></p>
+          <p className="text-right text-sm"><Link href={localize('/moderator/forgot-password')} className="text-primary underline">{t('auth.forgotPassword')}</Link></p>
           <label className="block text-sm font-medium text-foreground">
-            Password
+            {t('auth.password')}
             <Input
               className="mt-1"
               type="password"
@@ -51,7 +56,7 @@ export default function ModeratorSignInPage() {
           </label>
           {error && <p className="rounded-lg bg-destructive/10 px-3 py-2 text-sm text-destructive" role="alert">{error}</p>}
           <Button className="w-full" type="submit">
-            Sign in
+            {t('auth.signIn')}
           </Button>
         </form>
       </section>

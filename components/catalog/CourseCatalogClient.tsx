@@ -5,8 +5,10 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import CourseCatalogGrid from '@/components/shared/CourseCatalogGrid';
 import type { PublicCourse } from '@/lib/catalog/service';
+import { useT } from '@/components/i18n/LocaleProvider';
 
 export default function CourseCatalogClient({ courses }: { courses: PublicCourse[] }) {
+  const t = useT();
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('all');
   const categories = [...new Set(courses.map(({ category: value }) => value).filter((value): value is string => Boolean(value)))];
@@ -21,16 +23,16 @@ export default function CourseCatalogClient({ courses }: { courses: PublicCourse
   return (
     <>
       <div className="mb-6 grid gap-3 sm:grid-cols-[minmax(0,1fr)_15rem]">
-        <Input aria-label="Search courses" value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search courses" />
+        <Input aria-label={t('coursesPage.searchLabel')} value={search} onChange={(event) => setSearch(event.target.value)} placeholder={t('coursesPage.searchPlaceholder')} />
         <Select value={category} onValueChange={setCategory}>
-          <SelectTrigger aria-label="Filter by category"><SelectValue placeholder="All categories" /></SelectTrigger>
+          <SelectTrigger aria-label={t('coursesPage.filterByCategory')}><SelectValue placeholder={t('coursesPage.allCategories')} /></SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
+            <SelectItem value="all">{t('coursesPage.allCategories')}</SelectItem>
             {categories.map((item) => <SelectItem key={item} value={item}>{item}</SelectItem>)}
           </SelectContent>
         </Select>
       </div>
-      <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'course' : 'courses'}</p>
+      <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">{t(filtered.length === 1 ? 'coursesPage.courseCountSingular' : 'coursesPage.courseCountPlural', { count: filtered.length })}</p>
       <CourseCatalogGrid courses={filtered} columns={3} />
     </>
   );

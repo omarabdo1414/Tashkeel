@@ -66,7 +66,7 @@ export async function signUpStudent(displayName: string, email: string, password
     password,
     options: {
       data: { display_name: displayName },
-      emailRedirectTo: `${window.location.origin}/auth/callback?next=/student/dashboard`,
+      emailRedirectTo: `${window.location.origin}/${window.location.pathname.match(/^\/(en|ar)(?:\/|$)/)?.[1] ?? 'en'}/auth/callback?next=/student/dashboard`,
     },
   });
   if (error) return { error };

@@ -1,8 +1,13 @@
 import { Button } from '@/components/ui/button';
 import { ArrowRight, Sparkles } from 'lucide-react';
 import Link from 'next/link';
+import { localizedHref, translate } from '@/lib/i18n/messages';
+import { getRequestLocale } from '@/lib/i18n/server';
 
-export default function CallToAction() {
+export default async function CallToAction() {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
+
   return (
     <section className="py-20 bg-linear-to-r from-green-600 via-green-700 to-green-800 relative overflow-hidden">
       {/* Background Pattern */}
@@ -21,10 +26,10 @@ export default function CallToAction() {
           </div>
           
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-white mb-6">
-            Ready to Upskill?
+            {t('landing.readyTitle')}
           </h2>
           <p className="text-xl text-white/90 mb-8 leading-relaxed">
-             Choose a course and start building practical programming skills at your own pace.
+            {t('landing.readyText')}
           </p>
         </div>
 
@@ -35,8 +40,8 @@ export default function CallToAction() {
             className="border-white/30 bg-green-600 text-white hover:bg-white/10 px-8 py-4 text-lg font-semibold rounded-full backdrop-blur-sm transition-all duration-300"
             asChild
           >
-            <Link href="/courses">
-              Browse All Courses
+            <Link href={localizedHref(locale, '/courses')}>
+              {t('common.browseAllCourses')}
               <ArrowRight className="ml-2 h-5 w-5" />
             </Link>
           </Button>
@@ -44,13 +49,13 @@ export default function CallToAction() {
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 text-white/80">
           <div className="text-center">
-            <div className="text-sm font-medium">✨ 30-Day Money Back</div>
+            <div className="text-sm font-medium">✨ {t('landing.moneyBack')}</div>
           </div>
           <div className="text-center">
-            <div className="text-sm font-medium">🎓 Lifetime Access</div>
+            <div className="text-sm font-medium">🎓 {t('landing.lifetimeAccess')}</div>
           </div>
           <div className="text-center">
-            <div className="text-sm font-medium">👥 Expert Support</div>
+            <div className="text-sm font-medium">👥 {t('landing.expertSupport')}</div>
           </div>
         </div>
       </div>

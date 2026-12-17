@@ -1,6 +1,10 @@
 import { GraduationCap, BookOpen } from 'lucide-react';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 
-export default function DemoCTA() {
+export default async function DemoCTA() {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
   return (
     <section className="py-16 bg-white">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -24,10 +28,10 @@ export default function DemoCTA() {
             {/* Content */}
             <div className="flex-1 text-center lg:text-left">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
-                Ready to get started?
+                {t('demo.readyTitle')}
               </h2>
               <p className="text-gray-600 mb-0 max-w-md mx-auto lg:mx-0">
-                 Explore practical courses and start learning with Tashkeel at your own pace.
+                {t('demo.readyText')}
               </p>
             </div>
 

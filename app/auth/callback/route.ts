@@ -10,8 +10,10 @@ const allowedDestinations = new Set([
 ]);
 
 export async function GET(request: NextRequest) {
+  const locale = request.headers.get('x-tashkeel-locale') === 'ar' ? 'ar' : 'en';
+  const localizedPath = (path: string) => `/${locale}${path}`;
   const supabase = await getSupabaseServerClient();
-  if (!supabase) return NextResponse.redirect(new URL('/student/signin?error=auth-unavailable', request.url));
+  if (!supabase) return NextResponse.redirect(new URL(localizedPath('/student/signin?error=auth-unavailable'), request.url));
 
   const code = request.nextUrl.searchParams.get('code');
   const destination = request.nextUrl.searchParams.get('next') || '/student/dashboard';
@@ -19,7 +21,7 @@ export async function GET(request: NextRequest) {
 
   if (code) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (error) return NextResponse.redirect(new URL('/student/signin?error=invalid-link', request.url));
+    if (error) return NextResponse.redirect(new URL(localizedPath('/student/signin?error=invalid-link'), request.url));
   }
 
   const { data: { user } } = await supabase.auth.getUser();
@@ -43,5 +45,5 @@ export async function GET(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL(safeDestination, request.url));
+  return NextResponse.redirect(new URL(localizedPath(safeDestination), request.url));
 }

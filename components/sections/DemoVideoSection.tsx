@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import { useRef, useState } from 'react';
 import {
@@ -14,24 +14,25 @@ import {
   MessageSquare,
   Calendar,
 } from 'lucide-react';
-
-const sidebarItems = [
-  { icon: LayoutDashboard, label: 'Dashboard', active: true },
-  { icon: BookOpen, label: 'My Courses' },
-  { icon: ClipboardList, label: 'Assignments' },
-  { icon: BarChart3, label: 'Grades' },
-  { icon: MessageSquare, label: 'Messages' },
-  { icon: Calendar, label: 'Calendar' },
-  { icon: Settings, label: 'Settings' },
-];
+import { useT } from '@/components/i18n/LocaleProvider';
 
 function DashboardPreview() {
+  const t = useT();
+  const sidebarItems = [
+    { icon: LayoutDashboard, label: t('demo.demoPreview.dashboard'), active: true },
+    { icon: BookOpen, label: t('demo.demoPreview.myCourses') },
+    { icon: ClipboardList, label: t('demo.demoPreview.assignments') },
+    { icon: BarChart3, label: t('demo.demoPreview.grades') },
+    { icon: MessageSquare, label: t('demo.demoPreview.messages') },
+    { icon: Calendar, label: t('demo.demoPreview.calendar') },
+    { icon: Settings, label: t('demo.demoPreview.settings') },
+  ];
   return (
     <div className="absolute inset-0 flex bg-gray-50 text-left overflow-hidden">
       {/* Sidebar */}
       <div className="hidden sm:flex flex-col w-36 lg:w-44 bg-white border-r border-gray-200 py-4 px-2 shrink-0">
         <div className="px-2 mb-4">
-          <span className="text-sm font-bold text-green-600">Tashkeel</span>
+          <span className="text-sm font-bold text-green-600">{t('common.brandName')}</span>
         </div>
         {sidebarItems.map((item) => (
           <div
@@ -51,34 +52,34 @@ function DashboardPreview() {
       {/* Main content */}
       <div className="flex-1 p-3 sm:p-4 overflow-hidden">
         <h3 className="text-sm sm:text-base font-bold text-gray-900 mb-3">
-          Welcome back, Omar
+          {t('demo.demoPreview.welcomeBack')}
         </h3>
 
         <div className="grid sm:grid-cols-2 gap-3 mb-3">
           {/* Continue Learning */}
           <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-            <p className="text-xs font-semibold text-gray-700 mb-2">Continue Learning</p>
+            <p className="text-xs font-semibold text-gray-700 mb-2">{t('demo.demoPreview.continueLearning')}</p>
             <div className="flex gap-2">
               <div className="w-16 h-12 bg-linear-to-br from-green-400 to-green-600 rounded-lg shrink-0 flex items-center justify-center">
                 <Play className="h-4 w-4 text-white fill-white" />
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-xs font-medium text-gray-800 truncate">
-                  Data Structures in C++
+                  {t('demo.demoPreview.dataStructures')}
                 </p>
                 <div className="mt-2 h-1.5 bg-gray-200 rounded-full overflow-hidden">
                   <div className="h-full w-3/5 bg-green-500 rounded-full" />
                 </div>
-                <p className="text-[10px] text-gray-500 mt-1">60% complete</p>
+                <p className="text-[10px] text-gray-500 mt-1">{t('demo.demoPreview.progressComplete', { percent: 60 })}</p>
               </div>
             </div>
           </div>
 
           {/* Upcoming */}
           <div className="bg-white rounded-xl p-3 shadow-sm border border-gray-100">
-            <p className="text-xs font-semibold text-gray-700 mb-2">Upcoming</p>
+            <p className="text-xs font-semibold text-gray-700 mb-2">{t('demo.demoPreview.upcoming')}</p>
             <div className="space-y-2">
-              {['Assignment due Fri', 'Quiz: Algorithms'].map((task) => (
+              {[t('demo.demoPreview.assignmentDue'), t('demo.demoPreview.algorithmsQuiz')].map((task) => (
                 <div key={task} className="flex items-center gap-2">
                   <div className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0" />
                   <p className="text-[11px] text-gray-600 truncate">{task}</p>
@@ -89,12 +90,12 @@ function DashboardPreview() {
         </div>
 
         {/* My Courses */}
-        <p className="text-xs font-semibold text-gray-700 mb-2">My Courses</p>
+        <p className="text-xs font-semibold text-gray-700 mb-2">{t('demo.demoPreview.myCourses')}</p>
         <div className="grid grid-cols-3 gap-2">
           {[
-            { title: 'Web Dev', progress: 75, color: 'bg-green-500' },
-            { title: 'Python', progress: 40, color: 'bg-orange-500' },
-            { title: 'AI Basics', progress: 20, color: 'bg-green-500' },
+            { title: t('demo.demoPreview.webDev'), progress: 75, color: 'bg-green-500' },
+            { title: t('demo.demoPreview.python'), progress: 40, color: 'bg-orange-500' },
+            { title: t('demo.demoPreview.aiBasics'), progress: 20, color: 'bg-green-500' },
           ].map((course) => (
             <div
               key={course.title}
@@ -117,6 +118,7 @@ function DashboardPreview() {
 }
 
 export default function DemoVideoSection() {
+  const t = useT();
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [hasVideo, setHasVideo] = useState(false);
@@ -140,7 +142,7 @@ export default function DemoVideoSection() {
     <section id="video-preview" className="py-16 bg-gray-50/50">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
         <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-10">
-          Here&apos;s a quick preview of what you&apos;ll experience
+          {t('demo.previewTitle')}
         </h2>
 
         <div className="relative rounded-2xl overflow-hidden shadow-2xl border border-gray-200 bg-gray-900">
@@ -166,7 +168,7 @@ export default function DemoVideoSection() {
                   <button
                     onClick={togglePlay}
                     className="absolute inset-0 flex items-center justify-center bg-black/20 hover:bg-black/30 transition-colors group z-10"
-                    aria-label="Play demo preview"
+                    aria-label={t('demo.demoPreview.playDemoPreview')}
                   >
                     <div className="w-16 h-16 sm:w-20 sm:h-20 bg-green-600 rounded-full flex items-center justify-center shadow-xl group-hover:scale-110 transition-transform">
                       <Play className="h-8 w-8 sm:h-10 sm:w-10 text-white fill-white ml-1" />
@@ -183,7 +185,7 @@ export default function DemoVideoSection() {
               <button
                 onClick={togglePlay}
                 className="hover:text-green-400 transition-colors"
-                aria-label={isPlaying ? 'Pause' : 'Play'}
+                aria-label={isPlaying ? t('demo.demoPreview.pause') : t('demo.demoPreview.play')}
               >
                 {isPlaying ? (
                   <Pause className="h-5 w-5" />

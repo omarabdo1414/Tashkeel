@@ -2,8 +2,14 @@
 
 import { Button } from '@/components/ui/button';
 import { Monitor, Play, ArrowRight } from 'lucide-react';
+import { useT } from '@/components/i18n/LocaleProvider';
 
 export default function DemoHero() {
+  const t = useT();
+  const title = t('demo.title');
+  const brandName = t('common.brandName');
+  const [titleLead, titleTail = ''] = title.split(brandName);
+
   return (
     <section className="pt-28 pb-16 bg-white overflow-hidden">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -11,24 +17,22 @@ export default function DemoHero() {
           <div>
             <div className="inline-flex items-center gap-2 px-4 py-2 bg-green-50 border border-green-200 rounded-full text-green-700 text-sm font-medium mb-6">
               <Monitor className="h-4 w-4" />
-              Interactive Demo
+              {t('demo.eyebrow')}
             </div>
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
-              See Tashkeel{' '}
+              {titleLead}{brandName}{' '}
               <span className="bg-linear-to-r from-green-600 to-green-500 bg-clip-text text-transparent">
-                in Action
+                {titleTail.trim()}
               </span>
             </h1>
 
             <p className="text-lg text-gray-600 mb-4 leading-relaxed max-w-xl">
-              Tashkeel is a recorded-first programming learning platform. Lessons unlock step by
-              step, and free previews let you try a course before subscribing.
+              {t('demo.intro')}
             </p>
 
             <p className="text-lg text-gray-600 mb-8 leading-relaxed max-w-xl">
-              Take a guided tour of our learning platform. Discover how students track progress,
-              complete assignments, and connect with instructors — all in one place.
+              {t('demo.subtitle')}
             </p>
 
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
@@ -39,7 +43,7 @@ export default function DemoHero() {
               >
                 <a href="#video-preview">
                   <Play className="mr-2 h-5 w-5 fill-current" />
-                  Watch Demo
+                  {t('demo.watchDemo')}
                 </a>
               </Button>
               <Button
@@ -49,7 +53,7 @@ export default function DemoHero() {
                 asChild
               >
                 <a href="#features">
-                  Explore Features
+                  {t('demo.exploreFeatures')}
                   <ArrowRight className="ml-2 h-5 w-5" />
                 </a>
               </Button>

@@ -1,12 +1,17 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Mail, Phone, MapPin, MessageCircle } from 'lucide-react';
+import { translate } from '@/lib/i18n/messages';
+import { getRequestLocale } from '@/lib/i18n/server';
 
-export default function Contact() {
+export default async function Contact() {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
+
   const contactInfo = {
     email: 'omarabdo6360@gmail.com',
     phone: '+20 1098433597',
-    address: 'Bani-Suwayf, Bani-Suwayf, Egypt',
+    address: t('landing.contactAddress'),
   };
 
   return (
@@ -14,10 +19,10 @@ export default function Contact() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="text-center mb-16">
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold text-gray-900 mb-4">
-            Contact & Support
+            {t('landing.contactTitle')}
           </h2>
           <p className="text-xl text-gray-600 max-w-3xl mx-auto">
-            Have questions? We&apos;re here to help you on your learning journey.
+            {t('landing.contactSubtitle')}
           </p>
         </div>
 
@@ -26,15 +31,15 @@ export default function Contact() {
             <CardHeader>
               <CardTitle className="text-2xl font-bold text-gray-900 flex items-center">
                 <MessageCircle className="h-6 w-6 mr-2 text-green-600" />
-                Get in touch
+                {t('landing.getInTouch')}
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-5">
               <p className="text-gray-600">
-                Questions about a course? Email us and we&apos;ll get back to you.
+                {t('landing.getInTouchText')}
               </p>
               <Button asChild className="rounded-full bg-green-600 text-white hover:bg-green-700">
-                <a href={`mailto:${contactInfo.email}`}>Email support</a>
+                <a href={`mailto:${contactInfo.email}`}>{t('landing.emailSupport')}</a>
               </Button>
             </CardContent>
           </Card>
@@ -48,8 +53,8 @@ export default function Contact() {
                     <Mail className="h-6 w-6 text-green-600" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Email Support</h3>
-                    <p className="text-gray-600 mb-2">Get help from our support team</p>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('landing.emailSupport')}</h3>
+                    <p className="text-gray-600 mb-2">{t('landing.supportTeamText')}</p>
                     <a 
                        href={`mailto:${contactInfo.email}`}
                       className="text-green-600 hover:text-green-700 font-medium"
@@ -68,8 +73,8 @@ export default function Contact() {
                     <Phone className="h-6 w-6 text-orange-600" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Phone Support</h3>
-                     <p className="text-gray-600 mb-2">Call us about courses and learning support</p>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('landing.phoneSupport')}</h3>
+                     <p className="text-gray-600 mb-2">{t('landing.phoneSupportText')}</p>
                     <a 
                        href={`tel:${contactInfo.phone.replace(/\s/g, '')}`}
                       className="text-orange-600 hover:text-orange-700 font-medium"
@@ -88,7 +93,7 @@ export default function Contact() {
                     <MapPin className="h-6 w-6 text-green-600" />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-gray-900 mb-2">Our Location</h3>
+                    <h3 className="font-semibold text-gray-900 mb-2">{t('landing.ourLocation')}</h3>
                     <p className="text-gray-600">
                       {contactInfo.address}
                     </p>

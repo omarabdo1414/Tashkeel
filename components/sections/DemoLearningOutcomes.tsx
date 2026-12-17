@@ -1,39 +1,18 @@
 import Link from 'next/link';
 import { Brain, Blocks, Route, Eye } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { localizedHref, translate } from '@/lib/i18n/messages';
 
-const learningOutcomes = [
-  {
-    icon: Brain,
-    title: 'Think like a programmer',
-    description:
-      'Programming is more than code. Learn a new way to think through problems and find clear solutions.',
-    color: 'green' as const,
-  },
-  {
-    icon: Blocks,
-    title: 'Build real things',
-    description:
-      'Want to make a game, build an app, or create a website? Learn the skills one step at a time.',
-    color: 'orange' as const,
-  },
-  {
-    icon: Route,
-    title: 'From first lesson to first project',
-    description:
-      'Follow a clear path. Lessons unlock in order as you complete them, so you always know what comes next.',
-    color: 'green' as const,
-  },
-  {
-    icon: Eye,
-    title: 'Try before you buy',
-    description:
-      'Explore free preview lessons inside paid courses before you decide to subscribe.',
-    color: 'orange' as const,
-  },
-];
-
-export default function DemoLearningOutcomes() {
+export default async function DemoLearningOutcomes() {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
+  const learningOutcomes = [
+    { icon: Brain, title: t('demo.thinkTitle'), description: t('demo.thinkText'), color: 'green' as const },
+    { icon: Blocks, title: t('demo.buildTitle'), description: t('demo.buildText'), color: 'orange' as const },
+    { icon: Route, title: t('demo.pathTitle'), description: t('demo.pathText'), color: 'green' as const },
+    { icon: Eye, title: t('demo.tryTitle'), description: t('demo.tryText'), color: 'orange' as const },
+  ];
   return (
     <section className="py-20 bg-white" aria-labelledby="demo-learning-heading">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -41,7 +20,7 @@ export default function DemoLearningOutcomes() {
           id="demo-learning-heading"
           className="text-2xl sm:text-3xl font-bold text-gray-900 text-center mb-14"
         >
-          What you will learn
+          {t('demo.whatTitle')}
         </h2>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
@@ -63,15 +42,15 @@ export default function DemoLearningOutcomes() {
         </div>
 
         <p className="mt-12 text-center text-gray-600 leading-relaxed">
-          Built for learners across the Arab world—not just Egypt.
+          {t('demo.vision')}
         </p>
 
         <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
           <Button asChild size="lg">
-            <Link href="/courses">Browse courses</Link>
+            <Link href={localizedHref(locale, '/courses')}>{t('common.browseCourses')}</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/tracks">Explore tracks</Link>
+            <Link href={localizedHref(locale, '/tracks')}>{t('common.exploreTracks')}</Link>
           </Button>
         </div>
       </div>

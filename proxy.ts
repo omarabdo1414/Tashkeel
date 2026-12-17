@@ -14,7 +14,7 @@ const publicAuthRoutes = new Set([
   '/moderator/forgot-password',
 ]);
 
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const roleForPath = pathname.startsWith('/admin') ? 'admin'
     : pathname.startsWith('/moderator') ? 'moderator'

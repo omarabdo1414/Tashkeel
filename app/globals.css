@@ -8,13 +8,17 @@
   /* Brand */
   --color-primary: #059669;
   --color-primary-hover: #047857;
+  --color-primary-strong: var(--color-primary-hover);
   --color-primary-soft: #ecfdf5;
   --color-secondary: #0a1d4d;
   --color-accent: #14b8a6;
+  --color-brand-orange: #f97316;
+  --color-brand-orange-strong: #c2410c;
 
   /* Surfaces & text */
   --color-background: #fbfbf9;
   --color-surface: #ffffff;
+  --color-beige: #f7edd4;
   --color-surface-muted: #f3f4f6;
   --color-text: #111827;
   --color-text-muted: #6b7280;

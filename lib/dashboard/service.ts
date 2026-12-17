@@ -35,6 +35,8 @@ export interface DashboardService {
 export interface TeacherCourseSummary {
   id: string;
   title: string;
+  description: string | null;
+  category: string | null;
   coverImageUrl: string | null;
   status: string;
   lessonCount: number;
@@ -54,6 +56,8 @@ export interface StudentCourseSummary {
   id: string;
   slug: string;
   title: string;
+  description: string | null;
+  category: string | null;
   coverImageUrl: string | null;
   status: string;
   completedLessons: number;
@@ -186,7 +190,7 @@ export const dashboardService: DashboardService = {
 
     const { data: courses, error: coursesError } = await supabase
       .from('courses')
-      .select('id,title,cover_image_url,status')
+      .select('id,title,description,category,cover_image_url,status')
       .in('id', courseIds)
       .order('title');
     if (coursesError) throw new Error(DATA_UNAVAILABLE);
@@ -204,7 +208,16 @@ export const dashboardService: DashboardService = {
           return count;
         })(),
       ]);
-      return { id: course.id, title: course.title, coverImageUrl: course.cover_image_url, status: course.status, lessonCount, activeStudentCount };
+      return {
+        id: course.id,
+        title: course.title,
+        description: course.description,
+        category: course.category,
+        coverImageUrl: course.cover_image_url,
+        status: course.status,
+        lessonCount,
+        activeStudentCount,
+      };
     }));
     return summaries;
   },
@@ -243,7 +256,7 @@ export const dashboardService: DashboardService = {
     if (courseIds.length === 0) return [];
 
     const [{ data: courses, error: coursesError }, lessonMetadataResult, { data: progressRows, error: progressError }] = await Promise.all([
-      supabase.from('courses').select('id,slug,title,cover_image_url,status').in('id', courseIds),
+      supabase.from('courses').select('id,slug,title,description,category,cover_image_url,status').in('id', courseIds),
       supabase.rpc('public_lesson_metadata'),
       supabase.from('progress').select('lesson_id').eq('student_id', profile.id),
     ]);
@@ -284,6 +297,8 @@ export const dashboardService: DashboardService = {
         id: course.id,
         slug: course.slug,
         title: course.title,
+        description: course.description,
+        category: course.category,
         coverImageUrl: course.cover_image_url,
         status: course.status,
         completedLessons,

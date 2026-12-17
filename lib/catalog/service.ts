@@ -8,9 +8,11 @@ export interface PublicCourse {
   title: string;
   description: string | null;
   category: string | null;
+  coverImageUrl: string | null;
   status: 'published' | 'coming_soon';
   priceEgp: number | null;
   estimatedWeeks: number | null;
+  lessonCount: number | null;
 }
 
 export interface PublicLesson {
@@ -31,6 +33,7 @@ export interface PublicTrack {
   slug: string;
   title: string;
   description: string | null;
+  coverImageUrl: string | null;
   status: 'published' | 'coming_soon';
   priceEgp: number | null;
   estimatedWeeks: number | null;
@@ -54,20 +57,21 @@ export async function getPublicCourses(): Promise<PublicCourse[]> {
     title: string;
     description: string | null;
     category: string | null;
+    cover_image_url: string | null;
     status: 'published' | 'coming_soon';
     price_egp: number | null;
     estimated_weeks: number | null;
   };
   const query = await supabase
     .from('courses')
-    .select('id,slug,title,description,category,status,price_egp,estimated_weeks')
+    .select('id,slug,title,description,category,cover_image_url,status,price_egp,estimated_weeks')
     .in('status', ['published', 'coming_soon'])
     .order('title');
   let data: CourseRow[];
   if (query.error) {
     const fallback = await supabase
       .from('courses')
-      .select('id,slug,title,description,category,status,price_egp')
+      .select('id,slug,title,description,category,cover_image_url,status,price_egp')
       .in('status', ['published', 'coming_soon'])
       .order('title');
     if (fallback.error) throw new Error('Could not load public courses from Supabase.');
@@ -75,15 +79,20 @@ export async function getPublicCourses(): Promise<PublicCourse[]> {
   } else {
     data = query.data ?? [];
   }
+  const lessons = await getPublicLessons();
   return data.map((course) => ({
     id: course.id,
     slug: course.slug,
     title: course.title,
     description: course.description,
     category: course.category,
+    coverImageUrl: course.cover_image_url,
     status: course.status,
     priceEgp: course.price_egp,
     estimatedWeeks: course.estimated_weeks,
+    lessonCount: lessons === null
+      ? null
+      : lessons.filter((lesson) => lesson.courseId === course.id).length,
   }));
 }
 
@@ -111,7 +120,7 @@ export async function getPublicLessons(): Promise<PublicLesson[] | null> {
 export async function getPublicTracks(): Promise<PublicTrack[]> {
   const supabase = await requireSupabase();
   const [{ data: initialTracks, error: initialTracksError }, { data: links, error: linksError }, courses] = await Promise.all([
-    supabase.from('tracks').select('id,slug,title,description,status,price_egp,estimated_weeks').in('status', ['published', 'coming_soon']).order('title'),
+    supabase.from('tracks').select('id,slug,title,description,status,price_egp,estimated_weeks,cover_image_url').in('status', ['published', 'coming_soon']).order('title'),
     supabase.from('track_courses').select('track_id,course_id,position').order('position'),
     getPublicCourses(),
   ]);
@@ -119,14 +128,13 @@ export async function getPublicTracks(): Promise<PublicTrack[]> {
   if (initialTracksError) {
     const fallback = await supabase
       .from('tracks')
-      .select('id,slug,title,description,status,price_egp')
+      .select('id,slug,title,description,status,price_egp,cover_image_url')
       .in('status', ['published', 'coming_soon'])
       .order('title');
     if (fallback.error) throw new Error('Could not load public tracks from Supabase.');
     tracks = (fallback.data ?? []).map((track) => ({ ...track, estimated_weeks: null }));
   }
   if (linksError) throw new Error('Could not load public tracks from Supabase.');
-  const lessons = await getPublicLessons();
   return (tracks ?? []).map((track) => {
     const orderedCourseIds = (links ?? [])
       .filter((link) => link.track_id === track.id)
@@ -135,18 +143,16 @@ export async function getPublicTracks(): Promise<PublicTrack[]> {
     const orderedCourses = orderedCourseIds
       .map((id) => courses.find((course) => course.id === id))
       .filter((course): course is PublicCourse => course !== undefined)
-      .map((course) => ({
-        ...course,
-        lessonCount: lessons ? lessons.filter((lesson) => lesson.courseId === course.id).length : null,
-      }));
-    const lessonCount = lessons
-      ? lessons.filter((lesson) => orderedCourseIds.includes(lesson.courseId)).length
-      : null;
+      .map((course) => course);
+    const lessonCount = orderedCourses.some((course) => course.lessonCount === null)
+      ? null
+      : orderedCourses.reduce((total, course) => total + (course.lessonCount ?? 0), 0);
     return {
       id: track.id,
       slug: track.slug,
       title: track.title,
       description: track.description,
+      coverImageUrl: track.cover_image_url,
       status: track.status,
       priceEgp: track.price_egp,
       estimatedWeeks: 'estimated_weeks' in track ? track.estimated_weeks : null,

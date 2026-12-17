@@ -3,6 +3,7 @@ import Navbar from '@/components/sections/Navbar';
 import Footer from '@/components/sections/Footer';
 import DemoHero from '@/components/sections/DemoHero';
 import DemoVideoSection from '@/components/sections/DemoVideoSection';
+import DemoLearningOutcomes from '@/components/sections/DemoLearningOutcomes';
 import DemoFeatures from '@/components/sections/DemoFeatures';
 import DemoCTA from '@/components/sections/DemoCTA';
 
@@ -18,6 +19,7 @@ export default function DemoPage() {
       <Navbar />
       <DemoHero />
       <DemoVideoSection />
+      <DemoLearningOutcomes />
       <DemoFeatures />
       <DemoCTA />
       <Footer />

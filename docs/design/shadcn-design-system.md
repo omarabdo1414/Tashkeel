@@ -36,6 +36,7 @@ Draft values below are extracted from the current codebase
   /* Surfaces & text */
   --color-background: #fbfbf9;     /* app background */
   --color-surface: #ffffff;        /* cards, panels */
+  --color-beige: #f7edd4;          /* warm course surfaces; pairs with orange */
   --color-surface-muted: #f3f4f6;  /* table headers, wells */
   --color-text: #111827;
   --color-text-muted: #6b7280;

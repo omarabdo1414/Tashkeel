@@ -53,6 +53,16 @@
 > returns 307 to `/admin/signin`. `npm run build` passes; `npm run lint` has four unrelated
 > warnings; `node --test` is 39/49 passing, with 10 remaining legacy fixture/mock assertions.
 
+> **Update 2026-12-16 — course discovery and instructor workspace:** the public catalog and
+> detail page now use real course cover URLs and lesson metadata where available; My Learning
+> shares the same course card and keeps Supabase progress/next-lesson data. The instructor
+> course list remains assignment-scoped and now links to a lesson editor that calls Supabase
+> add/edit actions for lesson title, duration, and preview state after an assignment check.
+> Those writes have not been verified against a live signed-in Supabase session. Course
+> create/edit remain unavailable under current staff-only course RLS; no course image Storage
+> bucket/upload policy or read-only student preview exists. The current build passes and lint
+> has four unrelated warnings.
+
 ---
 
 ## 0. Summary by dashboard

@@ -167,16 +167,17 @@ table and the audits.
 
 | Area | Status | Notes |
 |---|---|---|
-| Marketing pages, course catalog, Tracks | Supabase-backed, honest availability | Catalog/detail/track pages and landing Tracks section read real data; absent prices/weeks remain unset |
+| Marketing pages, course catalog, Tracks | Supabase-backed, honest availability | Catalog/detail/track pages and landing Tracks section read real data; track cards and detail pages show saved or slug-mapped cover artwork; demo page now includes a recorded-first overview, learning outcomes, vision line, and course/track links; absent prices/weeks remain unset |
 | Dashboard shells (4) | Shared responsive shell | Fixed 16rem sidebar, sticky title/identity navbar, role-specific nav, mobile drawer; desktop/mobile screenshots in `artifacts/dashboard-shell/` |
 | Route guards | Supabase-backed | Server-side role guards; admin can enter all four dashboards, non-admin roles remain restricted |
 | Sign-out | Supabase service boundary | Dashboard shells use the shared sign-out boundary |
 | Dashboard data | Supabase-backed reads | `lib/dashboard/service.ts` reads dashboard totals and role-scoped records |
 | Supabase SQL additions | Awaiting manual install | Run `docs/plan/mvp-dashboards-tracks.sql` in Supabase SQL Editor for lesson metadata and instructor learner summaries |
+| Instructor lesson details | Partially implemented | `/teacher/courses/[courseId]/lessons` wires add/edit actions for title, duration, and preview access to Supabase; live writes still need verification against the installed RLS policy; video attachments and reordering remain unavailable |
 | Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states |
 | Auth | Supabase Auth | Strapi frontend auth was removed; password-reset flow remains unavailable |
 | Recorded sessions, player, unlock, completion | Missing | Phase 2 — the core build |
-| Course CRUD / instructor assignment | Missing | Phase 2 (admin) |
+| Course CRUD / instructor assignment | Missing | Course create/edit remains unavailable: current course RLS is staff-write only; no instructor mutation service is implemented |
 | Enrollment + manual payment | Missing | Phase 3 |
 | Live sessions, scheduling, recordings | Missing | Parked until recorded core ships |
 | Design system | shadcn decided 2026-12-12 (O5) | Tokens in `app/globals.css` (single source); daisyUI plugin removed 2026-12-13 — legacy untouched files may still reference daisy classes (unstyled, behind guards) |
@@ -195,6 +196,11 @@ table and the audits.
 - **Lesson totals and teacher learner rows need the SQL additions**
   in `docs/plan/mvp-dashboards-tracks.sql`. Run them manually in
   Supabase SQL Editor before relying on those sections.
+- **Course cover uploads are unavailable:** the app has no course image
+  Storage bucket/policy or upload flow. Instructor lesson actions check
+  the current user's course assignment and require the `lessons_write`
+  policy; live writes still need verification. Do not infer that course
+  create/edit is enabled.
 - **Password reset remains unavailable.** Settings pages explain
   this rather than linking to the reset stub.
 - **Two form libraries** (react-hook-form + formik), **three toast

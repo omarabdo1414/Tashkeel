@@ -21,6 +21,11 @@ export default function DemoHero() {
               </span>
             </h1>
 
+            <p className="text-lg text-gray-600 mb-4 leading-relaxed max-w-xl">
+              Tashkeel is a recorded-first programming learning platform. Lessons unlock step by
+              step, and free previews let you try a course before subscribing.
+            </p>
+
             <p className="text-lg text-gray-600 mb-8 leading-relaxed max-w-xl">
               Take a guided tour of our learning platform. Discover how students track progress,
               complete assignments, and connect with instructors — all in one place.

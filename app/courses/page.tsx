@@ -14,11 +14,12 @@ export default async function CoursesCatalogPage() {
   return (
     <>
       <Navbar />
-      <main className="min-h-screen bg-[#fffdf9] pb-20 pt-28 text-slate-950">
+      <main className="min-h-screen bg-background pb-20 pt-28 text-foreground">
         <section className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <header className="mb-8 max-w-2xl">
-            <h1 className="text-4xl font-bold tracking-normal sm:text-5xl">Courses</h1>
-            <p className="mt-3 text-base leading-7 text-slate-600 sm:text-lg">
+            <p className="mb-3 text-sm font-semibold uppercase tracking-[0.12em] text-primary-strong">Learn at your pace</p>
+            <h1 className="text-4xl font-bold tracking-tight text-secondary sm:text-5xl">Courses</h1>
+            <p className="mt-3 text-base leading-7 text-muted-foreground sm:text-lg">
               Browse courses and see which ones are open or coming soon.
             </p>
           </header>

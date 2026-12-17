@@ -18,14 +18,14 @@ interface SidebarNavProps {
 
 const accentStyles = {
   green: {
-    border: 'border-green-100',
-    active: 'bg-green-100 text-green-700 border-r-2 border-green-600',
-    hover: 'hover:text-green-600',
+    border: 'border-border',
+    active: 'bg-primary/10 text-primary-strong border-e-2 border-primary',
+    hover: 'hover:text-primary-strong',
   },
   orange: {
-    border: 'border-orange-100',
-    active: 'bg-orange-100 text-orange-700 border-r-2 border-orange-600',
-    hover: 'hover:text-orange-600',
+    border: 'border-border',
+    active: 'bg-brand-orange/10 text-brand-orange-strong border-e-2 border-brand-orange',
+    hover: 'hover:text-brand-orange-strong',
   },
 };
 
@@ -56,12 +56,13 @@ export default function SidebarNav({
             const isActive = activeTab === item.id;
             if (!item.href) {
               return (
-                <button
+                <Button
                   key={item.id}
                   type={'button'}
+                  variant="ghost"
                   aria-current={isActive ? 'page' : undefined}
                   className={cn(
-                    'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                    'h-auto w-full justify-start gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring',
                     isActive ? styles.active : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                   )}
                   onClick={() => {
@@ -71,7 +72,7 @@ export default function SidebarNav({
                 >
                   <item.icon className={'h-5 w-5'} aria-hidden={'true'} />
                   <span className={'font-medium'}>{item.label}</span>
-                </button>
+                </Button>
               );
             }
 
@@ -81,7 +82,7 @@ export default function SidebarNav({
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
                 className={cn(
-                  'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-sm transition-colors',
+                  'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                   isActive ? styles.active : 'text-muted-foreground hover:bg-muted hover:text-foreground',
                 )}
                 onClick={() => {
@@ -120,10 +121,10 @@ export default function SidebarNav({
           <Button
             variant={'ghost'}
             size={'sm'}
-            className={'w-full justify-start hover:text-red-600'}
+            className={'w-full justify-start hover:text-destructive'}
             onClick={onSignOut}
           >
-            <span className="mr-2">Sign Out</span>
+            <span>Sign Out</span>
           </Button>
         </div>
       </footer>

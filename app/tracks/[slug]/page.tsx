@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import Navbar from '@/components/sections/Navbar';
 import Footer from '@/components/sections/Footer';
 import OperationalState from '@/components/shared/OperationalState';
+import TrackCover from '@/components/shared/TrackCover';
 import { getPublicTracks } from '@/lib/catalog/service';
 
 export default async function TrackDetailPage({ params }: { params: Promise<{ slug: string }> }) {
@@ -30,6 +31,7 @@ export default async function TrackDetailPage({ params }: { params: Promise<{ sl
       <main className="min-h-screen bg-[#fffdf9] px-4 pb-20 pt-28 text-slate-950">
         <article className="mx-auto max-w-4xl">
           <Link href="/tracks" className="text-sm font-semibold text-emerald-700 hover:underline">← All tracks</Link>
+          <TrackCover coverUrl={track.coverImageUrl} slug={track.slug} title={track.title} className="mt-6 w-full rounded-xl" />
           <header className="mt-6 border-b border-slate-200 pb-7">
             <p className="text-sm font-semibold uppercase tracking-wide text-emerald-700 capitalize">{track.status.replace('_', ' ')}</p>
             <h1 className="mt-3 text-4xl font-bold sm:text-5xl">{track.title}</h1>

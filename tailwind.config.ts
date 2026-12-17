@@ -29,6 +29,7 @@ const config: Config = {
           DEFAULT: 'var(--color-surface)',
           foreground: 'var(--color-text)',
         },
+        beige: 'var(--color-beige)',
         popover: {
           DEFAULT: 'var(--color-surface)',
           foreground: 'var(--color-text)',
@@ -37,6 +38,7 @@ const config: Config = {
           DEFAULT: 'var(--color-primary)',
           foreground: 'var(--color-surface)',
         },
+        'primary-strong': 'var(--color-primary-strong)',
         secondary: {
           DEFAULT: 'var(--color-secondary)',
           foreground: 'var(--color-surface)',
@@ -49,6 +51,8 @@ const config: Config = {
           DEFAULT: 'var(--color-accent)',
           foreground: 'var(--color-surface)',
         },
+        'brand-orange': 'var(--color-brand-orange)',
+        'brand-orange-strong': 'var(--color-brand-orange-strong)',
         destructive: {
           DEFAULT: 'var(--color-error)',
           foreground: 'var(--color-surface)',

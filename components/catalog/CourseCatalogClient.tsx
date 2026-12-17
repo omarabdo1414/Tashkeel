@@ -30,7 +30,7 @@ export default function CourseCatalogClient({ courses }: { courses: PublicCourse
           </SelectContent>
         </Select>
       </div>
-      <p className="mb-4 text-sm text-slate-600" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'course' : 'courses'}</p>
+      <p className="mb-4 text-sm text-muted-foreground" aria-live="polite">{filtered.length} {filtered.length === 1 ? 'course' : 'courses'}</p>
       <CourseCatalogGrid courses={filtered} columns={3} />
     </>
   );

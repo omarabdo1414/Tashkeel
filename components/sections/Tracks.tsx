@@ -1,6 +1,7 @@
 import Link from 'next/link';
-import { ArrowRight, Layers3 } from 'lucide-react';
+import { ArrowRight, Clock3, Layers3, ListVideo } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import TrackCover from '@/components/shared/TrackCover';
 import type { PublicTrack } from '@/lib/catalog/service';
 
 export default function Tracks({ tracks }: { tracks: PublicTrack[] | null }) {
@@ -26,28 +27,43 @@ export default function Tracks({ tracks }: { tracks: PublicTrack[] | null }) {
             Tracks will appear here when they are available in the catalog.
           </p>
         ) : (
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid items-stretch gap-5 md:grid-cols-2 xl:grid-cols-3">
             {tracks.slice(0, 6).map((track) => (
-              <article key={track.id} className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-                <div className="flex items-start justify-between gap-3">
-                  <Layers3 className="h-6 w-6 text-emerald-700" aria-hidden="true" />
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold capitalize text-emerald-800">{track.status.replace('_', ' ')}</span>
+              <article key={track.id} className="flex h-full flex-col overflow-hidden rounded-lg border border-slate-200 bg-white shadow-sm">
+                <TrackCover coverUrl={track.coverImageUrl} slug={track.slug} title={track.title} className="h-48 w-full aspect-auto" />
+                <div className="flex flex-1 flex-col p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <Layers3 className="h-6 w-6 text-emerald-700" aria-hidden="true" />
+                    <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-semibold capitalize text-emerald-800">{track.status.replace('_', ' ')}</span>
+                  </div>
+                  <h3 className="mt-4 min-h-14 text-lg font-bold leading-7 text-slate-950">{track.title}</h3>
+                  <div className="mt-2 min-h-10">
+                    {track.description ? <p className="line-clamp-2 text-sm leading-5 text-slate-600" dir="auto">{track.description}</p> : null}
+                  </div>
+                  <ol className="mt-4 space-y-2 border-l border-emerald-200 pl-4 text-sm text-slate-700">
+                    {track.courses.map((course) => <li key={course.id}>{course.title}</li>)}
+                    {track.courses.length === 0 ? <li className="text-slate-500">Courses will be added soon.</li> : null}
+                  </ol>
+                  <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
+                    <span>{track.courses.length} {track.courses.length === 1 ? 'course' : 'courses'}</span>
+                    {track.lessonCount !== null && track.lessonCount > 0 ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <ListVideo className="h-4 w-4" aria-hidden="true" />
+                        {track.lessonCount} {track.lessonCount === 1 ? 'lesson' : 'lessons'}
+                      </span>
+                    ) : null}
+                    {track.estimatedWeeks !== null ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <Clock3 className="h-4 w-4" aria-hidden="true" />
+                        {track.estimatedWeeks} {track.estimatedWeeks === 1 ? 'week' : 'weeks'}
+                      </span>
+                    ) : null}
+                    {track.priceEgp !== null ? <span>{track.priceEgp.toLocaleString('en-EG')} EGP</span> : null}
+                  </div>
+                  <Link href={`/tracks/${track.slug}`} className="mt-auto inline-flex items-center pt-5 text-sm font-semibold text-emerald-700 hover:underline">
+                    Track details <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
+                  </Link>
                 </div>
-                <h3 className="mt-4 text-lg font-bold text-slate-950">{track.title}</h3>
-                {track.description ? <p className="mt-2 line-clamp-2 text-sm leading-6 text-slate-600">{track.description}</p> : null}
-                <ol className="mt-4 space-y-2 border-l border-emerald-200 pl-4 text-sm text-slate-700">
-                  {track.courses.map((course) => <li key={course.id}>{course.title}</li>)}
-                  {track.courses.length === 0 ? <li className="text-slate-500">Courses will be added soon.</li> : null}
-                </ol>
-                <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1 text-xs font-medium text-slate-600">
-                  <span>{track.courses.length} {track.courses.length === 1 ? 'course' : 'courses'}</span>
-                  {track.lessonCount !== null ? <span>{track.lessonCount} sessions</span> : null}
-                  {track.estimatedWeeks !== null ? <span>{track.estimatedWeeks} weeks</span> : null}
-                  {track.priceEgp !== null ? <span>{track.priceEgp.toLocaleString('en-EG')} EGP</span> : null}
-                </div>
-                <Link href={`/tracks/${track.slug}`} className="mt-5 inline-flex items-center text-sm font-semibold text-emerald-700 hover:underline">
-                  Track details <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
-                </Link>
               </article>
             ))}
           </div>

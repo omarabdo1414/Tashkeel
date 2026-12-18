@@ -17,7 +17,7 @@ export default function Hero() {
   const [subtitleLead, subtitleTail] = subtitle.split(brandName);
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden bg-white pt-16">
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16" style={{ backgroundColor: 'var(--white-color)' }}>
       {/* Tech Grid Background */}
       <div className="absolute inset-0 tech-grid opacity-30" />
       

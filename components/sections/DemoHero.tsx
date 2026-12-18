@@ -1,17 +1,19 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
-import { Monitor, Play, ArrowRight } from 'lucide-react';
-import { useT } from '@/components/i18n/LocaleProvider';
+import { Monitor, Play, ArrowLeft, ArrowRight } from 'lucide-react';
+import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 
 export default function DemoHero() {
+  const locale = useLocale();
   const t = useT();
+  const ExploreArrow = locale === 'ar' ? ArrowLeft : ArrowRight;
   const title = t('demo.title');
   const brandName = t('common.brandName');
   const [titleLead, titleTail = ''] = title.split(brandName);
 
   return (
-    <section className="pt-28 pb-16 bg-white overflow-hidden">
+    <section className="overflow-hidden bg-green-50 pt-28 pb-16">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="grid lg:grid-cols-2 gap-12 items-center">
           <div>
@@ -22,7 +24,7 @@ export default function DemoHero() {
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-gray-900 mb-6 leading-tight">
               {titleLead}{brandName}{' '}
-              <span className="bg-linear-to-r from-green-600 to-green-500 bg-clip-text text-transparent">
+              <span className="bg-linear-to-r from-blue-700 to-blue-500 bg-clip-text text-transparent">
                 {titleTail.trim()}
               </span>
             </h1>
@@ -38,11 +40,11 @@ export default function DemoHero() {
             <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
               <Button
                 size="lg"
-                className="bg-green-600 hover:bg-green-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-lg"
+                className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-lg"
                 asChild
               >
                 <a href="#video-preview">
-                  <Play className="mr-2 h-5 w-5 fill-current" />
+                  <Play className="me-2 h-5 w-5 fill-current" />
                   {t('demo.watchDemo')}
                 </a>
               </Button>
@@ -54,7 +56,7 @@ export default function DemoHero() {
               >
                 <a href="#features">
                   {t('demo.exploreFeatures')}
-                  <ArrowRight className="ml-2 h-5 w-5" />
+                  <ExploreArrow className="ms-2 h-5 w-5" />
                 </a>
               </Button>
             </div>
@@ -62,11 +64,11 @@ export default function DemoHero() {
 
           {/* Illustration */}
           <div className="relative hidden lg:flex justify-center items-end min-h-95">
-            <div className="absolute bottom-8 left-8 w-24 h-24 bg-green-100 rounded-full opacity-60" />
-            <div className="absolute top-12 right-12 w-16 h-16 bg-orange-100 rounded-full opacity-60" />
+            <div className="absolute bottom-8 start-8 w-24 h-24 bg-green-100 rounded-full opacity-60" />
+            <div className="absolute top-12 end-12 w-16 h-16 bg-orange-100 rounded-full opacity-60" />
 
             {/* Browser window mockup */}
-            <div className="relative z-10 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden mr-8 mb-4">
+            <div className="relative z-10 w-72 bg-white rounded-2xl shadow-2xl border border-gray-100 overflow-hidden ms-8 mb-4">
               <div className="h-8 bg-gray-100 flex items-center px-3 gap-1.5">
                 <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
                 <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
@@ -74,7 +76,7 @@ export default function DemoHero() {
               </div>
               <div className="p-6 flex flex-col items-center justify-center min-h-45 bg-linear-to-br from-green-50 to-orange-50">
                 <div className="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center shadow-lg mb-3">
-                  <Play className="h-8 w-8 text-white fill-white ml-1" />
+                  <Play className="h-8 w-8 text-white fill-white ms-1" />
                 </div>
                 <div className="h-2 w-32 bg-gray-200 rounded-full" />
                 <div className="h-2 w-24 bg-gray-200 rounded-full mt-2" />
@@ -94,9 +96,9 @@ export default function DemoHero() {
             </div>
 
             {/* Plant */}
-            <div className="absolute bottom-0 right-16 flex flex-col items-center">
+            <div className="absolute bottom-0 end-16 flex flex-col items-center">
               <div className="w-8 h-8 bg-green-500 rounded-full" />
-              <div className="w-6 h-6 bg-green-400 rounded-full -mt-2 ml-3" />
+              <div className="w-6 h-6 bg-green-400 rounded-full -mt-2 ms-3" />
               <div className="w-10 h-8 bg-orange-700 rounded-b-full mt-1" />
             </div>
           </div>

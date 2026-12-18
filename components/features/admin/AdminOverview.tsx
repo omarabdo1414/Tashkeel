@@ -2,22 +2,26 @@ import { BookOpen, CircleDollarSign, GraduationCap, Layers3, UsersRound } from '
 import PageHeader from '@/components/shared/PageHeader';
 import StatCard from '@/components/shared/StatCard';
 import type { AdminOverview as AdminOverviewData } from '@/types/dashboard';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 
-export default function AdminOverview({ overview }: { overview: AdminOverviewData }) {
+export default async function AdminOverview({ overview }: { overview: AdminOverviewData }) {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, `dashboard.${key}`);
   return (
     <div className="space-y-6">
-      <PageHeader title="Admin dashboard" subtitle="Platform totals from Supabase." />
-      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Platform totals">
-        <StatCard label="Users" value={overview.totalUsers} icon={UsersRound} />
-        <StatCard label="Students" value={overview.totalStudents} icon={GraduationCap} />
-        <StatCard label="Instructors" value={overview.totalInstructors} icon={GraduationCap} />
-        <StatCard label="Moderators" value={overview.totalModerators} icon={UsersRound} />
-        <StatCard label="Draft courses" value={overview.draftCourses} icon={BookOpen} />
-        <StatCard label="Published courses" value={overview.publishedCourses} icon={BookOpen} />
-        <StatCard label="Coming soon courses" value={overview.comingSoonCourses} icon={BookOpen} />
-        <StatCard label="Tracks" value={overview.totalTracks} icon={Layers3} />
-        <StatCard label="Enrollments" value={overview.totalEnrollments} icon={GraduationCap} />
-        <StatCard label="Pending payments" value={overview.pendingPayments} icon={CircleDollarSign} />
+      <PageHeader title={t('adminDashboard')} subtitle={t('adminDashboardIntro')} />
+      <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label={t('platformTotals')}>
+        <StatCard label={t('users')} value={overview.totalUsers} icon={UsersRound} />
+        <StatCard label={t('students')} value={overview.totalStudents} icon={GraduationCap} />
+        <StatCard label={t('instructors')} value={overview.totalInstructors} icon={GraduationCap} />
+        <StatCard label={t('moderators')} value={overview.totalModerators} icon={UsersRound} />
+        <StatCard label={t('draftCourses')} value={overview.draftCourses} icon={BookOpen} />
+        <StatCard label={t('publishedCourses')} value={overview.publishedCourses} icon={BookOpen} />
+        <StatCard label={t('comingSoonCourses')} value={overview.comingSoonCourses} icon={BookOpen} />
+        <StatCard label={t('tracks')} value={overview.totalTracks} icon={Layers3} />
+        <StatCard label={t('enrollments')} value={overview.totalEnrollments} icon={GraduationCap} />
+        <StatCard label={t('pendingPayments')} value={overview.pendingPayments} icon={CircleDollarSign} />
       </section>
     </div>
   );

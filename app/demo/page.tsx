@@ -6,6 +6,7 @@ import DemoVideoSection from '@/components/sections/DemoVideoSection';
 import DemoLearningOutcomes from '@/components/sections/DemoLearningOutcomes';
 import DemoFeatures from '@/components/sections/DemoFeatures';
 import DemoCTA from '@/components/sections/DemoCTA';
+import { getRequestLocale } from '@/lib/i18n/server';
 
 export const metadata: Metadata = {
   title: 'Platform Demo | Tashkeel',
@@ -13,9 +14,11 @@ export const metadata: Metadata = {
     'See Tashkeel in action. Watch our interactive demo and discover how students learn, track progress, and connect with instructors.',
 };
 
-export default function DemoPage() {
+export default async function DemoPage() {
+  const locale = await getRequestLocale();
+
   return (
-    <main className="min-h-screen bg-white">
+    <main dir={locale === 'ar' ? 'rtl' : 'ltr'} lang={locale} className="min-h-screen bg-white">
       <Navbar />
       <DemoHero />
       <DemoVideoSection />

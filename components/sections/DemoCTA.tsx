@@ -6,10 +6,10 @@ export default async function DemoCTA() {
   const locale = await getRequestLocale();
   const t = (key: string) => translate(locale, key);
   return (
-    <section className="py-16 bg-white">
+    <section className="bg-beige py-16">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="bg-linear-to-r from-green-50 via-green-50/80 to-orange-50 rounded-3xl p-8 sm:p-10 lg:p-12 border border-green-100">
-          <div className="flex flex-col lg:flex-row items-center gap-8 lg:gap-12">
+        <div className="rounded-3xl border border-amber-200 bg-white p-8 sm:p-10 lg:p-12">
+          <div className={`flex flex-col items-center gap-8 lg:gap-12 ${locale === 'ar' ? 'lg:flex-row-reverse' : 'lg:flex-row'}`}>
             {/* Illustration */}
             <div className="relative shrink-0 hidden sm:flex items-end justify-center w-40 h-32">
               <div className="absolute bottom-0 flex gap-1">
@@ -18,15 +18,15 @@ export default async function DemoCTA() {
                 <div className="w-8 h-10 bg-orange-300 rounded-sm" />
               </div>
               <GraduationCap className="absolute -top-2 left-1/2 -translate-x-1/2 h-16 w-16 text-green-600" />
-              <BookOpen className="absolute bottom-0 right-0 h-8 w-8 text-orange-500" />
-              <div className="absolute -bottom-1 right-4 flex flex-col items-center">
+              <BookOpen className="absolute bottom-0 end-0 h-8 w-8 text-orange-500" />
+              <div className="absolute -bottom-1 end-4 flex flex-col items-center">
                 <div className="w-5 h-5 bg-green-500 rounded-full" />
                 <div className="w-6 h-5 bg-orange-700 rounded-b-full" />
               </div>
             </div>
 
             {/* Content */}
-            <div className="flex-1 text-center lg:text-left">
+            <div className="flex-1 text-center lg:text-start">
               <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 mb-3">
                 {t('demo.readyTitle')}
               </h2>

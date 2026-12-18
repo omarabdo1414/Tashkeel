@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Languages, Menu, X } from 'lucide-react';
+import { Globe, LogIn, Menu, UserPlus, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
@@ -50,35 +50,48 @@ export default function Navbar() {
           </Link>
 
           {/* Desktop Navigation */}
-          <div className="hidden items-center space-x-8 md:flex">
-            {navItems.map((item) => (
-              <Link
-                key={item.label}
-                href={localizedHref(locale, item.href)}
-                className="font-medium text-gray-700 transition-colors duration-200 hover:text-green-600"
+          <div className="hidden items-center gap-7 lg:flex">
+            <div className="flex items-center gap-5">
+              {navItems.map((item) => (
+                <Link
+                  key={item.label}
+                  href={localizedHref(locale, item.href)}
+                  className="font-medium text-gray-700 transition-colors duration-200 hover:text-blue-700"
+                >
+                  {item.label}
+                </Link>
+              ))}
+            </div>
+            <div className="flex items-center gap-3 border-s border-gray-200 ps-4">
+              <a
+                href={localizedHref(otherLocale, pathname)}
+                onClick={toggleLocale}
+                aria-label={t('nav.language')}
+                title={t('nav.language')}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-blue-200 text-blue-700 transition-colors duration-200 hover:border-blue-600 hover:bg-blue-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                lang={otherLocale}
               >
-                {item.label}
-              </Link>
-            ))}
-            <a
-              href={localizedHref(otherLocale, pathname)}
-              onClick={toggleLocale}
-              className="inline-flex items-center gap-2 rounded-full border border-green-200 px-3 py-1.5 font-medium text-gray-700 transition-colors duration-200 hover:border-green-300 hover:bg-green-50 hover:text-green-700"
-              lang={otherLocale}
-            >
-              <Languages className="h-4 w-4" aria-hidden="true" />
-              {t('nav.language')}
-            </a>
-            <Button asChild variant="outline" size="sm" className="rounded-full border-green-200 text-green-700 hover:bg-green-50">
-              <Link href={localizedHref(locale, '/student/signin')}>{t('nav.signIn')}</Link>
-            </Button>
-            <Button asChild size="sm" className="rounded-full bg-green-600 text-white hover:bg-green-700">
-              <Link href={localizedHref(locale, '/signup')}>{t('nav.signUp')}</Link>
-            </Button>
+                <Globe className="h-[18px] w-[18px]" aria-hidden="true" />
+              </a>
+              <div className="flex items-center gap-1.5">
+                <Button asChild variant="outline" size="sm" className="h-10 gap-2 rounded-full border-blue-200 bg-white px-4 text-blue-800 transition-all duration-200 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-900">
+                  <Link href={localizedHref(locale, '/student/signin')}>
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    {t('nav.signIn')}
+                  </Link>
+                </Button>
+                <Button asChild size="sm" className="h-10 gap-2 rounded-full bg-blue-600 px-4 text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md">
+                  <Link href={localizedHref(locale, '/signup')}>
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                    {t('nav.signUp')}
+                  </Link>
+                </Button>
+              </div>
+            </div>
           </div>
 
           {/* Mobile menu button */}
-          <div className="relative z-20 md:hidden">
+          <div className="relative z-20 lg:hidden">
             <Button
               type="button"
               variant="ghost"
@@ -95,37 +108,46 @@ export default function Navbar() {
 
         {/* Mobile Navigation */}
         {isOpen && (
-          <div className="fixed left-0 right-0 top-16 z-50 border-t border-green-100 bg-white px-4 py-4 shadow-lg md:hidden">
+          <div className="fixed left-0 right-0 top-16 z-50 border-t border-green-100 bg-white px-4 py-4 shadow-lg lg:hidden">
             <div className="mx-auto flex max-w-7xl flex-col space-y-4">
               {navItems.map((item) => (
                 <Link
                   key={item.label}
                   href={localizedHref(locale, item.href)}
-                  className="py-2 font-medium text-gray-700 hover:text-green-600"
+                  className="py-2 font-medium text-gray-700 transition-colors hover:text-blue-700"
                   onClick={() => setIsOpen(false)}
                 >
                   {item.label}
                 </Link>
               ))}
-              <a
-                href={localizedHref(otherLocale, pathname)}
-                onClick={(event) => {
-                  setIsOpen(false);
-                  toggleLocale(event);
-                }}
-                className="inline-flex w-fit items-center gap-2 rounded-full border border-green-200 px-3 py-2 font-medium text-gray-700 hover:bg-green-50 hover:text-green-700"
-                lang={otherLocale}
-              >
-                <Languages className="h-4 w-4" aria-hidden="true" />
-                {t('nav.language')}
-              </a>
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <Button asChild variant="outline" size="sm" className="rounded-full border-green-200 text-green-700 hover:bg-green-50">
-                  <Link href={localizedHref(locale, '/student/signin')} onClick={() => setIsOpen(false)}>{t('nav.signIn')}</Link>
-                </Button>
-                <Button asChild size="sm" className="rounded-full bg-green-600 text-white hover:bg-green-700">
-                  <Link href={localizedHref(locale, '/signup')} onClick={() => setIsOpen(false)}>{t('nav.signUp')}</Link>
-                </Button>
+              <div className="flex items-center justify-between border-t border-gray-100 pt-4">
+                <a
+                  href={localizedHref(otherLocale, pathname)}
+                  onClick={(event) => {
+                    setIsOpen(false);
+                    toggleLocale(event);
+                  }}
+                  aria-label={t('nav.language')}
+                  title={t('nav.language')}
+                  className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-blue-200 text-blue-700 transition-colors hover:border-blue-600 hover:bg-blue-600 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+                  lang={otherLocale}
+                >
+                  <Globe className="h-[18px] w-[18px]" aria-hidden="true" />
+                </a>
+                <div className="flex items-center gap-1.5">
+                  <Button asChild variant="outline" size="sm" className="h-10 gap-2 rounded-full border-blue-200 bg-white px-3 text-blue-800 transition-all duration-200 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-900">
+                    <Link href={localizedHref(locale, '/student/signin')} onClick={() => setIsOpen(false)}>
+                      <LogIn className="h-4 w-4" aria-hidden="true" />
+                      {t('nav.signIn')}
+                    </Link>
+                  </Button>
+                  <Button asChild size="sm" className="h-10 gap-2 rounded-full bg-blue-600 px-3 text-white shadow-sm transition-all duration-200 hover:bg-blue-700 hover:shadow-md">
+                    <Link href={localizedHref(locale, '/signup')} onClick={() => setIsOpen(false)}>
+                      <UserPlus className="h-4 w-4" aria-hidden="true" />
+                      {t('nav.signUp')}
+                    </Link>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>

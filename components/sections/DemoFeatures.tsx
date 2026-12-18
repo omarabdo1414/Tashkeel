@@ -2,13 +2,20 @@ import { BookOpen, ClipboardList, BarChart3, MessageSquare } from 'lucide-react'
 import { getRequestLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 
+const iconColorStyles = {
+  beige: 'bg-beige text-amber-800',
+  green: 'bg-green-100 text-green-700',
+  blue: 'bg-blue-100 text-blue-700',
+  orange: 'bg-orange-100 text-orange-700',
+} as const;
+
 export default async function DemoFeatures() {
   const locale = await getRequestLocale();
   const t = (key: string) => translate(locale, key);
   const features = [
-    { icon: BookOpen, title: t('demo.managementTitle'), description: t('demo.managementText'), color: 'green' as const },
-    { icon: ClipboardList, title: t('demo.assignmentsTitle'), description: t('demo.assignmentsText'), color: 'orange' as const },
-    { icon: BarChart3, title: t('demo.progressTitle'), description: t('demo.progressText'), color: 'green' as const },
+    { icon: BookOpen, title: t('demo.managementTitle'), description: t('demo.managementText'), color: 'beige' as const },
+    { icon: ClipboardList, title: t('demo.assignmentsTitle'), description: t('demo.assignmentsText'), color: 'green' as const },
+    { icon: BarChart3, title: t('demo.progressTitle'), description: t('demo.progressText'), color: 'blue' as const },
     { icon: MessageSquare, title: t('demo.communicationTitle'), description: t('demo.communicationText'), color: 'orange' as const },
   ];
   return (
@@ -22,11 +29,7 @@ export default async function DemoFeatures() {
           {features.map((feature) => (
             <div key={feature.title} className="text-center">
               <div
-                className={`w-14 h-14 mx-auto mb-5 rounded-full flex items-center justify-center ${
-                  feature.color === 'green'
-                    ? 'bg-green-100 text-green-600'
-                    : 'bg-orange-100 text-orange-600'
-                }`}
+                className={`mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-full ring-1 ring-black/5 ${iconColorStyles[feature.color]}`}
               >
                 <feature.icon className="h-6 w-6" />
               </div>

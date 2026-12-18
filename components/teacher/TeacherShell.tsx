@@ -9,26 +9,28 @@ import SidebarNav from '@/components/layout/SidebarNav';
 import type { TeacherIdentity } from '@/types/teacher';
 import type { NavItem } from '@/types/common';
 import { signOutDashboard } from '@/lib/dashboard/sign-out';
+import { useLocale } from '@/components/i18n/LocaleProvider';
+import { translate } from '@/lib/i18n/messages';
 
 export interface TeacherShellProps {
   identity: TeacherIdentity;
   children: ReactNode;
 }
 
-const teacherNavItems: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: Home, href: '/teacher/dashboard' },
-  { id: 'courses', label: 'My Courses', icon: BookOpen, href: '/teacher/courses' },
-  { id: 'students', label: 'Students', icon: UsersRound, href: '/teacher/students' },
-];
-
 export default function TeacherShell({ identity, children }: TeacherShellProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const locale = useLocale();
+  const teacherNavItems: NavItem[] = [
+    { id: 'dashboard', label: translate(locale, 'dashboard.dashboard'), icon: Home, href: '/teacher/dashboard' },
+    { id: 'courses', label: translate(locale, 'dashboard.myCourses'), icon: BookOpen, href: '/teacher/courses' },
+    { id: 'students', label: translate(locale, 'dashboard.students'), icon: UsersRound, href: '/teacher/students' },
+  ];
   const activeItem = teacherNavItems.find((item) => item.href && (pathname === item.href || pathname.startsWith(`${item.href}/`))) ?? teacherNavItems[0];
   const profile = (
     <DashboardProfile
       displayName={identity.displayName}
-      roleLabel={identity.roleLabel}
+      roleLabel={identity.roleLabel || translate(locale, 'dashboard.teacherRole')}
       initials={identity.initials}
     />
   );
@@ -38,7 +40,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
       identity={
         <DashboardProfile
           displayName={identity.displayName}
-          roleLabel={identity.roleLabel}
+          roleLabel={identity.roleLabel || translate(locale, 'dashboard.teacherRole')}
           initials={identity.initials}
           compact
         />

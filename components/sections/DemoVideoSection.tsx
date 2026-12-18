@@ -28,9 +28,9 @@ function DashboardPreview() {
     { icon: Settings, label: t('demo.demoPreview.settings') },
   ];
   return (
-    <div className="absolute inset-0 flex bg-gray-50 text-left overflow-hidden">
+    <div className="absolute inset-0 flex bg-gray-50 text-start overflow-hidden">
       {/* Sidebar */}
-      <div className="hidden sm:flex flex-col w-36 lg:w-44 bg-white border-r border-gray-200 py-4 px-2 shrink-0">
+      <div className="hidden sm:flex flex-col w-36 lg:w-44 bg-white border-s border-gray-200 py-4 px-2 shrink-0">
         <div className="px-2 mb-4">
           <span className="text-sm font-bold text-green-600">{t('common.brandName')}</span>
         </div>
@@ -198,7 +198,7 @@ export default function DemoVideoSection() {
                 <div className="h-full w-1/3 bg-green-500 rounded-full" />
               </div>
               <span className="text-gray-400 text-xs">0:00 / 1:45</span>
-              <Settings className="h-5 w-5 text-gray-400 ml-auto" />
+              <Settings className="h-5 w-5 text-gray-400 ms-auto" />
               <Maximize className="h-5 w-5 text-gray-400" />
             </div>
           )}

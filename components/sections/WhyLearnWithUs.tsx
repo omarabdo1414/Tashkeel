@@ -8,19 +8,19 @@ const features = [
     icon: Users,
     title: 'landing.expertInstructorsTitle',
     description: 'landing.expertInstructorsText',
-    color: 'green',
+    color: 'beige',
   },
   {
     icon: Code,
     title: 'landing.projectBasedTitle',
     description: 'landing.projectBasedText',
-    color: 'orange',
+    color: 'green',
   },
   {
     icon: Target,
     title: 'landing.careerFocusedTitle',
     description: 'landing.careerFocusedText',
-    color: 'green',
+    color: 'blue',
   },
   {
     icon: Clock,
@@ -28,7 +28,14 @@ const features = [
     description: 'landing.flexibleAccessText',
     color: 'orange',
   },
-];
+] as const;
+
+const iconColorStyles = {
+  beige: 'bg-beige text-amber-800',
+  green: 'bg-green-100 text-green-700',
+  blue: 'bg-blue-100 text-blue-700',
+  orange: 'bg-orange-100 text-orange-700',
+} as const;
 
 export default async function WhyLearnWithUs() {
   const locale = await getRequestLocale();
@@ -53,12 +60,8 @@ export default async function WhyLearnWithUs() {
               className="group hover:shadow-xl transition-all duration-300 transform hover:-translate-y-2 border-0 shadow-lg bg-white"
             >
               <CardContent className="p-8 text-center">
-                <div className={`w-16 h-16 mx-auto mb-6 bg-linear-to-br ${
-                  feature.color === 'green' 
-                    ? 'from-green-500 to-green-600' 
-                    : 'from-orange-500 to-orange-600'
-                } rounded-2xl flex items-center justify-center group-hover:scale-110 transition-transform duration-300 pulse-glow`}>
-                  <feature.icon className="h-8 w-8 text-white" />
+                <div className={`mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl ring-1 ring-black/5 transition-transform duration-300 group-hover:scale-110 ${iconColorStyles[feature.color]}`}>
+                  <feature.icon className="h-8 w-8" />
                 </div>
                 <h3 className="text-xl font-semibold text-gray-900 mb-4">
                   {t(feature.title)}

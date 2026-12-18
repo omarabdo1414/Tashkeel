@@ -8,13 +8,8 @@ import DashboardProfile from '@/components/layout/DashboardProfile';
 import SidebarNav from '@/components/layout/SidebarNav';
 import { NavItem } from '@/types/common';
 import { signOutDashboard } from '@/lib/dashboard/sign-out';
-
-const moderatorNavItems: NavItem[] = [
-  { id: 'dashboard', label: 'Dashboard', icon: Home, href: '/moderator/dashboard' },
-  { id: 'course-review', label: 'Course review', icon: BookCheck, href: '/moderator/course-review' },
-  { id: 'students', label: 'Students', icon: UsersRound, href: '/moderator/students' },
-  { id: 'payments', label: 'Payments', icon: CreditCard, href: '/moderator/payments' },
-];
+import { useLocale } from '@/components/i18n/LocaleProvider';
+import { translate } from '@/lib/i18n/messages';
 
 interface ModeratorWorkspaceShellProps {
   children: ReactNode;
@@ -28,6 +23,13 @@ export default function ModeratorWorkspaceShell({
   roleLabel = 'Moderator',
 }: ModeratorWorkspaceShellProps) {
   const pathname = usePathname();
+  const locale = useLocale();
+  const moderatorNavItems: NavItem[] = [
+    { id: 'dashboard', label: translate(locale, 'dashboard.dashboard'), icon: Home, href: '/moderator/dashboard' },
+    { id: 'course-review', label: translate(locale, 'dashboard.courseReview'), icon: BookCheck, href: '/moderator/course-review' },
+    { id: 'students', label: translate(locale, 'dashboard.students'), icon: UsersRound, href: '/moderator/students' },
+    { id: 'payments', label: translate(locale, 'dashboard.payments'), icon: CreditCard, href: '/moderator/payments' },
+  ];
   const activeItem = moderatorNavItems.find((item) => pathname === item.href || pathname.startsWith(`${item.href}/`)) ?? moderatorNavItems[0];
   const initials = displayName
     .split(/\s+/)

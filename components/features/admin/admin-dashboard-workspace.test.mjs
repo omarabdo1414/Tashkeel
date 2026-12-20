@@ -4,11 +4,16 @@ import test from 'node:test';
 
 const source = readFileSync(new URL('./AdminWorkspace.tsx', import.meta.url), 'utf8');
 
-test('uses the Tashkeel workspace on every admin route', () => {
-  assert.match(source, /DashboardShell/);
-  assert.match(source, /SidebarNav/);
-  assert.doesNotMatch(source, /isReferenceDashboard/);
-  for (const label of ['Dashboard', 'Users', 'Courses', 'Tracks', 'Enrollments', 'Payments', 'Administrator']) {
-    assert.match(source, new RegExp(label));
+test('localizes admin navigation and the administrator role label', () => {
+  for (const key of ['dashboard', 'users', 'courses', 'tracks', 'enrollments', 'payments']) {
+    assert.ok(source.includes(`label: translate(locale, 'dashboard.${key}')`), `Missing navigation label ${key}`);
+  }
+  assert.match(source, /roleLabel=\{translate\(locale, 'dashboard\.admin'\)\}/);
+
+  for (const locale of ['en', 'ar']) {
+    const messages = JSON.parse(readFileSync(new URL(`../../../locales/${locale}.json`, import.meta.url), 'utf8'));
+    for (const key of ['dashboard', 'users', 'courses', 'tracks', 'enrollments', 'payments', 'admin']) {
+      assert.ok(messages.dashboard[key]?.trim(), `Missing ${locale} translation for dashboard.${key}`);
+    }
   }
 });

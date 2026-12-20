@@ -8,24 +8,22 @@ const route = readFileSync(
   'utf8',
 );
 
-test('dashboard matches the approved reference hierarchy', () => {
-  for (const label of ['Recent Courses', 'Top Teachers', 'Recent Activities']) {
-    assert.match(overview, new RegExp(label));
+test('dashboard renders localized platform totals from the dashboard service', () => {
+  assert.match(route, /overview = await dashboardService\.getAdminOverview\(\)/);
+  assert.match(route, /<AdminOverview overview=\{overview\} \/>/);
+  assert.match(overview, /<PageHeader title=\{t\('adminDashboard'\)\}/);
+  assert.match(overview, /aria-label=\{t\('platformTotals'\)\}/);
+  for (const metric of [
+    'totalUsers', 'totalStudents', 'totalInstructors', 'totalModerators',
+    'draftCourses', 'publishedCourses', 'comingSoonCourses', 'totalTracks',
+    'totalEnrollments', 'pendingPayments',
+  ]) {
+    assert.ok(overview.includes(`value={overview.${metric}}`), `Missing platform total ${metric}`);
   }
-
-  assert.match(overview, /adminDashboardMock/);
-  assert.match(overview, /grid-cols-1/);
-  assert.match(overview, /xl:grid-cols-4/);
-  assert.doesNotMatch(overview, /getAdminOverview|dashboardService/);
-  assert.match(route, /AdminOverview/);
+  assert.doesNotMatch(overview, /adminDashboardMock|adminPreviewFixtures/);
 });
 
-test('dashboard includes accessible preview controls and defensive empty states', () => {
-  assert.match(overview, /View all courses/);
-  assert.match(overview, /View all teachers/);
-  assert.match(overview, /View all activities/);
-  assert.match(overview, /No recent courses/);
-  assert.match(overview, /No teachers to show/);
-  assert.match(overview, /No recent activities/);
-  assert.match(overview, /aria-label/);
+test('dashboard shows an error when platform totals are unavailable', () => {
+  assert.match(route, /if \(unavailable \|\| !overview\)\s*\{\s*return <OperationalState kind="error"/);
+  assert.doesNotMatch(route, /adminDashboardMock|adminPreviewFixtures/);
 });

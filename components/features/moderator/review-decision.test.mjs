@@ -29,11 +29,15 @@ test('the server action rejects required-reason decisions with blank feedback', 
   assert.match(source, /ESCALATED/);
   assert.match(source, /!reason \|\| reason\.trim\(\)\.length === 0/);
 });
-test('uses normalized moderator overview metrics for verification and review time', () => {
+test('moderator dashboard presents the service totals for reviews, payments, and students', () => {
+  const page = fs.readFileSync('app/moderator/dashboard/page.tsx', 'utf8');
   const source = fs.readFileSync('components/features/moderator/ModeratorOverview.tsx', 'utf8');
 
-  assert.match(source, /pendingTutorVerifications/);
-  assert.match(source, /averageReviewHours/);
+  assert.match(page, /overview = await dashboardService\.getModeratorOverview\(\)/);
+  assert.match(page, /<ModeratorOverview overview=\{overview\} \/>/);
+  for (const metric of ['coursesAwaitingReview', 'pendingPayments', 'totalStudents']) {
+    assert.ok(source.includes(`value={overview.${metric}}`), `Missing moderation total ${metric}`);
+  }
 });
 test('labels the review queue section for assistive technology', () => {
   const source = fs.readFileSync('components/features/moderator/CourseReviewQueue.tsx', 'utf8');

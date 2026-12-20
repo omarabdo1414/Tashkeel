@@ -1,14 +1,20 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft, BookOpen, Clock3 } from 'lucide-react';
+import { ArrowLeft, BookOpen, Clock3, Play } from 'lucide-react';
 import Navbar from '@/components/sections/Navbar';
 import Footer from '@/components/sections/Footer';
 import OperationalState from '@/components/shared/OperationalState';
 import CourseCover from '@/components/shared/CourseCover';
+import CourseLessonPreviews from '@/components/student/CourseLessonPreviews';
+import EnrollmentRequestButton from '@/components/student/EnrollmentRequestButton';
 import { CourseStatusBadge } from '@/components/shared/CourseCard';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { getPublicCourseDetails } from '@/lib/catalog/service';
+import { getSupabaseServiceConfig } from '@/lib/auth/service-role';
+import { getCoursePreviews } from '@/lib/learning/service';
+import { getSupabaseProfile, getSupabaseServerClient } from '@/lib/auth/server';
+import { dashboardForRole } from '@/lib/auth/service';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 
@@ -47,10 +53,34 @@ export default async function PublicCourseDetailPage({ params }: { params: Promi
     );
   }
   if (!course) notFound();
+  const [previews, profile] = await Promise.all([
+    getSupabaseServiceConfig() ? getCoursePreviews(course.id) : [],
+    getSupabaseProfile(),
+  ]);
+  const supabase = profile?.role === 'student' ? await getSupabaseServerClient() : null;
+  const enrollment = supabase && profile ? await supabase.from('enrollments').select('status')
+    .eq('student_id', profile.id).eq('course_id', course.id).neq('status', 'rejected').maybeSingle() : null;
+  const status = enrollment?.data?.status;
+  const coursePath = localize(`/courses/${course.slug}`);
+  const signInHref = localize(`/student/signin?next=${encodeURIComponent(coursePath)}`);
+  const previewIds = new Set(previews.map(({ id }) => id));
+  const lessons = course.lessons?.map((lesson) => ({
+    id: lesson.id,
+    title: lesson.title,
+    isPreview: lesson.isPreview,
+    playable: lesson.isPreview && previewIds.has(lesson.id),
+    duration: lesson.durationSeconds === null ? null : lessonDuration(lesson.durationSeconds, t),
+  })) ?? previews.map((lesson) => ({ ...lesson, isPreview: true, playable: true, duration: null }));
+  const overview = course.description ? (
+    <section aria-labelledby="course-overview">
+      <h2 id="course-overview" className="text-xl font-semibold text-secondary">{t('courseDetail.overview')}</h2>
+      <p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base" dir="auto">{course.description}</p>
+    </section>
+  ) : null;
 
   return (
     <>
-      <Navbar />
+      <Navbar dashboardHref={profile ? dashboardForRole(profile.role) : undefined} />
       <main className="min-h-screen bg-background px-4 pb-20 pt-28 text-foreground sm:px-6">
         <article className="mx-auto max-w-6xl">
           <Link href={localize('/courses')} className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-primary-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
@@ -65,61 +95,48 @@ export default async function PublicCourseDetailPage({ params }: { params: Promi
                 <CourseStatusBadge status={course.status} />
               </div>
               <h1 className="mt-4 break-words text-3xl font-bold tracking-tight text-secondary sm:text-4xl" dir="auto">{course.title}</h1>
-              <div className="mt-6 rounded-xl border border-brand-orange/20 bg-brand-orange/5 p-4 sm:p-5">
+              <div id="course-enrollment" className="mt-6 scroll-mt-24 space-y-3 rounded-lg border border-brand-orange/20 bg-beige/35 p-4 sm:p-5">
                 <p className="text-sm leading-6 text-foreground">
-                  {course.status === 'coming_soon'
-                    ? t('courseDetail.comingSoonMessage')
-                    : t('courseDetail.enrollmentUnavailable')}
+                  {enrollment?.error ? t('booking.error') : t(status ? `booking.${status}` : profile && profile.role !== 'student' ? 'booking.studentRequired' : 'booking.intro')}
                 </p>
-                <Button asChild variant="outline" className="mt-4">
-                  <Link href={localize('/courses')}>{t('courseDetail.browseAll')}</Link>
-                </Button>
+                <div>
+                  {status === 'active' ? (
+                    <Button asChild>
+                      <Link href={localize(`/student/learning/${course.id}`)}>{t('dashboard.continueLearning')}</Link>
+                    </Button>
+                  ) : status ? (
+                    <Button asChild variant="outline"><Link href={localize('/student/requests')}>{t('booking.title')}</Link></Button>
+                  ) : !profile && !enrollment?.error ? (
+                    <Button asChild><Link href={signInHref}>{t('booking.signIn')}</Link></Button>
+                  ) : enrollment && !enrollment.error ? (
+                    <EnrollmentRequestButton courseId={course.id} />
+                  ) : null}
+                </div>
+                {lessons.some(({ playable }) => playable) && (
+                  <Button asChild variant="outline" className="w-full gap-2 border-primary/25 text-primary-strong hover:bg-primary/10 hover:text-primary-strong sm:w-auto">
+                    <a href="#free-preview"><Play className="size-4" aria-hidden="true" />{t('learningPilot.watchFreePreview')}</a>
+                  </Button>
+                )}
               </div>
             </div>
           </header>
 
           <div className="mt-10 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:items-start">
             <div className="min-w-0 space-y-8">
-              {course.description ? (
-                <section aria-labelledby="course-overview">
-                  <h2 id="course-overview" className="text-xl font-semibold text-secondary">{t('courseDetail.overview')}</h2>
-                  <p className="mt-3 whitespace-pre-line text-sm leading-7 text-muted-foreground sm:text-base" dir="auto">{course.description}</p>
-                </section>
-              ) : null}
-
-              <section aria-labelledby="course-lessons">
-                <div className="flex items-end justify-between gap-4">
-                  <div>
+              {lessons.length > 0 ? (
+                <CourseLessonPreviews lessons={lessons}>{overview}</CourseLessonPreviews>
+              ) : (
+                <>
+                  {overview}
+                  <section aria-labelledby="course-lessons">
                     <p className="text-xs font-semibold uppercase tracking-wide text-brand-orange-strong">{t('courseDetail.sequence')}</p>
                     <h2 id="course-lessons" className="mt-1 text-xl font-semibold text-secondary">{t('courseDetail.lessons')}</h2>
-                  </div>
-                  {course.lessons ? <p className="text-sm text-muted-foreground">{t('courseDetail.totalLessons', { count: course.lessons.length })}</p> : null}
-                </div>
-                {course.lessons === null ? (
-                  <p className="mt-4 rounded-xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
-                    {t('courseDetail.lessonsUnavailable')}
-                  </p>
-                ) : course.lessons.length === 0 ? (
-                  <p className="mt-4 rounded-xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
-                    {t('courseDetail.noLessons')}
-                  </p>
-                ) : (
-                  <ol className="mt-4 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card">
-                    {course.lessons.map((lesson, index) => (
-                      <li key={lesson.id} className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-5">
-                        <div className="flex min-w-0 items-start gap-3">
-                          <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary/10 text-xs font-semibold text-primary" aria-hidden="true">{index + 1}</span>
-                          <span className="min-w-0 pt-1 text-sm font-medium text-foreground" dir="auto">{lesson.title}</span>
-                        </div>
-                        <div className="flex shrink-0 flex-wrap items-center gap-2">
-                          {lesson.durationSeconds !== null ? <span className="text-xs text-muted-foreground">{lessonDuration(lesson.durationSeconds, t)}</span> : null}
-                          {lesson.isPreview ? <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">{t('courseDetail.freePreview')}</span> : null}
-                        </div>
-                      </li>
-                    ))}
-                  </ol>
-                )}
-              </section>
+                    <p className="mt-4 rounded-xl border border-dashed border-border bg-card p-5 text-sm text-muted-foreground">
+                      {t(course.lessons === null ? 'courseDetail.lessonsUnavailable' : 'courseDetail.noLessons')}
+                    </p>
+                  </section>
+                </>
+              )}
 
               {course.tracks.length > 0 ? (
                 <section aria-labelledby="course-tracks">
@@ -164,6 +181,13 @@ export default async function PublicCourseDetailPage({ params }: { params: Promi
                     </div>
                   ) : null}
                 </dl>
+                {(!profile || profile.role === 'student') && !enrollment?.error && (
+                  <Button asChild className="mt-4 w-full">
+                    <Link href={status === 'active' ? localize(`/student/learning/${course.id}`) : status ? localize('/student/requests') : '#course-enrollment'}>
+                      {t(status === 'active' ? 'dashboard.continueLearning' : status ? 'booking.title' : 'booking.request')}
+                    </Link>
+                  </Button>
+                )}
               </CardContent>
             </Card>
           </div>

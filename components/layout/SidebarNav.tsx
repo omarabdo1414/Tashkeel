@@ -1,9 +1,14 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { LogOut, Settings } from 'lucide-react';
+import { usePathname } from 'next/navigation';
+import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import { Button } from '@/components/ui/button';
+import { localizedHref } from '@/lib/i18n/messages';
 import { cn } from '@/lib/utils';
-import { NavItem } from '@/types/common';
+import type { NavItem } from '@/types/common';
+import { isDashboardRouteActive } from './dashboard-pathname';
 
 interface SidebarNavProps {
   accent: 'green' | 'orange';
@@ -14,20 +19,16 @@ interface SidebarNavProps {
   profile: ReactNode;
   onSignOut: () => void;
   onSettings?: () => void;
+  settingsHref?: string;
 }
 
 const accentStyles = {
-  green: {
-    border: 'border-border',
-    active: 'bg-primary/10 text-primary-strong border-e-2 border-primary',
-    hover: 'hover:text-primary-strong',
-  },
-  orange: {
-    border: 'border-border',
-    active: 'bg-brand-orange/10 text-brand-orange-strong border-e-2 border-brand-orange',
-    hover: 'hover:text-brand-orange-strong',
-  },
+  green: 'border-primary bg-primary/10 text-primary-strong hover:bg-primary/15 hover:text-primary-strong',
+  orange: 'border-brand-orange bg-brand-orange/10 text-brand-orange-strong hover:bg-brand-orange/15 hover:text-brand-orange-strong',
 };
+
+const rowClass = 'flex min-h-11 w-full justify-start gap-3 whitespace-normal rounded-md border-s-2 border-transparent px-3 py-2.5 text-start text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none';
+const idleClass = 'text-muted-foreground hover:bg-beige/50 hover:text-secondary';
 
 export default function SidebarNav({
   accent,
@@ -38,22 +39,26 @@ export default function SidebarNav({
   profile,
   onSignOut,
   onSettings,
+  settingsHref,
 }: SidebarNavProps) {
-  const styles = accentStyles[accent];
+  const locale = useLocale();
+  const t = useT();
+  const pathname = usePathname();
+  const settingsActive = Boolean(settingsHref && isDashboardRouteActive(pathname, settingsHref));
+  const activeClass = accentStyles[accent];
+  const settingsLabel = <><Settings className="size-4 shrink-0" aria-hidden="true" />{t('dashboard.settings')}</>;
 
   return (
-    <aside
-      className={cn('flex h-full w-64 flex-col border-r bg-card text-card-foreground shadow-sm', styles.border)}
-      aria-label={'Dashboard sidebar'}
-    >
-      <div className={'flex min-h-0 flex-1 flex-col overflow-y-auto p-5'}>
-        <Link href={'/'} className={'mb-8 flex shrink-0 items-center gap-2'} onClick={onNavigate}>
+    <div className="flex h-full min-h-0 w-full flex-col bg-card text-card-foreground">
+      <div className="flex h-16 shrink-0 items-center border-b px-4 pe-16 lg:pe-4">
+        <Link href={localizedHref(locale, '/')} className="inline-flex min-w-0 items-center gap-2 rounded-md px-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" onNavigate={onNavigate}>
           <Image src="/Tashkeel_Logo-removebg-preview.png" alt="" width={40} height={40} className="h-9 w-9 shrink-0 object-contain" priority />
-          <span className={'text-xl font-bold tracking-tight text-foreground'}>Tashkeel</span>
+          <span className="min-w-0 truncate text-lg font-semibold text-secondary">{t('common.brandName')}</span>
         </Link>
-        <nav className={'min-h-0 flex-1 space-y-1'} aria-label={'Primary navigation'}>
+      </div>
+      <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3" aria-label={t('nav.dashboard')}>
           {items.map((item) => {
-            const isActive = activeTab === item.id;
+            const isActive = !settingsActive && activeTab === item.id;
             if (!item.href) {
               return (
                 <Button
@@ -61,17 +66,14 @@ export default function SidebarNav({
                   type={'button'}
                   variant="ghost"
                   aria-current={isActive ? 'page' : undefined}
-                  className={cn(
-                    'h-auto w-full justify-start gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors focus-visible:ring-2 focus-visible:ring-ring',
-                    isActive ? styles.active : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                  )}
+                  className={cn(rowClass, 'h-auto items-center', isActive ? activeClass : idleClass)}
                   onClick={() => {
                     onTabChange?.(item.id);
                     onNavigate?.();
                   }}
                 >
-                  <item.icon className={'h-5 w-5'} aria-hidden={'true'} />
-                  <span className={'font-medium'}>{item.label}</span>
+                  <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                  <span className="min-w-0 break-words">{item.label}</span>
                 </Button>
               );
             }
@@ -81,53 +83,56 @@ export default function SidebarNav({
                 key={item.id}
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={cn(
-                  'flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-start text-sm transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
-                  isActive ? styles.active : 'text-muted-foreground hover:bg-muted hover:text-foreground',
-                )}
-                onClick={() => {
+                className={cn(rowClass, 'items-center', isActive ? activeClass : idleClass)}
+                onNavigate={() => {
                   onTabChange?.(item.id);
                   onNavigate?.();
                 }}
               >
-                <item.icon className={'h-5 w-5'} aria-hidden={'true'} />
-                <span className={'font-medium'}>{item.label}</span>
+                <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                <span className="min-w-0 break-words">{item.label}</span>
               </Link>
             );
           })}
-        </nav>
-      </div>
-      <footer
-        className={cn('shrink-0 space-y-3 border-t bg-card p-4', styles.border)}
-        aria-label={'Account actions'}
-      >
-        <div className="flex min-w-0 items-center gap-3 px-2 pb-1">
+      </nav>
+      <div className="shrink-0 space-y-2 border-t bg-background p-3" role="group" aria-label={locale === 'en' ? 'Account actions' : t('dashboard.account')}>
+        <div className="flex min-w-0 items-center px-2 pt-1 pb-2">
           {profile}
         </div>
         <div className={'space-y-1'}>
-          {onSettings ? (
+          {settingsHref ? (
+            <Link
+              href={settingsHref}
+              className={cn(rowClass, 'items-center', settingsActive ? activeClass : idleClass)}
+              aria-current={settingsActive ? 'page' : undefined}
+              onNavigate={onNavigate}
+            >
+              {settingsLabel}
+            </Link>
+          ) : onSettings ? (
             <Button
               variant={'ghost'}
               size={'sm'}
-              className={cn('w-full justify-start', styles.hover)}
+              className={cn(rowClass, 'h-auto', idleClass)}
               onClick={() => {
                 onSettings();
                 onNavigate?.();
               }}
             >
-              Settings
+              {settingsLabel}
             </Button>
           ) : null}
           <Button
             variant={'ghost'}
             size={'sm'}
-            className={'w-full justify-start hover:text-destructive'}
+            className={cn(rowClass, 'h-auto text-muted-foreground hover:bg-destructive/5 hover:text-destructive')}
             onClick={onSignOut}
           >
-            <span>Sign Out</span>
+            <LogOut className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+            {t('nav.signOut')}
           </Button>
         </div>
-      </footer>
-    </aside>
+      </div>
+    </div>
   );
 }

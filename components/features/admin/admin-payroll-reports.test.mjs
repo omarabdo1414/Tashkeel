@@ -56,13 +56,14 @@ test('report charts use semantic colors and honest indexed EGP context', () => {
   assert.doesNotMatch(charts, /currency: 'USD'|\/ 3000|\/ 60000/);
 });
 
-test('admin routes compose the approved payroll and report fixtures', () => {
-  const payrollRoute = fs.readFileSync('app/admin/payroll/page.tsx', 'utf8');
-  const reportsRoute = fs.readFileSync('app/admin/reports/page.tsx', 'utf8');
+test('admin payments renders live EGP records with empty and error states', () => {
+  const paymentsRoute = fs.readFileSync('app/admin/payments/page.tsx', 'utf8');
 
-  assert.match(payrollRoute, /AdminPayrollOverview payouts=\{adminPreviewFixtures\.payroll\}/);
-  assert.match(reportsRoute, /summaries=\{adminPreviewFixtures\.reportSummaries\}/);
-  assert.match(reportsRoute, /trend=\{adminPreviewFixtures\.reportTrend\}/);
-  assert.doesNotMatch(payrollRoute, /RoutePlaceholder/);
-  assert.doesNotMatch(reportsRoute, /RoutePlaceholder/);
+  assert.match(paymentsRoute, /rows = await dashboardService\.listPayments\(\)/);
+  assert.match(paymentsRoute, /if \(!rows\) return <OperationalState kind="error"/);
+  assert.match(paymentsRoute, /<RecordList\b/);
+  assert.match(paymentsRoute, /rows=\{rows\}/);
+  assert.match(paymentsRoute, /emptyDescription=/);
+  assert.match(paymentsRoute, /key: 'amountEgp', header: 'Amount \(EGP\)'/);
+  assert.doesNotMatch(paymentsRoute, /adminPreviewFixtures|AdminPayrollOverview|AdminReportsOverview/);
 });

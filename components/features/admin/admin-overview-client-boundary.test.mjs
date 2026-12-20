@@ -4,15 +4,10 @@ import test from 'node:test';
 
 const read = (path) => fs.readFileSync(path, 'utf8');
 
-test('keeps Recharts behind the AdminOverview client-component boundary', () => {
+test('keeps preview charts in a client component and off the live overview', () => {
   const overview = read('components/features/admin/AdminOverview.tsx');
 
-  assert.doesNotMatch(overview, /from ['\"]recharts['\"]/);
-  assert.match(overview, /from ['\"]\.\/AdminActivityCharts['\"]/);
-  assert.match(
-    overview,
-    /<AdminActivityCharts\s+trends=\{adminDashboardMock\.trends\}\s+roles=\{adminDashboardMock\.roles\}\s*\/>/
-  );
+  assert.doesNotMatch(overview, /^['"]use client['"]|recharts|AdminActivityCharts/);
 
   const charts = read('components/features/admin/AdminActivityCharts.tsx');
 

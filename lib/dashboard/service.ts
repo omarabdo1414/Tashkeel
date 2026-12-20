@@ -69,6 +69,9 @@ export interface EnrollmentRow {
   id: string;
   studentId: string;
   courseId: string;
+  studentName: string | null;
+  studentEmail: string | null;
+  courseTitle: string | null;
   status: string;
   createdAt: string;
 }
@@ -291,7 +294,7 @@ export const dashboardService: DashboardService = {
       const completedLessons = lessons.filter(({ id }) => completeIds.has(id)).length;
       const nextLesson = lessons.find((lesson, index) =>
         !completeIds.has(lesson.id) &&
-        (lesson.is_preview || lessons.slice(0, index).every(({ id }) => completeIds.has(id))),
+        lessons.slice(0, index).every(({ id }) => completeIds.has(id)),
       );
       return {
         id: course.id,
@@ -311,16 +314,23 @@ export const dashboardService: DashboardService = {
     const supabase = await requireSupabase();
     const { data, error } = await supabase
       .from('enrollments')
-      .select('id,student_id,course_id,status,created_at')
+      .select('id,student_id,course_id,status,created_at,users(display_name,email),courses(title)')
       .order('created_at', { ascending: false });
     if (error) throw new Error(DATA_UNAVAILABLE);
-    return (data ?? []).map((row) => ({
+    return (data ?? []).map((row) => {
+      const student = Array.isArray(row.users) ? row.users[0] : row.users;
+      const course = Array.isArray(row.courses) ? row.courses[0] : row.courses;
+      return {
       id: row.id,
       studentId: row.student_id,
       courseId: row.course_id,
+      studentName: student?.display_name ?? null,
+      studentEmail: student?.email ?? null,
+      courseTitle: course?.title ?? null,
       status: row.status,
       createdAt: row.created_at,
-    }));
+      };
+    });
   },
   async listPayments() {
     const supabase = await requireSupabase();

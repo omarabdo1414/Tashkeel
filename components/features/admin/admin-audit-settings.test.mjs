@@ -47,12 +47,13 @@ test('settings controls reflect fixture values without persistence actions', () 
   assert.doesNotMatch(settings, /onChange|onSubmit|<button/);
 });
 
-test('admin routes compose fixture-backed audit and settings previews', () => {
-  const auditRoute = fs.readFileSync('app/admin/audit-logs/page.tsx', 'utf8');
+test('admin settings shows the signed-in account and handles an unavailable profile', () => {
   const settingsRoute = fs.readFileSync('app/admin/settings/page.tsx', 'utf8');
 
-  assert.match(auditRoute, /AdminAuditTimeline entries=\{adminPreviewFixtures\.auditLogs\}/);
-  assert.match(settingsRoute, /AdminSettingsPanel settings=\{adminPreviewFixtures\.settings\}/);
-  assert.doesNotMatch(auditRoute, /RoutePlaceholder/);
-  assert.doesNotMatch(settingsRoute, /RoutePlaceholder/);
+  assert.match(settingsRoute, /profile = await getSupabaseProfile\(\)/);
+  assert.match(settingsRoute, /if \(!profile\) return <OperationalState/);
+  assert.match(settingsRoute, /profile\.displayName/);
+  assert.match(settingsRoute, /\{profile\.email\}/);
+  assert.match(settingsRoute, /\{profile\.role\}/);
+  assert.doesNotMatch(settingsRoute, /adminPreviewFixtures|AdminSettingsPanel/);
 });

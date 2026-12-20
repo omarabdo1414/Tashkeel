@@ -37,7 +37,10 @@ export default function StudentSignInPage() {
       toast.error(translateAuthError(result.error.message, t));
       return;
     }
-    router.replace(localize(dashboardForRole(result.role ?? 'student')));
+    const next = new URLSearchParams(window.location.search).get('next');
+    const role = result.role ?? 'student';
+    router.replace(role === 'student' && next && /^\/(en|ar)\/courses\/[a-z0-9][a-z0-9-]*$/.test(next)
+      ? next : localize(dashboardForRole(role)));
   };
   return (
     <main className="min-h-screen bg-linear-to-br from-white via-[#f2fbf8] to-[#eef5ff] px-4 pb-4 pt-24 md:px-8 md:pb-8 md:pt-28">

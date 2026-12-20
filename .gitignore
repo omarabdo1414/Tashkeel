@@ -7,9 +7,11 @@
 
 # testing
 /coverage
+/public/test-videos/
 
 # next.js
 /.next/
+/.next-old-build-cache/
 /out/
 
 # production

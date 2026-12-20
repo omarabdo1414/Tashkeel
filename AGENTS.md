@@ -173,15 +173,15 @@ table and the audits.
 | Sign-out | Supabase service boundary | Dashboard shells use the shared sign-out boundary |
 | Dashboard data | Supabase-backed reads | `lib/dashboard/service.ts` reads dashboard totals and role-scoped records |
 | Supabase SQL additions | Awaiting manual install | Run `docs/plan/mvp-dashboards-tracks.sql` in Supabase SQL Editor for lesson metadata and instructor learner summaries |
-| Instructor lesson details | Partially implemented | `/teacher/courses/[courseId]/lessons` wires add/edit actions for title, duration, and preview access to Supabase; live writes still need verification against the installed RLS policy; video attachments and reordering remain unavailable |
+| Instructor lesson details | Recorded pilot implemented | Assigned instructors can edit lesson details and positions, upload or replace a private MP4, and set preview access in Manage Lessons. |
 | Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states |
 | Auth | Supabase Auth | Strapi frontend auth was removed; password-reset flow remains unavailable |
-| Recorded sessions, player, unlock, completion | Missing | Phase 2 — the core build |
+| Recorded sessions, player, unlock, completion | Two-lesson pilot implemented | Public preview, private playback, resume position, completion, replay, and sequential unlock. See `docs/plan/recorded-lesson-pilot.md` for test setup and manual enrollment. |
 | Course CRUD / instructor assignment | Missing | Course create/edit remains unavailable: current course RLS is staff-write only; no instructor mutation service is implemented |
 | Enrollment + manual payment | Missing | Phase 3 |
 | Live sessions, scheduling, recordings | Missing | Parked until recorded core ships |
 | Design system | shadcn decided 2026-12-12 (O5) | Tokens in `app/globals.css` (single source); daisyUI plugin removed 2026-12-13 — legacy untouched files may still reference daisy classes (unstyled, behind guards) |
-| Tests | Legacy assertions need updating | Latest `node --test`: 39 pass / 10 fail of 49; remaining failures assert removed fixture routes or outdated mock UI. Shell/navigation tests were updated for the current routes and shared shell. |
+| Tests | Passing | Latest `node --test`: 50 pass. Dashboard route assertions cover Supabase-backed reads, admin role checks, and current workspace labels. |
 
 ## 7. Known traps
 
@@ -196,6 +196,10 @@ table and the audits.
 - **Lesson totals and teacher learner rows need the SQL additions**
   in `docs/plan/mvp-dashboards-tracks.sql`. Run them manually in
   Supabase SQL Editor before relying on those sections.
+- **The recorded pilot requires its own SQL and server-side Storage key.**
+  Install `docs/plan/recorded-lesson-pilot.sql` after the base and MVP SQL in
+  a test project. Instructor uploads are scoped to assigned courses. Private
+  playback requests pass through server authorization.
 - **Course cover uploads are unavailable:** the app has no course image
   Storage bucket/policy or upload flow. Instructor lesson actions check
   the current user's course assignment and require the `lessons_write`

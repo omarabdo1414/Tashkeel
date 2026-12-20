@@ -1,6 +1,5 @@
 import Link from 'next/link';
 import { Play } from 'lucide-react';
-import OperationalState from '@/components/shared/OperationalState';
 import CourseCard from '@/components/shared/CourseCard';
 import { Button } from '@/components/ui/button';
 import type { StudentCourseSummary } from '@/lib/dashboard/service';
@@ -10,35 +9,29 @@ import { localizedHref, translate } from '@/lib/i18n/messages';
 export default async function StudentDashboardCourses({
   displayName,
   courses,
+  overview = false,
 }: {
   displayName: string;
   courses: StudentCourseSummary[];
+  overview?: boolean;
 }) {
   const locale = await getRequestLocale();
   const t = (key: string, values?: Record<string, string | number>) => translate(locale, `dashboard.${key}`, values);
-  if (courses.length === 0) {
-    return (
-      <div className="space-y-6">
-        <header>
-          <h1 className="text-2xl font-semibold tracking-tight text-secondary">{t('studentWelcome', { name: displayName })}</h1>
-          <p className="mt-1 text-sm text-muted-foreground">{t('studentEmptyIntro')}</p>
-        </header>
-        <OperationalState
-          kind="empty"
-          title={t('noActiveEnrollments')}
-          description={t('noEnrollmentsText')}
-          action={<Button asChild className="bg-primary-strong hover:bg-primary-strong/90"><Link href={localizedHref(locale, '/courses')}>{t('browseCourses')}</Link></Button>}
-        />
-      </div>
-    );
-  }
-
   return (
     <div className="space-y-6">
-      <header>
-        <h1 className="text-2xl font-semibold tracking-tight text-secondary">{t('studentWelcome', { name: displayName })}</h1>
-        <p className="mt-1 text-sm text-muted-foreground">{t('activeCoursesIntro')}</p>
+      <header className={overview ? 'rounded-lg border border-brand-orange/20 bg-beige/50 px-5 py-5' : undefined}>
+        <h1 className="text-2xl font-semibold text-secondary">{overview ? t('studentWelcome', { name: displayName }) : t('myLearning')}</h1>
+        {overview && <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-sm">
+          <Link className="font-medium text-primary-strong hover:underline" href={localizedHref(locale, '/student/learning')}>{t('myLearning')} ({courses.length})</Link>
+          <Link className="font-medium text-secondary hover:underline" href={localizedHref(locale, '/student/requests')}>{translate(locale, 'booking.title')}</Link>
+        </div>}
       </header>
+      {courses.length === 0 && !overview && (
+        <div className="flex flex-wrap items-center justify-between gap-4 rounded-lg border bg-card p-4">
+          <p className="text-sm text-muted-foreground">{translate(locale, 'booking.noActiveCourses')}</p>
+          <Button asChild variant="outline"><Link href={localizedHref(locale, '/student/explore')}>{t('browseCourses')}</Link></Button>
+        </div>
+      )}
       <section className="grid min-w-0 items-stretch gap-5 sm:grid-cols-2 2xl:grid-cols-3" aria-label={t('activeCourses')}>
         {courses.map((course) => {
           const percentage = course.totalLessons === null || course.totalLessons === 0
@@ -63,9 +56,7 @@ export default async function StudentDashboardCourses({
             </div>
           );
 
-          const actionHref = course.nextLesson
-            ? `/student/learning/${course.id}/lessons/${course.nextLesson.id}`
-            : `/student/learning/${course.id}`;
+          const actionHref = localizedHref(locale, `/student/learning/${course.id}`);
 
           return (
             <CourseCard

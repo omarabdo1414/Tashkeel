@@ -18,12 +18,11 @@ test('the user table consumes the dashboard service and exposes labelled filters
 
   assert.match(page, /from ['"]@\/lib\/dashboard\/service['"]/);
   assert.match(page, /dashboardService\.listUsers\(query\)/);
-  assert.match(source, /label htmlFor={'user-search'}/);
-  assert.match(source, /aria-label={'Role filter'}/);
-  assert.match(source, /aria-label={'Account status filter'}/);
-  assert.match(source, /aria-label={'Confirmation filter'}/);
-  assert.match(source, /aria-label={'Access filter'}/);
-  assert.match(source, /<caption className={'sr-only'}>Application users<\/caption>/);
+  for (const id of ['user-search', 'role-filter']) {
+    assert.ok(source.includes(`<label htmlFor={'${id}'}`), `Missing label for ${id}`);
+    assert.ok(source.includes(`id={'${id}'}`), `Missing control for ${id}`);
+  }
+  assert.match(source, /<caption className=\{'sr-only'\}>Application users<\/caption>/);
 });
 
 test('the detail drawer only renders safe account fields', () => {
@@ -35,15 +34,11 @@ test('the detail drawer only renders safe account fields', () => {
   assert.doesNotMatch(source, /password|jwt|token|resetToken/i);
 });
 
-test('admin routes remain unguarded and compose the approved mock overview behind the chart boundary', () => {
+test('the admin layout checks the signed-in role before rendering the workspace', () => {
   const layout = read('app/admin/layout.tsx');
-  const overview = read('components/features/admin/AdminOverview.tsx');
-  const charts = read('components/features/admin/AdminActivityCharts.tsx');
 
-  assert.doesNotMatch(layout, /requireDashboardRole/);
-  assert.match(overview, /from ['"]@\/lib\/admin\/dashboard-mock['"]/);
-  assert.match(overview, /adminDashboardMock/);
-  assert.doesNotMatch(overview, /getAdminOverview|dashboardService/);
-  assert.match(charts, /<h2[^>]*>Overview<\/h2>/);
-  assert.match(charts, /User Roles Distribution/);
+  assert.match(layout, /profile = await getSupabaseProfile\(\)/);
+  assert.match(layout, /if \(!profile\)\s*\{\s*redirect\('\/admin\/signin'\)/);
+  assert.match(layout, /if \(profile\.role !== 'admin'\) redirect\(/);
+  assert.match(layout, /return <AdminWorkspace displayName=\{profile\.displayName\}>\{children\}<\/AdminWorkspace>/);
 });

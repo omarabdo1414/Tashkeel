@@ -3,18 +3,25 @@
 import { useState } from 'react';
 import { usePathname } from 'next/navigation';
 import { Button } from '@/components/ui/button';
-import { Globe, LogIn, Menu, UserPlus, X } from 'lucide-react';
+import { Globe, LayoutDashboard, LogIn, Menu, UserPlus, X } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import { localeCookieName, localizedHref, type Locale } from '@/lib/i18n/messages';
 
-export default function Navbar() {
+export default function Navbar({ dashboardHref }: { dashboardHref?: string } = {}) {
   const [isOpen, setIsOpen] = useState(false);
   const locale = useLocale();
   const t = useT();
   const pathname = usePathname() ?? '/';
   const otherLocale: Locale = locale === 'en' ? 'ar' : 'en';
+  const dashboardButton = dashboardHref ? (
+    <Button asChild size="sm" className="h-10 rounded-lg bg-primary-strong px-4 text-white">
+      <Link href={localizedHref(locale, dashboardHref)} onClick={() => setIsOpen(false)}>
+        <LayoutDashboard className="size-4" aria-hidden="true" />{t('nav.dashboard')}
+      </Link>
+    </Button>
+  ) : null;
 
   const toggleLocale = (event: React.MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -73,7 +80,7 @@ export default function Navbar() {
               >
                 <Globe className="h-[18px] w-[18px]" aria-hidden="true" />
               </a>
-              <div className="flex items-center gap-1.5">
+              {dashboardButton ?? <div className="flex items-center gap-1.5">
                 <Button asChild variant="outline" size="sm" className="h-10 gap-2 rounded-full border-blue-200 bg-white px-4 text-blue-800 transition-all duration-200 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-900">
                   <Link href={localizedHref(locale, '/student/signin')}>
                     <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -86,7 +93,7 @@ export default function Navbar() {
                     {t('nav.signUp')}
                   </Link>
                 </Button>
-              </div>
+              </div>}
             </div>
           </div>
 
@@ -134,7 +141,7 @@ export default function Navbar() {
                 >
                   <Globe className="h-[18px] w-[18px]" aria-hidden="true" />
                 </a>
-                <div className="flex items-center gap-1.5">
+                {dashboardButton ?? <div className="flex items-center gap-1.5">
                   <Button asChild variant="outline" size="sm" className="h-10 gap-2 rounded-full border-blue-200 bg-white px-3 text-blue-800 transition-all duration-200 hover:border-blue-600 hover:bg-blue-50 hover:text-blue-900">
                     <Link href={localizedHref(locale, '/student/signin')} onClick={() => setIsOpen(false)}>
                       <LogIn className="h-4 w-4" aria-hidden="true" />
@@ -147,7 +154,7 @@ export default function Navbar() {
                       {t('nav.signUp')}
                     </Link>
                   </Button>
-                </div>
+                </div>}
               </div>
             </div>
           </div>

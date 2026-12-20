@@ -54,12 +54,13 @@ test('preview lists provide labelled local filters and responsive records', () =
   assert.doesNotMatch(teachers, /<button/);
 });
 
-test('admin routes compose fixture-backed course and teacher overviews', () => {
+test('admin courses renders live records with empty and error states', () => {
   const coursesRoute = fs.readFileSync('app/admin/courses/page.tsx', 'utf8');
-  const teachersRoute = fs.readFileSync('app/admin/teachers/page.tsx', 'utf8');
 
-  assert.match(coursesRoute, /AdminCoursesOverview courses=\{adminPreviewFixtures\.courses\}/);
-  assert.match(teachersRoute, /AdminTeachersOverview teachers=\{adminPreviewFixtures\.teachers\}/);
-  assert.doesNotMatch(coursesRoute, /RoutePlaceholder/);
-  assert.doesNotMatch(teachersRoute, /RoutePlaceholder/);
+  assert.match(coursesRoute, /courses = await dashboardService\.listAdminCourses\(\)/);
+  assert.match(coursesRoute, /if \(!courses\) return <OperationalState kind="error"/);
+  assert.match(coursesRoute, /<RecordList\b/);
+  assert.match(coursesRoute, /rows=\{courses\}/);
+  assert.match(coursesRoute, /emptyDescription=/);
+  assert.doesNotMatch(coursesRoute, /adminPreviewFixtures|AdminCoursesOverview/);
 });

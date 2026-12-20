@@ -1,6 +1,3 @@
-const SUPABASE_URL_ENV = 'NEXT_PUBLIC_SUPABASE_URL';
-const SUPABASE_ANON_KEY_ENV = 'NEXT_PUBLIC_SUPABASE_ANON_KEY';
-
 export interface SupabasePublicConfig {
   url: string;
   anonKey: string;
@@ -14,8 +11,8 @@ export interface SupabasePublicConfig {
  * cannot accidentally make a request with incomplete credentials.
  */
 export function getSupabasePublicConfig(): SupabasePublicConfig | null {
-  const url = process.env[SUPABASE_URL_ENV]?.trim();
-  const anonKey = process.env[SUPABASE_ANON_KEY_ENV]?.trim();
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const anonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
 
   if (!url || !anonKey) {
     return null;

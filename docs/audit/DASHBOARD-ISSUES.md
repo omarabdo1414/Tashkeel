@@ -63,6 +63,17 @@
 > bucket/upload policy or read-only student preview exists. The current build passes and lint
 > has four unrelated warnings.
 
+> **Recorded lesson pilot:** course details show an attached public preview. My Learning now
+> opens an enrolled player's recording, saves playback separately from completion, and
+> enforces the sequence on direct lesson and media requests. Manage Lessons supports
+> private MP4 uploads, replacements, ordering, and preview flags for assigned instructors.
+> Test setup and the Supabase rollout steps are in [the pilot guide](../plan/recorded-lesson-pilot.md).
+
+> **Update 2026-12-20 — dashboard test coverage:** `node --test` passes all 50 tests.
+> The dashboard assertions now cover the active Supabase-backed routes, admin role
+> checks, current moderator totals, and localized workspace labels. Preview checks
+> still cover the standalone components.
+
 ---
 
 ## 0. Summary by dashboard
@@ -372,7 +383,7 @@ Broken sign-in (`app/student/signin/page.tsx`) — the worst auth flow of the fo
 
 Other student issues:
 
-- [ ] P1 Fake lesson page: all 3 fixture enrollments share `currentLessonId: 'stack-operations'`
+- [x] P1 Fake lesson page: all 3 fixture enrollments share `currentLessonId: 'stack-operations'`
   (`lib/studentLearningData.ts`), so JS/React cards open the C++ stack lesson. Tabs
   (Resources/Notes/Discussion) are buttons with no state — content is always the same static
   text. Player controls are bare icons with static `18:30 / 28:45`, 48%.

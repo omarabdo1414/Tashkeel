@@ -15,7 +15,7 @@ returns table (
   id uuid,
   course_id uuid,
   title text,
-  position integer,
+  "position" integer,
   is_preview boolean,
   duration_seconds integer
 )

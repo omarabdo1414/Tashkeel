@@ -36,6 +36,8 @@ test('student shell receives the authenticated role label instead of hardcoding 
   const shell = fs.readFileSync('components/student/StudentShell.tsx', 'utf8');
   const dashboard = fs.readFileSync('app/student/dashboard/page.tsx', 'utf8');
 
-  assert.match(shell, /roleLabel = 'Student'/);
-  assert.match(dashboard, /profile\?\.role === 'admin' \? 'Administrator' : 'Student'/);
+  assert.match(dashboard, /<StudentShell[^>]*roleLabel=\{profile\?\.role === 'admin' \? 'Administrator' : 'Student'\}/);
+  assert.match(shell, /roleLabel \|\| translate\(locale, 'dashboard\.studentRole'\)/);
+  assert.match(shell, /const profile = <DashboardProfile[^>]*roleLabel=\{resolvedRoleLabel\}/);
+  assert.match(shell, /identity=\{<DashboardProfile[^>]*roleLabel=\{resolvedRoleLabel\}/);
 });

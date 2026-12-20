@@ -2,14 +2,12 @@
 
 import { revalidatePath } from 'next/cache';
 import { getSupabaseProfile, getSupabaseServerClient } from '@/lib/auth/server';
+import { getSupabaseServiceClient } from '@/lib/auth/service-role';
+import { isUuid, recordingBucket, recordingProvider, recordingVersion } from '@/lib/learning/recording';
 
 export interface LessonActionResult {
   ok: boolean;
   message: string;
-}
-
-function isUuid(value: string) {
-  return /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value);
 }
 
 async function getAssignedCourseClient(courseId: string) {
@@ -29,66 +27,109 @@ async function getAssignedCourseClient(courseId: string) {
 
 function lessonInput(formData: FormData) {
   const title = String(formData.get('title') ?? '').trim();
+  const descriptionValue = formData.get('description');
+  const description = typeof descriptionValue === 'string' ? descriptionValue.trim() : undefined;
   const durationRaw = String(formData.get('duration_seconds') ?? '').trim();
   const durationSeconds = durationRaw === '' ? null : Number(durationRaw);
+  const positionRaw = String(formData.get('position') ?? '').trim();
+  const position = positionRaw === '' ? null : Number(positionRaw);
+  const recordingPath = String(formData.get('recording_path') ?? '').trim();
   if (!title || title.length > 160) return null;
-  if (durationSeconds !== null && (!Number.isInteger(durationSeconds) || durationSeconds < 1)) return null;
+  if (description && description.length > 4000) return null;
+  if (durationSeconds !== null && !isPositiveInteger(durationSeconds)) return null;
+  if (position !== null && !isPositiveInteger(position)) return null;
   return {
     title,
+    description,
     durationSeconds,
+    position,
+    recordingPath,
     isPreview: formData.get('is_preview') === 'on',
+  };
+}
+
+function isPositiveInteger(value: number) {
+  return Number.isInteger(value) && value >= 1 && value <= 2147483647;
+}
+
+async function verifyRecording(courseId: string, recordingPath: string) {
+  if (!recordingVersion(courseId, recordingPath)) return false;
+
+  const storage = getSupabaseServiceClient();
+  if (!storage) return false;
+  const { data, error } = await storage.storage.from(recordingBucket).exists(recordingPath);
+  return !error && data;
+}
+
+function lessonFields(input: NonNullable<ReturnType<typeof lessonInput>>) {
+  return {
+    title: input.title,
+    ...(input.description === undefined ? {} : { description: input.description || null }),
+    duration_seconds: input.durationSeconds,
+    is_preview: input.isPreview,
+    ...(input.recordingPath ? { video_provider: recordingProvider, video_id: input.recordingPath } : {}),
   };
 }
 
 export async function createLesson(courseId: string, formData: FormData): Promise<LessonActionResult> {
   const input = lessonInput(formData);
-  if (!input) return { ok: false, message: 'Check the title and duration, then try again.' };
+  if (!input) return { ok: false, message: 'lessonEditor.invalidInput' };
   const supabase = await getAssignedCourseClient(courseId);
-  if (!supabase) return { ok: false, message: 'This course is not assigned to your instructor profile, or your Supabase session is unavailable.' };
+  if (!supabase) return { ok: false, message: 'lessonEditor.assignmentRequired' };
+  if (input.recordingPath && !await verifyRecording(courseId, input.recordingPath)) {
+    return { ok: false, message: 'lessonEditor.recordingUnavailable' };
+  }
 
-  const { data: lastLesson, error: orderError } = await supabase
-    .from('lessons')
-    .select('position')
-    .eq('course_id', courseId)
-    .order('position', { ascending: false })
-    .limit(1)
-    .maybeSingle();
-  if (orderError) return { ok: false, message: 'Supabase could not load the lesson order.' };
+  let position = input.position;
+  if (position === null) {
+    const { data: lastLesson, error } = await supabase
+      .from('lessons')
+      .select('position')
+      .eq('course_id', courseId)
+      .order('position', { ascending: false })
+      .limit(1)
+      .maybeSingle();
+    const nextPosition = Number(lastLesson?.position ?? 0) + 1;
+    if (error || !isPositiveInteger(nextPosition)) return { ok: false, message: 'lessonEditor.orderUnavailable' };
+    position = nextPosition;
+  }
 
   const { error } = await supabase.from('lessons').insert({
+    ...lessonFields(input),
     course_id: courseId,
-    title: input.title,
-    position: (lastLesson?.position ?? 0) + 1,
-    duration_seconds: input.durationSeconds,
-    is_preview: input.isPreview,
+    position,
   });
-  if (error) return { ok: false, message: 'Supabase could not add this lesson. Check the connection and lesson permissions.' };
+  if (error) return { ok: false, message: error.code === '23505' ? 'lessonEditor.positionTaken' : 'lessonEditor.saveFailed' };
 
   revalidatePath('/teacher/courses');
   revalidatePath(`/teacher/courses/${courseId}/lessons`);
-  return { ok: true, message: 'Lesson added.' };
+  return { ok: true, message: 'lessonEditor.added' };
 }
 
 export async function saveLesson(courseId: string, lessonId: string, formData: FormData): Promise<LessonActionResult> {
   const input = lessonInput(formData);
-  if (!input || !isUuid(lessonId)) return { ok: false, message: 'Check the title and duration, then try again.' };
+  if (!input || !isUuid(lessonId)) return { ok: false, message: 'lessonEditor.invalidInput' };
   const supabase = await getAssignedCourseClient(courseId);
-  if (!supabase) return { ok: false, message: 'This course is not assigned to your instructor profile, or your Supabase session is unavailable.' };
+  if (!supabase) return { ok: false, message: 'lessonEditor.assignmentRequired' };
+  if (input.recordingPath && !await verifyRecording(courseId, input.recordingPath)) {
+    return { ok: false, message: 'lessonEditor.recordingUnavailable' };
+  }
 
   const { data, error } = await supabase
     .from('lessons')
     .update({
-      title: input.title,
-      duration_seconds: input.durationSeconds,
-      is_preview: input.isPreview,
+      ...lessonFields(input),
+      ...(input.position !== null ? { position: input.position } : {}),
     })
     .eq('id', lessonId)
     .eq('course_id', courseId)
     .select('id')
     .maybeSingle();
-  if (error || !data) return { ok: false, message: 'Supabase could not save this lesson. Check the connection and lesson permissions.' };
+  if (error || !data) {
+    return { ok: false, message: error?.code === '23505' ? 'lessonEditor.positionTaken' : 'lessonEditor.saveFailed' };
+  }
 
   revalidatePath('/teacher/courses');
   revalidatePath(`/teacher/courses/${courseId}/lessons`);
-  return { ok: true, message: 'Lesson changes saved.' };
+  return { ok: true, message: 'lessonEditor.saved' };
 }

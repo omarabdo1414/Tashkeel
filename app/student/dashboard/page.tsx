@@ -19,7 +19,7 @@ export default async function StudentDashboardPage() {
       dashboardService.getStudentCourses(),
     ]);
   } catch {
-    return <OperationalState kind="error" title={translate(locale, 'learner.unavailable')} message={translate(locale, 'learningPilot.loadError')} />;
+    return <OperationalState kind="error" iconSize={24} title={translate(locale, 'learner.unavailable')} message={translate(locale, 'learningPilot.loadError')} />;
   }
   const displayName = profile?.displayName || profile?.email || '';
   const enrolled = new Set(courses.map(({ id }) => id));
@@ -33,7 +33,7 @@ export default async function StudentDashboardPage() {
             <h2 id="student-discover" className="text-xl font-semibold text-secondary">{translate(locale, 'dashboard.browseCourses')}</h2>
             <Link className="text-sm font-medium text-primary hover:underline" href={localizedHref(locale, '/student/explore')}>{translate(locale, 'learner.allCourses')}</Link>
           </div>
-          <CourseCatalogGrid courses={discover.slice(0, 3)} columns={3} />
+          <CourseCatalogGrid courses={discover.slice(0, 3)} columns={3} coverFallbackIconSize={24} />
         </section>
       )}
     </StudentShell>

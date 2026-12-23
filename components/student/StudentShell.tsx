@@ -40,6 +40,7 @@ export default function StudentShell({
     <DashboardShell
       identity={<DashboardAccountMenu displayName={name} roleLabel={resolvedRoleLabel} initials={initials} settingsHref={localizedHref(locale, '/student/settings')} onSignOut={() => signOutDashboard()} />}
       items={items}
+      closeNavigationLabel={translate(locale, 'nav.closeMenu')}
       sidebar={
         <SidebarNav
           accent="green"

@@ -29,9 +29,9 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
       <main dir={locale === 'ar' ? 'rtl' : 'ltr'} className="dashboard-workspace mx-auto max-w-4xl space-y-5 p-6">
         <Link className="text-sm font-medium text-primary-strong underline" href={learningHref}>{t('backToLearning')}</Link>
         {result ? (
-          <OperationalState kind="forbidden" title={t('courseUnavailable')} description={t(profile && profile.role !== 'student' ? 'studentAccountRequired' : 'courseUnavailableDescription')} />
+          <OperationalState kind="forbidden" iconSize={24} title={t('courseUnavailable')} description={t(profile && profile.role !== 'student' ? 'studentAccountRequired' : 'courseUnavailableDescription')} />
         ) : (
-          <OperationalState kind="error" title={t('courseUnavailable')} message={t('loadError')} />
+          <OperationalState kind="error" iconSize={24} title={t('courseUnavailable')} message={t('loadError')} />
         )}
       </main>
     );
@@ -72,8 +72,8 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
     <main dir={locale === 'ar' ? 'rtl' : 'ltr'} className="dashboard-workspace min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Link href={learningHref} className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-primary-strong hover:underline">
-            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />{t('backToLearning')}
+          <Link href={learningHref} className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <ArrowLeft size={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" />{t('backToLearning')}
           </Link>
           <a href="#course-content-heading" className="inline-flex items-center gap-2 text-sm font-medium text-primary hover:underline lg:hidden">
             <ListVideo className="size-4" aria-hidden="true" />{t('courseContent')}
@@ -96,9 +96,9 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                   progress={{ endpoint: endpoint + '/progress', courseId, recordingId: recording.recordingId, positionSeconds: recording.positionSeconds, complete: recording.complete, errorLabel: t('progressError') }}
                 />
               ) : recordingResult
-                ? <OperationalState kind="empty" title={t('recordingUnavailable')} description={t('recordingUnavailableDescription')} />
-                : <OperationalState kind="error" title={t('recordingUnavailable')} message={t('loadError')} />
-                : <LockedLessonPlayer key={selected.id} lessonId={selected.id} reason="previousLessonsRequired" />}
+                ? <OperationalState kind="empty" iconSize={24} title={t('recordingUnavailable')} description={t('recordingUnavailableDescription')} />
+                : <OperationalState kind="error" iconSize={24} title={t('recordingUnavailable')} message={t('loadError')} />
+                : <LockedLessonPlayer key={selected.id} lessonId={selected.id} reason="previousLessonsRequired" iconSize={24} />}
               <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
@@ -114,7 +114,7 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                     </div>
                     <h1 className="break-words text-xl font-semibold text-secondary sm:text-2xl" dir="auto">{selected.title}</h1>
                   </div>
-                  {next && <Button asChild className="gap-2 hover:bg-primary-strong"><Link href={lessonHref(next.id)}>{t('nextLesson')}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" /></Link></Button>}
+                  {next && <Button asChild className="gap-2 hover:bg-primary-strong"><Link href={lessonHref(next.id)}>{t('nextLesson')}<ArrowRight size={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" /></Link></Button>}
                   {prerequisite && (
                     <Button asChild className="gap-2 hover:bg-primary-strong">
                       <Link href={lessonHref(prerequisite.id)}>
@@ -129,7 +129,7 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                 </div>}
               </section>
             </>
-          ) : <OperationalState kind="empty" title={t(lessonId ? 'lessonUnavailable' : 'courseContent')} description={lessonId ? t('loadError') : translate(locale, 'dashboard.noLessons')} />}
+          ) : <OperationalState kind="empty" iconSize={24} title={t(lessonId ? 'lessonUnavailable' : 'courseContent')} description={lessonId ? t('loadError') : translate(locale, 'dashboard.noLessons')} />}
           {courseDetails?.data?.description && (
             <details className="space-y-2 border-t pt-4">
               <summary className="cursor-pointer font-semibold text-secondary">{t('courseAbout')}</summary>
@@ -162,7 +162,7 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                 <li key={item.id}>
                   <Link href={lessonHref(item.id)} aria-current={current ? 'page' : undefined}
                     className="flex min-h-16 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-start hover:bg-[var(--color-primary-soft)] focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:border-primary aria-current:bg-[var(--color-primary-soft)]">
-                    <span className={`grid size-8 shrink-0 place-items-center rounded-md ${iconStyle}`}><Icon className="size-4" aria-hidden="true" /></span>
+                    <span className={`grid size-8 shrink-0 place-items-center rounded-md ${iconStyle}`}><Icon size={20} strokeWidth={2} aria-hidden="true" /></span>
                     <span className="min-w-0 space-y-0.5">
                       <span className="block break-words text-sm font-medium text-secondary" dir="auto">{index + 1}. {item.title}</span>
                       <span className="flex flex-wrap gap-x-2 text-xs text-muted-foreground">

@@ -13,8 +13,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { getPublicCourseDetails } from '@/lib/catalog/service';
 import { getSupabaseServiceConfig } from '@/lib/auth/service-role';
 import { getCoursePreviews } from '@/lib/learning/service';
-import { getSupabaseProfile, getSupabaseServerClient } from '@/lib/auth/server';
-import { dashboardForRole } from '@/lib/auth/service';
+import { getSupabaseViewer, getSupabaseServerClient } from '@/lib/auth/server';
 import { getRequestLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 
@@ -53,10 +52,11 @@ export default async function PublicCourseDetailPage({ params }: { params: Promi
     );
   }
   if (!course) notFound();
-  const [previews, profile] = await Promise.all([
+  const [previews, viewer] = await Promise.all([
     getSupabaseServiceConfig() ? getCoursePreviews(course.id) : [],
-    getSupabaseProfile(),
+    getSupabaseViewer(),
   ]);
+  const { profile } = viewer;
   const supabase = profile?.role === 'student' ? await getSupabaseServerClient() : null;
   const enrollment = supabase && profile ? await supabase.from('enrollments').select('status')
     .eq('student_id', profile.id).eq('course_id', course.id).neq('status', 'rejected').maybeSingle() : null;
@@ -80,7 +80,7 @@ export default async function PublicCourseDetailPage({ params }: { params: Promi
 
   return (
     <>
-      <Navbar dashboardHref={profile ? dashboardForRole(profile.role) : undefined} />
+      <Navbar viewer={viewer} />
       <main className="min-h-screen bg-background px-4 pb-20 pt-28 text-foreground sm:px-6">
         <article className="mx-auto max-w-6xl">
           <Link href={localize('/courses')} className="inline-flex items-center gap-2 rounded-sm text-sm font-semibold text-primary-strong hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">

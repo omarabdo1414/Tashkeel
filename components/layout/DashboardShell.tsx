@@ -27,6 +27,7 @@ interface DashboardShellProps {
   children: ReactNode;
   backgroundClass?: string;
   pageTitle?: string;
+  closeNavigationLabel?: string;
   onNavigate?: () => void;
 }
 
@@ -45,6 +46,7 @@ export default function DashboardShell({
   children,
   backgroundClass = 'bg-background',
   pageTitle,
+  closeNavigationLabel,
   onNavigate,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
@@ -91,6 +93,7 @@ export default function DashboardShell({
           <SheetContent
             dir={dir}
             side={dir === 'rtl' ? 'right' : 'left'}
+            closeLabel={closeNavigationLabel}
             className="dashboard-workspace w-64 max-w-full p-0 motion-reduce:animate-none sm:max-w-64 [&>button]:top-3 [&>button]:right-3 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-md [&>button]:hover:bg-primary/10 rtl:[&>button]:right-auto rtl:[&>button]:left-3"
           >
             <SheetTitle className="sr-only">{t('nav.dashboard')}</SheetTitle>

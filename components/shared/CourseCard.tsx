@@ -46,18 +46,20 @@ export default function CourseCard({
   actionLabel,
   children,
   footer,
+  coverFallbackIconSize,
 }: {
   course: CourseCardData;
   href?: string;
   actionLabel?: string;
   children?: ReactNode;
   footer?: ReactNode;
+  coverFallbackIconSize?: number;
 }) {
   const t = useT();
   return (
     <article className="h-full min-w-0">
       <Card className="group flex h-full min-w-0 flex-col overflow-hidden rounded-xl border-border bg-card shadow-sm transition-shadow hover:shadow-md">
-        <CourseCover coverUrl={course.coverImageUrl} title={course.title} className="w-full" />
+        <CourseCover coverUrl={course.coverImageUrl} title={course.title} className="w-full" fallbackIconSize={coverFallbackIconSize} />
         <CardContent className="flex flex-1 flex-col p-4 sm:p-5">
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="min-w-0">

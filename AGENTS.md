@@ -168,6 +168,7 @@ table and the audits.
 | Area | Status | Notes |
 |---|---|---|
 | Marketing pages, course catalog, Tracks | Supabase-backed, honest availability | Catalog/detail/track pages and landing Tracks section read real data; track cards and detail pages show saved or slug-mapped cover artwork; demo page now includes a recorded-first overview, learning outcomes, vision line, and course/track links; absent prices/weeks remain unset |
+| Student icon system | Pilot | Student navigation and the enrolled player use the [icon and asset guide](docs/design/icon-assets.md). The [pilot audit](docs/audit/student-icon-pilot.md) tracks signed-in measurements. |
 | Dashboard shells (4) | Shared responsive shell | Fixed 16rem sidebar, sticky title/identity navbar, role-specific nav, mobile drawer; desktop/mobile screenshots in `artifacts/dashboard-shell/` |
 | Route guards | Supabase-backed | Server-side role guards; admin can enter all four dashboards, non-admin roles remain restricted |
 | Sign-out | Supabase service boundary | Dashboard shells use the shared sign-out boundary |
@@ -176,15 +177,19 @@ table and the audits.
 | Instructor lesson details | Recorded pilot implemented | Assigned instructors can edit lesson details and positions, upload or replace a private MP4, and set preview access in Manage Lessons. |
 | Instructor student progress | Assignment-scoped UI implemented | Student cards and `/teacher/students/[studentId]` show course-by-course progress and completed lessons through the existing instructor summary RPC and user-context reads; live signed-in walkthrough remains pending. |
 | Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states. The public navbar shows the logo and its tabs at every breakpoint, with account actions behind an icon on tablets and phones. |
+| Public Navbar | Session-aware | Account links use the Supabase session and the viewer's localized role dashboard. |
 | Auth | Supabase Auth | Strapi frontend auth was removed; password-reset flow remains unavailable |
 | Recorded sessions, player, unlock, completion | Two-lesson pilot implemented | Public preview, private playback, resume position, completion, replay, and sequential unlock. See `docs/plan/recorded-lesson-pilot.md` for test setup and manual enrollment. |
 | Course CRUD / instructor assignment | Missing | Course create/edit remains unavailable: current course RLS is staff-write only; no instructor mutation service is implemented |
 | Enrollment + manual payment | Missing | Phase 3 |
 | Live sessions, scheduling, recordings | Missing | Parked until recorded core ships |
 | Design system | shadcn decided 2026-12-12 (O5) | Tokens in `app/globals.css` (single source); daisyUI plugin removed 2026-12-13 — legacy untouched files may still reference daisy classes (unstyled, behind guards) |
-| Tests | Passing | Latest `node --test`: 50 pass, 0 fail. Dashboard source assertions now match the current shared and localized components. |
+| Tests | Passing | Latest `node --test`: 46 pass, 0 fail. Dashboard source assertions now match the current shared and localized components. |
 
 ## 7. Known traps
+
+- **The Student icon pilot needs an enrolled test account for browser checks.**
+  Route transfers, SVG counts, and signed-in checks require a test session.
 
 - **Instructor student detail depends on the existing summary RPC and progress RLS.**
   The route is guarded and filters through assigned-course rows before reading
@@ -192,8 +197,7 @@ table and the audits.
   SQL before relying on the detail screen in production.
 
 - **Dashboard source assertions were updated after the 2026-12-20 UI refinement.**
-  `node --test` passes all 50 tests. Signed-in browser flows still need
-  manual verification.
+  Signed-in dashboard browser flows still need manual verification.
 
 - **Dashboard role checks are now backed by Supabase Auth.** Admin
   can inspect all four dashboards; other accounts should remain

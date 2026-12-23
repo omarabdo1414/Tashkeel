@@ -73,7 +73,7 @@ export default async function StudentDashboardCourses({
                 <CourseCover coverUrl={course.coverImageUrl} title={course.title} className="w-full rounded-lg" />
               ) : (
                 <div className="hidden aspect-[2/1] place-items-center rounded-lg bg-[var(--color-primary-soft)] text-secondary sm:grid">
-                  <BookOpen aria-hidden="true" />
+                  <BookOpen size={24} strokeWidth={2} aria-hidden="true" />
                 </div>
               )}
               <div className="min-w-0 space-y-2">
@@ -83,7 +83,7 @@ export default async function StudentDashboardCourses({
               <Button asChild className="gap-2 hover:bg-primary-strong sm:col-start-2 sm:justify-self-start xl:col-start-3">
                 <Link href={actionHref}>
                   {course.nextLesson ? (
-                    <><Play className="size-4" aria-hidden="true" />{t('continueLearning')}</>
+                    <><Play size={16} strokeWidth={2} className="shrink-0" aria-hidden="true" />{t('continueLearning')}</>
                   ) : percentage === 100 ? translate(locale, 'learningPilot.replay') : t('viewProgress')}
                 </Link>
               </Button>

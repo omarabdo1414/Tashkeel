@@ -69,7 +69,8 @@ export default function Hero() {
         <div className="flex flex-col sm:flex-row gap-4 justify-center items-center mb-12">
           <Button 
             size="lg" 
-            className="bg-blue-600 hover:bg-blue-700 text-white px-8 py-4 text-lg font-semibold rounded-full shadow-lg shadow-blue-900/15 transition-all duration-200"
+            className="rounded-full px-8 py-4 text-lg font-semibold text-secondary shadow-lg shadow-primary/15 transition-all duration-200 hover:shadow-xl"
+            style={{color: 'white', backgroundColor: 'lab(70.5521% -66.5147 45.8072)' }}
             asChild
           >
             <a href="#courses">

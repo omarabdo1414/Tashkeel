@@ -1,22 +1,9 @@
 import { getSupabaseBrowserClient } from './supabase-browser';
 
+export { dashboardForRole } from './roles';
+
 export const AUTH_NOT_CONFIGURED_MESSAGE =
   'Account access is not configured yet. Please try again later.';
-
-export function dashboardForRole(role: string) {
-  switch (role) {
-    case 'admin':
-      return '/admin/dashboard';
-    case 'moderator':
-      return '/moderator/dashboard';
-    case 'instructor':
-      return '/teacher/dashboard';
-    case 'student':
-      return '/student/dashboard';
-    default:
-      return '/student/signin';
-  }
-}
 
 export async function ensureStudentProfile(
   user: { id: string; email?: string; user_metadata?: Record<string, unknown> },

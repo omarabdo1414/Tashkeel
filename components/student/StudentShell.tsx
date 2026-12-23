@@ -41,6 +41,7 @@ export default function StudentShell({
       identity={<DashboardProfile displayName={name} roleLabel={resolvedRoleLabel} initials={initials} compact />}
       items={items}
       pageTitle={activeItem.label}
+      closeNavigationLabel={translate(locale, 'nav.closeMenu')}
       sidebar={
         <SidebarNav
           accent="green"

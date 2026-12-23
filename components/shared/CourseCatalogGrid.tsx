@@ -9,10 +9,12 @@ export default function CourseCatalogGrid({
   courses,
   columns = 4,
   emptyMessage,
+  coverFallbackIconSize,
 }: {
   courses: PublicCourse[];
   columns?: 3 | 4;
   emptyMessage?: string;
+  coverFallbackIconSize?: number;
 }) {
   const t = useT();
   const locale = useLocale();
@@ -33,6 +35,7 @@ export default function CourseCatalogGrid({
           course={course}
           href={localizedHref(locale, `/courses/${course.slug}`)}
           actionLabel={t('coursesPage.viewDetails')}
+          coverFallbackIconSize={coverFallbackIconSize}
         />
       ))}
     </div>

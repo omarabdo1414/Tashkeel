@@ -73,6 +73,19 @@
 > The dashboard assertions now cover the active Supabase-backed routes, admin role
 > checks, current moderator totals, and localized workspace labels. Preview checks
 > still cover the standalone components.
+>
+> **Update 2026-12-23 — Student icon pilot:** the Student dashboard navigation
+> and enrolled course player follow the [icon and asset guide](../design/icon-assets.md).
+> See the [pilot audit](student-icon-pilot.md) for the production bundle comparison
+> and the signed-in checks that still need an enrolled test account.
+>
+> **Update 2026-12-24 — public Navbar account actions:** the shared Navbar
+> resolves the Supabase user and profile server-side. Desktop and mobile use
+> the same role-specific dashboard destination and preserve the current locale.
+> Successful browser sign-ins load their destination with the new session.
+> The production build was checked in Edge with loopback Auth and REST
+> fixtures for all four roles. The checks covered sign-in, public navigation,
+> refresh, and sign-out at 1440px and 390px in English and Arabic.
 
 ---
 

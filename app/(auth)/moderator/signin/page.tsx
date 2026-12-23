@@ -2,7 +2,6 @@
 
 import { FormEvent, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { dashboardForRole, signInWithPassword } from '@/lib/auth/service';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -10,7 +9,6 @@ import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import { translateAuthError } from '@/lib/auth/ui';
 
 export default function ModeratorSignInPage() {
-  const router = useRouter();
   const locale = useLocale();
   const t = useT();
   const localize = (path: string) => `/${locale}${path}`;
@@ -22,7 +20,7 @@ export default function ModeratorSignInPage() {
     event.preventDefault();
     const result = await signInWithPassword(identifier.trim(), password);
     if (result.error) setError(translateAuthError(result.error.message, t));
-    else router.replace(localize(dashboardForRole(result.role ?? 'student')));
+    else window.location.replace(localize(dashboardForRole(result.role ?? 'student')));
   }
 
   return (

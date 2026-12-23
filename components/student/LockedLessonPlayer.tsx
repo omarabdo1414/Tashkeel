@@ -6,9 +6,10 @@ import { Lock } from 'lucide-react';
 import { useLocale, useT } from '@/components/i18n/LocaleProvider';
 import { localizedHref } from '@/lib/i18n/messages';
 
-export default function LockedLessonPlayer({ lessonId, reason }: {
+export default function LockedLessonPlayer({ lessonId, reason, iconSize }: {
   lessonId: string;
   reason: 'previewEnrollmentRequired' | 'previousLessonsRequired';
+  iconSize?: number;
 }) {
   const locale = useLocale();
   const t = useT();
@@ -29,7 +30,7 @@ export default function LockedLessonPlayer({ lessonId, reason }: {
       <div className="absolute inset-0 grid place-items-center bg-black/45 p-4 text-center text-white" role="status">
         <div className="flex max-w-sm flex-col items-center gap-2">
           <span className="grid size-10 place-items-center rounded-full bg-white text-neutral-900 sm:size-14">
-            <Lock className="size-5 sm:size-6" aria-hidden="true" />
+            <Lock size={iconSize} className={iconSize === undefined ? 'size-5 sm:size-6' : 'shrink-0'} aria-hidden="true" />
           </span>
           <p className="text-sm font-medium">{t(`learningPilot.${reason}`)}</p>
         </div>

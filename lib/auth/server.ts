@@ -1,6 +1,10 @@
 import { createServerClient } from '@supabase/ssr';
+import { isAuthSessionMissingError } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { getSupabasePublicConfig } from './config';
+import { isApplicationRole, type ApplicationRole } from './roles';
+
+export type { ApplicationRole } from './roles';
 
 export async function getSupabaseServerClient() {
   const config = getSupabasePublicConfig();
@@ -33,14 +37,28 @@ export async function getSupabaseServerUser() {
   return error ? null : data.user;
 }
 
-export type ApplicationRole = 'admin' | 'moderator' | 'instructor' | 'student';
+type SupabaseProfile = {
+  id: string;
+  email: string;
+  displayName: string;
+  role: ApplicationRole;
+};
 
-export async function getSupabaseProfile() {
+export type SupabaseViewer =
+  | { status: 'guest' | 'unavailable'; profile: null }
+  | { status: 'authenticated'; profile: SupabaseProfile };
+
+export async function getSupabaseViewer(): Promise<SupabaseViewer> {
   const supabase = await getSupabaseServerClient();
-  if (!supabase) return null;
+  if (!supabase) return { status: 'guest', profile: null };
 
   const { data: authData, error: authError } = await supabase.auth.getUser();
-  if (authError || !authData.user) return null;
+  if (authError && !isAuthSessionMissingError(authError) &&
+    authError.code !== 'session_not_found' && authError.code !== 'session_expired' &&
+    authError.code !== 'refresh_token_not_found') {
+    return { status: 'unavailable', profile: null };
+  }
+  if (!authData.user) return { status: 'guest', profile: null };
 
   const { data, error } = await supabase
     .from('users')
@@ -48,11 +66,20 @@ export async function getSupabaseProfile() {
     .eq('id', authData.user.id)
     .maybeSingle();
 
-  if (error || !data) return null;
+  if (error || !data || !isApplicationRole(data.role)) {
+    return { status: 'unavailable', profile: null };
+  }
   return {
-    id: data.id as string,
-    email: data.email as string,
-    displayName: (data.display_name as string | null) || authData.user.email || '',
-    role: data.role as ApplicationRole,
+    status: 'authenticated',
+    profile: {
+      id: data.id as string,
+      email: data.email as string,
+      displayName: (data.display_name as string | null) || authData.user.email || '',
+      role: data.role,
+    },
   };
+}
+
+export async function getSupabaseProfile() {
+  return (await getSupabaseViewer()).profile;
 }

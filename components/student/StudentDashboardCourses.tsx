@@ -65,10 +65,11 @@ export default async function StudentDashboardCourses({
                 ...course,
                 lessonCount: course.totalLessons,
               }}
+              coverFallbackIconSize={24}
               footer={(
                 <Button asChild className="w-full bg-primary-strong hover:bg-primary-strong/90">
                   <Link href={actionHref}>
-                    {course.nextLesson ? <><Play className="me-2 h-4 w-4" aria-hidden="true" />{t('continueLearning')}</> : t('viewProgress')}
+                    {course.nextLesson ? <><Play size={16} strokeWidth={2} className="me-2 shrink-0" aria-hidden="true" />{t('continueLearning')}</> : t('viewProgress')}
                   </Link>
                 </Button>
               )}

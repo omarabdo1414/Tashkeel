@@ -17,14 +17,14 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
   const lessonHref = (id: string) => courseHref + '/lessons/' + id;
 
   const result = await getStudentLearning(courseId).then((course) => ({ course })).catch(() => null);
-  if (!result) return <OperationalState kind="error" title={t('courseUnavailable')} message={t('loadError')} />;
+  if (!result) return <OperationalState kind="error" iconSize={24} title={t('courseUnavailable')} message={t('loadError')} />;
   const { course } = result;
   if (!course) {
     const profile = await getSupabaseProfile();
     return (
       <main className="mx-auto max-w-4xl space-y-5 p-6">
         <Link className="text-sm font-medium text-primary-strong underline" href={learningHref}>{t('backToLearning')}</Link>
-        <OperationalState kind="forbidden" title={t('courseUnavailable')} description={t(profile && profile.role !== 'student' ? 'studentAccountRequired' : 'courseUnavailableDescription')} />
+        <OperationalState kind="forbidden" iconSize={24} title={t('courseUnavailable')} description={t(profile && profile.role !== 'student' ? 'studentAccountRequired' : 'courseUnavailableDescription')} />
       </main>
     );
   }
@@ -58,8 +58,8 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
     <main dir={locale === 'ar' ? 'rtl' : 'ltr'} className="min-h-screen bg-background">
       <header className="border-b bg-card">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <Link href={learningHref} className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-primary-strong hover:underline">
-            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />{t('backToLearning')}
+          <Link href={learningHref} className="inline-flex items-center gap-2 rounded-sm text-sm font-medium text-primary-strong hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <ArrowLeft size={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" />{t('backToLearning')}
           </Link>
           <span className="break-words text-sm font-semibold text-secondary" dir="auto">{course.title}</span>
         </div>
@@ -79,9 +79,9 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                   progress={{ endpoint: endpoint + '/progress', courseId, recordingId: recording.recordingId, positionSeconds: recording.positionSeconds, complete: recording.complete, errorLabel: t('progressError') }}
                 />
               ) : recordingResult
-                ? <OperationalState kind="empty" title={t('recordingUnavailable')} description={t('recordingUnavailableDescription')} />
-                : <OperationalState kind="error" title={t('recordingUnavailable')} message={t('loadError')} />
-                : <LockedLessonPlayer key={selected.id} lessonId={selected.id} reason="previousLessonsRequired" />}
+                ? <OperationalState kind="empty" iconSize={24} title={t('recordingUnavailable')} description={t('recordingUnavailableDescription')} />
+                : <OperationalState kind="error" iconSize={24} title={t('recordingUnavailable')} message={t('loadError')} />
+                : <LockedLessonPlayer key={selected.id} lessonId={selected.id} reason="previousLessonsRequired" iconSize={24} />}
               <section className="space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-3">
                   <div className="min-w-0 space-y-1">
@@ -90,7 +90,14 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                     </p>
                     <h1 className="break-words text-2xl font-semibold text-secondary" dir="auto">{selected.title}</h1>
                   </div>
-                  {next && <Button asChild><Link href={lessonHref(next.id)}>{t('nextLesson')}<ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" /></Link></Button>}
+                  {next && (
+                    <Button asChild className="gap-2">
+                      <Link href={lessonHref(next.id)}>
+                        {t('nextLesson')}
+                        <ArrowRight size={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+                      </Link>
+                    </Button>
+                  )}
                 </div>
                 {lessonDescription && <div className="space-y-2 border-t pt-4">
                   <h2 className="font-semibold text-secondary">{t('lessonDetails')}</h2>
@@ -98,7 +105,7 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                 </div>}
               </section>
             </>
-          ) : <OperationalState kind="empty" title={t(lessonId ? 'lessonUnavailable' : 'courseContent')} description={lessonId ? t('loadError') : translate(locale, 'dashboard.noLessons')} />}
+          ) : <OperationalState kind="empty" iconSize={24} title={t(lessonId ? 'lessonUnavailable' : 'courseContent')} description={lessonId ? t('loadError') : translate(locale, 'dashboard.noLessons')} />}
           {courseDetails?.data?.description && (
             <section className="space-y-2 border-t pt-4">
               <h2 className="font-semibold text-secondary">{t('courseAbout')}</h2>
@@ -109,7 +116,10 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
 
         <aside className="min-w-0 overflow-hidden rounded-lg border bg-card lg:sticky lg:top-5" aria-labelledby="course-content-heading" dir={locale === 'ar' ? 'rtl' : 'ltr'}>
           <div className="space-y-3 border-b bg-beige/35 p-4">
-            <h2 id="course-content-heading" className="flex items-center gap-2 font-semibold text-secondary"><ListVideo className="size-5 text-primary-strong" aria-hidden="true" />{t('courseContent')}</h2>
+            <h2 id="course-content-heading" className="flex items-center gap-2 font-semibold text-secondary">
+              <ListVideo size={20} strokeWidth={2} className="shrink-0 text-primary-strong" aria-hidden="true" />
+              {t('courseContent')}
+            </h2>
             <div className="flex flex-wrap justify-between gap-x-2 text-sm">
               <span>{translate(locale, 'dashboard.lessonsComplete', { done: completed, total: lessons.length })}</span>
               <span className="font-semibold tabular-nums text-primary-strong">{percentage}%</span>
@@ -124,7 +134,9 @@ export default async function StudentCoursePlayer({ courseId, lessonId }: { cour
                 <li key={item.id}>
                   <Link href={lessonHref(item.id)} aria-current={item.id === selected?.id ? 'page' : undefined}
                     className="flex min-h-16 items-center gap-3 border-s-2 border-transparent px-3 py-2 text-start hover:bg-muted focus-visible:outline focus-visible:-outline-offset-2 focus-visible:outline-ring aria-current:border-primary aria-current:bg-primary/10">
-                    <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary-strong"><Icon className="size-4" aria-hidden="true" /></span>
+                    <span className="grid size-8 shrink-0 place-items-center rounded-md bg-primary/10 text-primary-strong">
+                      <Icon size={20} strokeWidth={2} aria-hidden="true" />
+                    </span>
                     <span className="min-w-0 space-y-0.5">
                       <span className="block break-words text-sm font-medium text-secondary" dir="auto">{index + 1}. {item.title}</span>
                       <span className="block text-xs text-muted-foreground">{t(!item.unlocked ? 'locked' : item.complete ? 'completed' : item.hasRecording ? 'recordedLesson' : 'recordingUnavailable')}</span>

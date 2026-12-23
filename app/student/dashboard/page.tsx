@@ -18,7 +18,7 @@ export default async function StudentDashboardPage() {
       dashboardService.getStudentCourses(),
     ]);
   } catch {
-    return <OperationalState kind="error" title="Learning data unavailable" message="Could not load your active enrollments from Supabase. Check the connection and permissions." />;
+    return <OperationalState kind="error" iconSize={24} title="Learning data unavailable" message="Could not load your active enrollments from Supabase. Check the connection and permissions." />;
   }
   const displayName = profile?.displayName || profile?.email || '';
   const enrolled = new Set(courses.map(({ id }) => id));
@@ -29,7 +29,7 @@ export default async function StudentDashboardPage() {
       {discover && discover.length > 0 && (
         <section className="mt-10 space-y-4" aria-labelledby="student-discover">
           <h2 id="student-discover" className="text-xl font-semibold text-secondary">{translate(locale, 'dashboard.browseCourses')}</h2>
-          <CourseCatalogGrid courses={discover} columns={3} />
+          <CourseCatalogGrid courses={discover} columns={3} coverFallbackIconSize={24} />
         </section>
       )}
     </StudentShell>

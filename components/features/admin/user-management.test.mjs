@@ -22,15 +22,18 @@ test('the user table consumes the dashboard service and exposes labelled filters
     assert.ok(source.includes(`<label htmlFor={'${id}'}`), `Missing label for ${id}`);
     assert.ok(source.includes(`id={'${id}'}`), `Missing control for ${id}`);
   }
-  assert.match(source, /<caption className=\{'sr-only'\}>Application users<\/caption>/);
+  assert.match(source, /<StaffRecords\b/);
+  assert.match(source, /emptyDescription=\{t\('staff\.none'\)\}/);
+  assert.match(source, /<SelectContent className="dashboard-workspace"/);
 });
 
 test('the detail drawer only renders safe account fields', () => {
   const source = read('components/features/admin/UserDetailDrawer.tsx');
 
   assert.match(source, /SheetContent/);
-  assert.match(source, /Email/);
-  assert.match(source, /Account status/);
+  assert.match(source, /t\('dashboard\.email'\)/);
+  assert.match(source, /t\('staff\.role'\)/);
+  assert.match(source, /t\('staff\.joined'\)/);
   assert.doesNotMatch(source, /password|jwt|token|resetToken/i);
 });
 

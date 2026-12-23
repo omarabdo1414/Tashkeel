@@ -1,25 +1,27 @@
-import RecordList from '@/components/shared/RecordList';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
+import StaffRecords, { recordDate } from '@/components/features/moderator/StaffRecords';
 import OperationalState from '@/components/shared/OperationalState';
 import { dashboardService } from '@/lib/dashboard/service';
 
 export default async function ModeratorStudentsPage() {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
   let result;
   try {
     result = await dashboardService.listUsers({ role: 'STUDENT', pageSize: 1000 });
   } catch {
     result = null;
   }
-  if (!result) return <OperationalState kind="error" title="Student records unavailable" message="Could not load student accounts from Supabase." />;
+  if (!result) return <OperationalState kind="error" title={t('staff.error')} message={t('common.tryAgainLater')} />;
   return (
-    <RecordList
-      title="Students"
-      description="Student accounts from Supabase."
-      emptyDescription="No student accounts are present."
+    <StaffRecords
+      emptyDescription={t('staff.noStudents')}
       rows={result.data}
       columns={[
-        { key: 'displayName', header: 'Student' },
-        { key: 'email', header: 'Email' },
-        { key: 'createdAt', header: 'Joined', render: ({ createdAt }) => new Date(createdAt).toLocaleDateString() },
+        { key: 'displayName', header: t('dashboard.studentRole') },
+        { key: 'email', header: t('dashboard.email'), render: ({ email }) => <bdi>{email}</bdi> },
+        { key: 'createdAt', header: t('staff.joined'), render: ({ createdAt }) => recordDate(createdAt, locale) },
       ]}
     />
   );

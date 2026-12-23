@@ -10,11 +10,10 @@ export default async function StudentExplorePage() {
     getSupabaseProfile(), getPublicCourses().catch(() => null), getRequestLocale(),
   ]);
   return (
-    <StudentShell displayName={profile?.displayName}>
+    <StudentShell displayName={profile?.displayName} roleLabel={translate(locale, profile?.role === 'admin' ? 'dashboard.admin' : 'dashboard.studentRole')}>
       <section className="space-y-5">
-        <h1 className="text-2xl font-semibold text-secondary">{translate(locale, 'dashboard.browseCourses')}</h1>
         {courses ? <CourseCatalogGrid courses={courses} columns={3} /> : (
-          <p role="alert">{translate(locale, 'coursesPage.unavailableText')}</p>
+          <p className="text-destructive" role="alert">{translate(locale, 'coursesPage.unavailableText')}</p>
         )}
       </section>
     </StudentShell>

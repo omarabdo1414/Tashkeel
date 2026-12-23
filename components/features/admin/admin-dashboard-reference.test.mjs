@@ -11,14 +11,14 @@ const route = readFileSync(
 test('dashboard renders localized platform totals from the dashboard service', () => {
   assert.match(route, /overview = await dashboardService\.getAdminOverview\(\)/);
   assert.match(route, /<AdminOverview overview=\{overview\} \/>/);
-  assert.match(overview, /<PageHeader title=\{t\('adminDashboard'\)\}/);
+  assert.match(overview, /<h2[^>]*>\{t\('adminDashboard'\)\}<\/h2>/);
   assert.match(overview, /aria-label=\{t\('platformTotals'\)\}/);
   for (const metric of [
     'totalUsers', 'totalStudents', 'totalInstructors', 'totalModerators',
     'draftCourses', 'publishedCourses', 'comingSoonCourses', 'totalTracks',
     'totalEnrollments', 'pendingPayments',
   ]) {
-    assert.ok(overview.includes(`value={overview.${metric}}`), `Missing platform total ${metric}`);
+    assert.ok(overview.includes(`count: overview.${metric}`), `Missing platform total ${metric}`);
   }
   assert.doesNotMatch(overview, /adminDashboardMock|adminPreviewFixtures/);
 });

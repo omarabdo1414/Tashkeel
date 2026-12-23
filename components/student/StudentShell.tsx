@@ -1,9 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import { BookOpen, ClipboardList, Compass, Home, Settings } from 'lucide-react';
+import { BookOpen, ClipboardList, Compass, Home } from 'lucide-react';
 import DashboardShell from '@/components/layout/DashboardShell';
 import DashboardProfile from '@/components/layout/DashboardProfile';
+import DashboardAccountMenu from '@/components/layout/DashboardAccountMenu';
 import SidebarNav from '@/components/layout/SidebarNav';
 import type { NavItem } from '@/types/common';
 import { signOutDashboard } from '@/lib/dashboard/sign-out';
@@ -27,9 +28,8 @@ export default function StudentShell({
     { id: 'learning', label: translate(locale, 'dashboard.myLearning'), icon: BookOpen, href: '/student/learning' },
     { id: 'explore', label: translate(locale, 'dashboard.browseCourses'), icon: Compass, href: '/student/explore' },
     { id: 'requests', label: translate(locale, 'booking.title'), icon: ClipboardList, href: '/student/requests' },
-    { id: 'settings', label: translate(locale, 'dashboard.settings'), icon: Settings, href: '/student/settings' },
   ];
-  const activeItem = getActiveDashboardItem(pathname, studentNavItems) ?? studentNavItems[0];
+  const activeItem = getActiveDashboardItem(pathname, studentNavItems);
   const items = studentNavItems.map((item) => ({ ...item, href: localizedHref(locale, item.href!) }));
   const name = displayName || translate(locale, 'dashboard.studentRole');
   const resolvedRoleLabel = roleLabel || translate(locale, 'dashboard.studentRole');
@@ -38,15 +38,15 @@ export default function StudentShell({
 
   return (
     <DashboardShell
-      identity={<DashboardProfile displayName={name} roleLabel={resolvedRoleLabel} initials={initials} compact />}
+      identity={<DashboardAccountMenu displayName={name} roleLabel={resolvedRoleLabel} initials={initials} settingsHref={localizedHref(locale, '/student/settings')} onSignOut={() => signOutDashboard()} />}
       items={items}
-      pageTitle={activeItem.label}
       sidebar={
         <SidebarNav
           accent="green"
-          activeTab={activeItem.id}
+          activeTab={activeItem?.id ?? ''}
           items={items}
           profile={profile}
+          settingsHref={localizedHref(locale, '/student/settings')}
           onSignOut={() => signOutDashboard()}
         />
       }

@@ -69,7 +69,7 @@ export default function DashboardShell({
     : section === '/' ? t('nav.dashboard') : getDashboardPageTitle(pathname, items));
 
   return (
-    <div dir={dir} className={cn('min-h-screen overflow-x-clip', backgroundClass)}>
+    <div dir={dir} className={cn('dashboard-workspace min-h-screen overflow-x-clip', backgroundClass)}>
       <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-e lg:block rtl:right-0 rtl:left-auto" aria-label={t('nav.dashboard')}>
         {sidebar}
       </aside>
@@ -79,11 +79,11 @@ export default function DashboardShell({
           <header className="sticky top-0 z-30 flex h-16 min-w-0 items-center justify-between gap-3 border-b bg-card px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <SheetTrigger asChild>
-                <Button variant="outline" size="icon" className="shrink-0 rounded-md text-secondary hover:bg-beige/50 hover:text-secondary lg:hidden" aria-label={locale === 'en' ? 'Open dashboard navigation' : t('nav.openMenu')}>
+                <Button variant="outline" size="icon" className="shrink-0 rounded-md text-secondary hover:bg-primary/10 hover:text-secondary lg:hidden" aria-label={t('nav.openMenu')}>
                   <Menu className="h-5 w-5" aria-hidden="true" />
                 </Button>
               </SheetTrigger>
-              <h1 className="min-w-0 truncate text-sm font-semibold text-secondary sm:text-base" title={title}>{title}</h1>
+              <h1 className="min-w-0 truncate text-base font-semibold text-secondary sm:text-lg" title={title}>{title}</h1>
             </div>
             <div className="flex min-w-0 max-w-[40%] shrink-0 items-center">{identity}</div>
           </header>
@@ -91,7 +91,7 @@ export default function DashboardShell({
           <SheetContent
             dir={dir}
             side={dir === 'rtl' ? 'right' : 'left'}
-            className="w-64 max-w-full p-0 motion-reduce:animate-none sm:max-w-64 [&>button]:top-3 [&>button]:right-3 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-md [&>button]:hover:bg-beige/50 rtl:[&>button]:right-auto rtl:[&>button]:left-3"
+            className="dashboard-workspace w-64 max-w-full p-0 motion-reduce:animate-none sm:max-w-64 [&>button]:top-3 [&>button]:right-3 [&>button]:grid [&>button]:size-10 [&>button]:place-items-center [&>button]:rounded-md [&>button]:hover:bg-primary/10 rtl:[&>button]:right-auto rtl:[&>button]:left-3"
           >
             <SheetTitle className="sr-only">{t('nav.dashboard')}</SheetTitle>
             <SheetDescription className="sr-only">{t('nav.openMenu')}</SheetDescription>

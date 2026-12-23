@@ -15,12 +15,14 @@ import type {
 } from '../../types/dashboard';
 export type { DashboardUser, ListReviewQueueQuery, ListUsersQuery, ReviewQueueItem } from '../../types/dashboard';
 import { getSupabaseProfile, getSupabaseServerClient } from '@/lib/auth/server';
+import { isUuid } from '@/lib/learning/recording';
 
 export interface DashboardService {
   getAdminOverview(): Promise<AdminOverview>;
   getModeratorOverview(): Promise<ModeratorOverview>;
   getTeacherCourses(): Promise<TeacherCourseSummary[]>;
-  getTeacherStudents(): Promise<TeacherStudentProgress[]>;
+  getTeacherStudents(studentId?: string): Promise<TeacherStudentProgress[]>;
+  getTeacherStudentDetails(studentId: string): Promise<TeacherStudentDetails[]>;
   getStudentCourses(): Promise<StudentCourseSummary[]>;
   listEnrollments(): Promise<EnrollmentRow[]>;
   listPayments(): Promise<PaymentRow[]>;
@@ -45,11 +47,17 @@ export interface TeacherCourseSummary {
 
 export interface TeacherStudentProgress {
   id: string;
+  studentId: string;
+  courseId: string;
   courseTitle: string;
   displayName: string;
   email: string;
   completedLessons: number;
   totalLessons: number;
+}
+
+export interface TeacherStudentDetails extends TeacherStudentProgress {
+  completed: Array<{ id: string; title: string }> | null;
 }
 
 export interface StudentCourseSummary {
@@ -224,9 +232,15 @@ export const dashboardService: DashboardService = {
     }));
     return summaries;
   },
-  async getTeacherStudents() {
+  async getTeacherStudents(studentId) {
+    if (studentId !== undefined && !isUuid(studentId)) return [];
+    const profile = await getSupabaseProfile();
+    if (!profile || (profile.role !== 'instructor' && profile.role !== 'admin')) return [];
     const supabase = await requireSupabase();
-    const { data, error } = await supabase.rpc('instructor_students_summary');
+    // This RPC restricts active enrollments to courses assigned to auth.uid().
+    const query = supabase.rpc('instructor_students_summary');
+    if (studentId) query.eq('student_id', studentId);
+    const { data, error } = await query;
     if (error) throw new Error(DATA_UNAVAILABLE);
     return ((data ?? []) as Array<{
       course_id: string;
@@ -238,12 +252,38 @@ export const dashboardService: DashboardService = {
       total_lessons: number;
     }>).map((row) => ({
       id: `${row.course_id}:${row.student_id}`,
+      studentId: row.student_id,
+      courseId: row.course_id,
       courseTitle: row.course_title,
       displayName: row.student_name,
       email: row.student_email,
       completedLessons: Number(row.completed_lessons),
       totalLessons: Number(row.total_lessons),
     }));
+  },
+  async getTeacherStudentDetails(studentId) {
+    if (!isUuid(studentId)) return [];
+    const rows = await dashboardService.getTeacherStudents(studentId);
+    if (!rows.some((row) => row.completedLessons > 0)) {
+      return rows.map((row) => ({ ...row, completed: [] }));
+    }
+
+    const supabase = await requireSupabase();
+    const { data, error } = await supabase
+      .from('lessons')
+      .select('id,title,course_id,progress!inner(student_id)')
+      .in('course_id', rows.map((row) => row.courseId))
+      .eq('progress.student_id', studentId)
+      .order('position');
+    return rows.map((row) => {
+      const completed = (data ?? [])
+        .filter((lesson) => lesson.course_id === row.courseId)
+        .map(({ id, title }) => ({ id, title }));
+      return {
+        ...row,
+        completed: !error && completed.length === row.completedLessons ? completed : null,
+      };
+    });
   },
   async getStudentCourses() {
     const profile = await getSupabaseProfile();

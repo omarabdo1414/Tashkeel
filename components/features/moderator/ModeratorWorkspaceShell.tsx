@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { BookCheck, CreditCard, Home, UsersRound } from 'lucide-react';
 import DashboardShell from '@/components/layout/DashboardShell';
 import DashboardProfile from '@/components/layout/DashboardProfile';
+import DashboardAccountMenu from '@/components/layout/DashboardAccountMenu';
 import SidebarNav from '@/components/layout/SidebarNav';
 import { getActiveDashboardItem } from '@/components/layout/dashboard-pathname';
 import { NavItem } from '@/types/common';
@@ -46,7 +47,7 @@ export default function ModeratorWorkspaceShell({
 
   return (
     <DashboardShell
-      identity={<DashboardProfile displayName={displayName} roleLabel={resolvedRoleLabel} initials={initials} compact />}
+      identity={<DashboardAccountMenu displayName={displayName} roleLabel={resolvedRoleLabel} initials={initials} settingsHref={localizedHref(locale, '/moderator/settings')} onSignOut={() => signOutDashboard(localizedHref(locale, '/'))} />}
       items={moderatorNavItems}
       sidebar={
         <SidebarNav
@@ -55,6 +56,7 @@ export default function ModeratorWorkspaceShell({
           items={moderatorNavItems}
           onSignOut={() => signOutDashboard(localizedHref(locale, '/'))}
           profile={profile}
+          settingsHref={localizedHref(locale, '/moderator/settings')}
         />
       }
     >

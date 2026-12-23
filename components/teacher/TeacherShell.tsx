@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { BookOpen, Home, UsersRound } from 'lucide-react';
 import DashboardShell from '@/components/layout/DashboardShell';
 import DashboardProfile from '@/components/layout/DashboardProfile';
+import DashboardAccountMenu from '@/components/layout/DashboardAccountMenu';
 import SidebarNav from '@/components/layout/SidebarNav';
 import { getActiveDashboardItem } from '@/components/layout/dashboard-pathname';
 import type { TeacherIdentity } from '@/types/teacher';
@@ -42,14 +43,7 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
 
   return (
     <DashboardShell
-      identity={
-        <DashboardProfile
-          displayName={identity.displayName}
-          roleLabel={roleLabel}
-          initials={identity.initials}
-          compact
-        />
-      }
+      identity={<DashboardAccountMenu displayName={identity.displayName} roleLabel={roleLabel} initials={identity.initials} settingsHref={localizedHref(locale, '/teacher/settings')} onSignOut={() => signOutDashboard(localizedHref(locale, '/teacher/signin'))} />}
       items={teacherNavItems}
       sidebar={
         <SidebarNav

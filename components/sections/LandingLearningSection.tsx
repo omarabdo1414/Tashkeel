@@ -22,9 +22,15 @@ const learningPoints = [
     icon: Route,
     title: 'landing.pathTitle',
     description: 'landing.pathText',
-    color: 'green' as const,
+    color: 'blue' as const,
   },
 ];
+
+const iconColors = {
+  green: 'bg-primary',
+  orange: 'bg-brand-orange',
+  blue: 'bg-[var(--color-info)]',
+} as const;
 
 export default async function LandingLearningSection() {
   const locale = await getRequestLocale();
@@ -47,11 +53,7 @@ export default async function LandingLearningSection() {
             <Card key={point.title} className="border-0 shadow-lg bg-white">
               <CardContent className="p-8 text-center">
                 <div
-                  className={`w-16 h-16 mx-auto mb-6 bg-linear-to-br ${
-                    point.color === 'green'
-                      ? 'from-green-500 to-green-600'
-                      : 'from-orange-500 to-orange-600'
-                  } rounded-2xl flex items-center justify-center`}
+                  className={`w-16 h-16 mx-auto mb-6 ${iconColors[point.color]} rounded-2xl flex items-center justify-center`}
                 >
                   <point.icon className="h-8 w-8 text-white" aria-hidden="true" />
                 </div>

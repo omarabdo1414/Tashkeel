@@ -25,9 +25,10 @@ test('dashboard shell exposes drawer navigation and keeps account actions in the
   const sidebar = fs.readFileSync('components/layout/SidebarNav.tsx', 'utf8');
 
   assert.match(shell, /SheetTrigger/);
-  assert.match(shell, /Open dashboard navigation/);
-  assert.match(sidebar, /aria-label=\{['"]Account actions['"]\}/);
-  assert.match(sidebar, /Settings/);
-  assert.match(sidebar, /Sign Out/);
+  assert.match(shell, /aria-label=\{t\('nav\.openMenu'\)\}/);
+  assert.match(shell, /setSidebarOpen\(false\)/);
+  assert.match(sidebar, /aria-label=\{t\('dashboard\.account'\)\}/);
+  assert.match(sidebar, /t\('dashboard\.settings'\)/);
+  assert.match(sidebar, /t\('nav\.signOut'\)/);
   assert.match(sidebar, /mt-auto|shrink-0/);
 });

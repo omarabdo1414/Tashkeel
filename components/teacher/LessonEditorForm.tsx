@@ -103,8 +103,8 @@ export default function LessonEditorForm({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="grid min-w-0 gap-4 sm:grid-cols-2">
-      <div className="space-y-2 sm:col-span-2">
+    <form onSubmit={handleSubmit} onChange={() => { if (!isSaving) setResult(null); }} className="grid min-w-0 gap-4 sm:grid-cols-2">
+      <div className="min-w-0 space-y-2 sm:col-span-2">
         <Label htmlFor={`${formId}-title`}>{t('lessonEditor.title')}</Label>
         <Input
           id={`${formId}-title`}
@@ -117,13 +117,13 @@ export default function LessonEditorForm({
         />
       </div>
       {enableDescription && (
-        <div className="space-y-2 sm:col-span-2">
+        <div className="min-w-0 space-y-2 sm:col-span-2">
           <Label htmlFor={`${formId}-description`}>{t('lessonEditor.descriptionLabel')}</Label>
           <Textarea id={`${formId}-description`} name="description" dir="auto" maxLength={4000}
             defaultValue={lesson?.description ?? ''} disabled={isSaving} />
         </div>
       )}
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-2">
         <Label htmlFor={`${formId}-duration`}>{t('lessonEditor.duration')}</Label>
         <Input
           id={`${formId}-duration`}
@@ -137,7 +137,7 @@ export default function LessonEditorForm({
           disabled={isSaving}
         />
       </div>
-      <div className="space-y-2">
+      <div className="min-w-0 space-y-2">
         <Label htmlFor={`${formId}-position`}>{t('lessonEditor.position')}</Label>
         <Input
           id={`${formId}-position`}
@@ -155,7 +155,7 @@ export default function LessonEditorForm({
           {t(lesson ? 'lessonEditor.editPositionHelp' : 'lessonEditor.newPositionHelp')}
         </p>
       </div>
-      <div className="space-y-2 sm:col-span-2">
+      <div className="min-w-0 space-y-2 sm:col-span-2">
         <Label htmlFor={`${formId}-recording`}>
           {t(lesson?.hasRecording ? 'lessonEditor.replaceRecording' : 'lessonEditor.attachRecording')}
         </Label>
@@ -175,12 +175,12 @@ export default function LessonEditorForm({
         <Checkbox name="is_preview" value="on" defaultChecked={lesson?.is_preview ?? false} disabled={isSaving} />
         {t('courseDetail.freePreview')}
       </label>
-      <div className="sm:col-span-2">
-        <Button type="submit" disabled={isSaving} className="bg-primary-strong hover:bg-primary-strong/90">
+      <div className="flex flex-wrap items-center justify-end gap-3">
+        <Button type="submit" disabled={isSaving} className="w-full hover:bg-primary-strong sm:w-auto">
           {t(isSaving ? 'auth.saving' : lesson ? 'lessonEditor.save' : 'lessonEditor.add')}
         </Button>
         {result ? (
-          <p className={`mt-3 text-sm ${result.ok ? 'text-primary-strong' : 'text-brand-orange-strong'}`} role={result.ok ? 'status' : 'alert'} aria-live="polite">
+          <p className={`text-sm font-medium ${result.ok ? 'text-[color:var(--color-success)]' : 'text-destructive'}`} role={result.ok ? 'status' : 'alert'} aria-live="polite">
             {t(result.message)}
           </p>
         ) : null}

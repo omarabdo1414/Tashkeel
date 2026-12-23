@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Eye, Search, ShieldAlert, UserCog } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Eye, Search } from 'lucide-react';
 import toast from 'react-hot-toast';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -13,26 +13,16 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import OperationalState from '@/components/shared/OperationalState';
-import ReasonDialog from '@/components/shared/ReasonDialog';
-import AdminPageHeading from '@/components/features/admin/AdminPageHeading';
-import AdminStatusBadge from '@/components/features/admin/AdminStatusBadge';
+import { AlertDialog, AlertDialogContent, AlertDialogTitle, AlertDialogDescription, AlertDialogCancel, AlertDialogFooter } from '@/components/ui/alert-dialog';
+import { useLocale, useT } from '@/components/i18n/LocaleProvider';
+import StaffRecords, { recordDate } from '@/components/features/moderator/StaffRecords';
 import UserDetailDrawer from '@/components/features/admin/UserDetailDrawer';
-import type { ApplicationRole, AccountStatus, DashboardUser, ListUsersQuery, PaginatedResult } from '@/types/dashboard';
+import type { ApplicationRole, DashboardUser, ListUsersQuery, PaginatedResult } from '@/types/dashboard';
 
 interface UserManagementTableProps {
   result: PaginatedResult<DashboardUser>;
   query: ListUsersQuery;
   onChangeUserRole: (id: string, role: ApplicationRole) => Promise<void>;
-  onChangeAccountStatus: (id: string, status: AccountStatus, reason: string) => Promise<void>;
 }
 
 interface PendingRoleChange {
@@ -40,44 +30,25 @@ interface PendingRoleChange {
   role: ApplicationRole;
 }
 
-interface PendingStatusChange {
-  user: DashboardUser;
-  status: AccountStatus;
-}
-
-const roleLabels: Record<ApplicationRole, string> = {
-  ADMIN: 'Admin',
-  MODERATOR: 'Moderator',
-  STUDENT: 'Student',
-  TUTOR: 'Tutor',
-};
-
-const statusDetails: Record<
-  AccountStatus,
-  { label: string; tone: 'neutral' | 'success' | 'warning' | 'error' }
-> = {
-  ACTIVE: { label: 'Active', tone: 'success' },
-  DISABLED: { label: 'Disabled', tone: 'neutral' },
-  PENDING: { label: 'Pending', tone: 'warning' },
-  SUSPENDED: { label: 'Suspended', tone: 'error' },
-};
-
-function formatDate(value: string) {
-  return new Intl.DateTimeFormat('en', { dateStyle: 'medium' }).format(new Date(value));
-}
-
 export default function UserManagementTable({
   result,
   query,
   onChangeUserRole,
-  onChangeAccountStatus,
 }: UserManagementTableProps) {
+  const t = useT();
+  const locale = useLocale();
+  const dir = locale === 'ar' ? 'rtl' : 'ltr';
+  const roleLabels: Record<ApplicationRole, string> = {
+    ADMIN: t('dashboard.admin'),
+    MODERATOR: t('dashboard.moderator'),
+    STUDENT: t('dashboard.studentRole'),
+    TUTOR: t('dashboard.teacherRole'),
+  };
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const [selectedUser, setSelectedUser] = useState<DashboardUser | null>(null);
   const [pendingRole, setPendingRole] = useState<PendingRoleChange | null>(null);
-  const [pendingStatus, setPendingStatus] = useState<PendingStatusChange | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   function updateQuery(next: Record<string, string | undefined>) {
@@ -100,199 +71,107 @@ export default function UserManagementTable({
     setIsSubmitting(true);
     try {
       await onChangeUserRole(pendingRole.user.id, pendingRole.role);
-      toast.success(`Updated ${pendingRole.user.displayName}'s role to ${roleLabels[pendingRole.role]}.`);
+      toast.success(t('staff.saved'));
       setPendingRole(null);
       router.refresh();
     } catch {
-      toast.error('The role could not be updated. Please try again.');
+      toast.error(t('staff.failed'));
     } finally {
       setIsSubmitting(false);
     }
   }
 
-  async function confirmStatusChange(reason: string) {
-    if (!pendingStatus) return;
 
-    setIsSubmitting(true);
-    try {
-      await onChangeAccountStatus(pendingStatus.user.id, pendingStatus.status, reason);
-      toast.success(
-        pendingStatus.status === 'SUSPENDED'
-          ? `${pendingStatus.user.displayName} has been suspended.`
-          : `${pendingStatus.user.displayName}'s account is active.`,
-      );
-      setPendingStatus(null);
-      router.refresh();
-    } catch {
-      toast.error('The account status could not be updated. Please try again.');
-    } finally {
-      setIsSubmitting(false);
-    }
-  }
+  const roleItems = Object.entries(roleLabels).map(([role, label]) => (
+    <SelectItem key={role} value={role} className="focus:bg-primary/10 focus:text-secondary">{label}</SelectItem>
+  ));
 
   return (
-    <div className={'min-w-0 space-y-6'}>
-      <AdminPageHeading
-        eyebrow={'People'}
-        title={'User management'}
-        description={'Search application users, review account details, and manage roles.'}
-        actions={<span className={'badge badge-ghost whitespace-nowrap font-semibold'}>{result.total} total users</span>}
-      />
-
-      <section className={'card card-border min-w-0 bg-base-100 shadow-sm'} aria-labelledby={'users-table-heading'}>
-        <div className={'card-body gap-0 p-0'}>
-          <div className={'border-b border-base-300 px-5 py-4'}>
-            <h2 id={'users-table-heading'} className={'font-bold text-base-content'}>Application users</h2>
-            <p className={'mt-1 text-xs text-base-content/55'}>Account records and role controls from Supabase.</p>
+    <div className="min-w-0 space-y-4">
+      <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_13rem_auto] sm:items-end">
+        <form
+          className="space-y-2"
+          onSubmit={(event) => {
+            event.preventDefault();
+            updateQuery({ search: String(new FormData(event.currentTarget).get('search') ?? '').trim(), page: '1' });
+          }}
+        >
+          <label htmlFor={'user-search'} className="text-sm font-medium text-secondary">{t('staff.search')}</label>
+          <div className="flex gap-2">
+            <Input key={query.search} id={'user-search'} type="search" name="search" defaultValue={query.search} className="min-w-0 bg-card" />
+            <Button type="submit" size="icon" className="shrink-0" aria-label={t('staff.search')}><Search className="size-4" /></Button>
           </div>
-
-          <div className={'grid grid-cols-1 gap-4 border-b border-base-300 bg-base-200/55 p-5 md:grid-cols-4'}>
-            <div className={'space-y-2 md:col-span-2'}>
-              <label htmlFor={'user-search'} className={'text-xs font-bold text-base-content/70'}>Search users</label>
-              <div className={'relative'}>
-                <Search className={'pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-base-content/45'} aria-hidden={'true'} />
-                <Input
-                  id={'user-search'}
-                  defaultValue={query.search ?? ''}
-                  placeholder={'Name or email'}
-                  className={'bg-base-100 pl-9'}
-                  onKeyDown={(event) => {
-                    if (event.key === 'Enter') {
-                      updateQuery({ search: event.currentTarget.value, page: '1' });
-                    }
-                  }}
-                />
-              </div>
-            </div>
-            <div className={'space-y-2'}>
-              <label htmlFor={'role-filter'} className={'text-xs font-bold text-base-content/70'}>Role</label>
-              <select
-                id={'role-filter'}
-                aria-label={'Role filter'}
-                value={query.role ?? 'ALL'}
-                className={'select w-full bg-base-100'}
-                onChange={(event) => updateQuery({ role: event.target.value, page: '1' })}
-              >
-                <option value={'ALL'}>All roles</option>
-                <option value={'STUDENT'}>Student</option>
-                <option value={'TUTOR'}>Tutor</option>
-                <option value={'MODERATOR'}>Moderator</option>
-                <option value={'ADMIN'}>Admin</option>
-              </select>
-            </div>
-          </div>
-
-          {result.data.length === 0 ? (
-            <OperationalState
-              kind={'empty'}
-              title={'No users match these filters'}
-              description={'Try clearing a filter or use a different search term.'}
-              action={<Button type={'button'} variant={'outline'} onClick={() => router.push(pathname)}>Clear filters</Button>}
-            />
-          ) : (
-            <div className={'overflow-x-auto'}>
-              <Table className={'min-w-[46rem]'}>
-                <caption className={'sr-only'}>Application users</caption>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>User</TableHead>
-                    <TableHead>Role</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Joined</TableHead>
-                    <TableHead><span className={'sr-only'}>Actions</span></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {result.data.map((user) => (
-                    <TableRow key={user.id}>
-                      <TableCell>
-                        <p className={'font-semibold text-base-content'}>{user.displayName}</p>
-                        <p className={'text-xs text-base-content/55'}>{user.email}</p>
-                      </TableCell>
-                      <TableCell>
-                        <Select
-                          value={user.role}
-                          onValueChange={(role: ApplicationRole) => {
-                            if (role !== user.role) setPendingRole({ user, role });
-                          }}
-                        >
-                          <SelectTrigger aria-label={`Change role for ${user.displayName}`} className={'w-32'}>
-                            <SelectValue />
-                          </SelectTrigger>
-                          <SelectContent>
-                            {Object.entries(roleLabels).map(([role, label]) => (
-                              <SelectItem key={role} value={role}>{label}</SelectItem>
-                            ))}
-                          </SelectContent>
-                        </Select>
-                      </TableCell>
-                      <TableCell>
-                        {user.status ? (
-                          <AdminStatusBadge label={statusDetails[user.status].label} tone={statusDetails[user.status].tone} />
-                        ) : (
-                          <span className={'text-sm text-muted-foreground'}>Not tracked</span>
-                        )}
-                      </TableCell>
-                      <TableCell className={'whitespace-nowrap text-base-content/60'}>{formatDate(user.createdAt)}</TableCell>
-                      <TableCell>
-                        <div className={'flex justify-end gap-1'}>
-                          <Button type={'button'} variant={'ghost'} size={'icon'} aria-label={`View ${user.displayName}`} onClick={() => setSelectedUser(user)}>
-                            <Eye className={'h-4 w-4'} aria-hidden={'true'} />
-                          </Button>
-                          <Button
-                            type={'button'}
-                            variant={'ghost'}
-                            size={'icon'}
-                            aria-label={user.status === 'SUSPENDED' ? `Restore ${user.displayName}` : `Suspend ${user.displayName}`}
-                            disabled={!user.status}
-                            title={!user.status ? 'Account status is not stored in the current schema' : undefined}
-                            onClick={() => setPendingStatus({ user, status: user.status === 'SUSPENDED' ? 'ACTIVE' : 'SUSPENDED' })}
-                          >
-                            {user.status === 'SUSPENDED' ? <UserCog className={'h-4 w-4'} aria-hidden={'true'} /> : <ShieldAlert className={'h-4 w-4 text-error'} aria-hidden={'true'} />}
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </div>
-          )}
-
-          <div className={'flex flex-col gap-3 border-t border-base-300 px-5 py-4 sm:flex-row sm:items-center sm:justify-between'}>
-            <p className={'text-sm text-base-content/60'}>Page {result.page} of {Math.max(result.totalPages, 1)}</p>
-            <div className={'flex gap-2'}>
-              <Button type={'button'} variant={'outline'} size={'sm'} disabled={result.page <= 1} onClick={() => updateQuery({ page: String(result.page - 1) })}>
-                <ChevronLeft className={'mr-1 h-4 w-4'} aria-hidden={'true'} />Previous
-              </Button>
-              <Button type={'button'} variant={'outline'} size={'sm'} disabled={result.page >= result.totalPages} onClick={() => updateQuery({ page: String(result.page + 1) })}>
-                Next<ChevronRight className={'ml-1 h-4 w-4'} aria-hidden={'true'} />
-              </Button>
-            </div>
-          </div>
+        </form>
+        <div className="space-y-2">
+          <label htmlFor={'role-filter'} className="text-sm font-medium text-secondary">{t('staff.role')}</label>
+          <Select dir={dir} value={query.role ?? 'ALL'} onValueChange={(role) => updateQuery({ role, page: '1' })}>
+            <SelectTrigger id={'role-filter'} className="bg-card"><SelectValue /></SelectTrigger>
+            <SelectContent className="dashboard-workspace">
+              <SelectItem value="ALL" className="focus:bg-primary/10 focus:text-secondary">{t('staff.allRoles')}</SelectItem>
+              {roleItems}
+            </SelectContent>
+          </Select>
         </div>
-      </section>
-
+        {(query.search || query.role) && (
+          <Button variant="outline" className="hover:text-secondary" onClick={() => router.push(pathname)}>{t('staff.clear')}</Button>
+        )}
+      </div>
+      <StaffRecords
+        rows={result.data}
+        emptyDescription={t('staff.none')}
+        columns={[
+          { key: 'displayName', header: t('dashboard.name'), render: (user) => (
+            <div><p dir="auto">{user.displayName}</p><bdi className="text-xs text-muted-foreground">{user.email}</bdi></div>
+          ) },
+          { key: 'role', header: t('staff.role'), render: (user) => (
+            <Select
+              dir={dir}
+              value={user.role}
+              onValueChange={(role: ApplicationRole) => {
+                if (role !== user.role) setPendingRole({ user, role });
+              }}
+            >
+              <SelectTrigger className="max-w-44 bg-card" aria-label={t('staff.change', { name: user.displayName })}>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent className="dashboard-workspace">{roleItems}</SelectContent>
+            </Select>
+          ) },
+          { key: 'createdAt', header: t('staff.joined'), render: ({ createdAt }) => recordDate(createdAt, locale) },
+          { key: 'id', header: t('dashboard.account'), render: (user) => (
+            <Button variant="link" size="sm" className="gap-2 px-0" onClick={() => setSelectedUser(user)}>
+              <Eye className="size-4" aria-hidden="true" />{t('staff.open')}<span className="sr-only">{user.displayName}</span>
+            </Button>
+          ) },
+        ]}
+      />
+      <div className="flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
+        <span>{t('dashboard.users')} · {result.total.toLocaleString(locale)}</span>
+        {result.totalPages > 1 && (
+          <div className="flex items-center gap-2">
+            <Button variant="outline" size="sm" className="hover:text-secondary" disabled={result.page <= 1} onClick={() => updateQuery({ page: String(result.page - 1) })}>
+              <ChevronLeft className="size-4 rtl:rotate-180" aria-hidden="true" />{t('staff.previous')}
+            </Button>
+            <bdi>{result.page} / {result.totalPages}</bdi>
+            <Button variant="outline" size="sm" className="hover:text-secondary" disabled={result.page >= result.totalPages} onClick={() => updateQuery({ page: String(result.page + 1) })}>
+              {t('staff.next')}<ChevronRight className="size-4 rtl:rotate-180" aria-hidden="true" />
+            </Button>
+          </div>
+        )}
+      </div>
       <UserDetailDrawer user={selectedUser} open={selectedUser !== null} onOpenChange={(open) => !open && setSelectedUser(null)} />
-      <ReasonDialog
-        open={pendingRole !== null}
-        onOpenChange={(open) => !open && setPendingRole(null)}
-        title={'Confirm role change'}
-        description={pendingRole ? `Change ${pendingRole.user.displayName}'s role to ${roleLabels[pendingRole.role]}?` : 'Confirm this role change.'}
-        actionLabel={'Confirm role change'}
-        isSubmitting={isSubmitting}
-        onConfirm={confirmRoleChange}
-      />
-      <ReasonDialog
-        open={pendingStatus !== null}
-        onOpenChange={(open) => !open && setPendingStatus(null)}
-        title={pendingStatus?.status === 'SUSPENDED' ? 'Suspend account' : 'Restore account'}
-        description={pendingStatus?.status === 'SUSPENDED' ? `Suspend ${pendingStatus?.user.displayName}? This blocks access immediately.` : `Restore access for ${pendingStatus?.user.displayName}?`}
-        actionLabel={pendingStatus?.status === 'SUSPENDED' ? 'Suspend account' : 'Restore account'}
-        requiredReason={pendingStatus?.status === 'SUSPENDED'}
-        isSubmitting={isSubmitting}
-        onConfirm={confirmStatusChange}
-      />
+      <AlertDialog open={pendingRole !== null} onOpenChange={(open) => !open && !isSubmitting && setPendingRole(null)}>
+        <AlertDialogContent dir={dir} className="dashboard-workspace w-[calc(100%-2rem)] rounded-xl bg-card">
+          <AlertDialogTitle className="text-secondary">{t('staff.save')}</AlertDialogTitle>
+          <AlertDialogDescription className="break-words">
+            {pendingRole && t('staff.confirm', { name: pendingRole.user.displayName, role: roleLabels[pendingRole.role] })}
+          </AlertDialogDescription>
+          <AlertDialogFooter>
+            <AlertDialogCancel className="hover:text-secondary" disabled={isSubmitting}>{t('staff.cancel')}</AlertDialogCancel>
+            <Button disabled={isSubmitting} onClick={confirmRoleChange}>{t('staff.save')}</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

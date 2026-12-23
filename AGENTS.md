@@ -174,16 +174,26 @@ table and the audits.
 | Dashboard data | Supabase-backed reads | `lib/dashboard/service.ts` reads dashboard totals and role-scoped records |
 | Supabase SQL additions | Awaiting manual install | Run `docs/plan/mvp-dashboards-tracks.sql` in Supabase SQL Editor for lesson metadata and instructor learner summaries |
 | Instructor lesson details | Recorded pilot implemented | Assigned instructors can edit lesson details and positions, upload or replace a private MP4, and set preview access in Manage Lessons. |
-| Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states |
+| Instructor student progress | Assignment-scoped UI implemented | Student cards and `/teacher/students/[studentId]` show course-by-course progress and completed lessons through the existing instructor summary RPC and user-context reads; live signed-in walkthrough remains pending. |
+| Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states. The public navbar shows the logo and its tabs at every breakpoint, with account actions behind an icon on tablets and phones. |
 | Auth | Supabase Auth | Strapi frontend auth was removed; password-reset flow remains unavailable |
 | Recorded sessions, player, unlock, completion | Two-lesson pilot implemented | Public preview, private playback, resume position, completion, replay, and sequential unlock. See `docs/plan/recorded-lesson-pilot.md` for test setup and manual enrollment. |
 | Course CRUD / instructor assignment | Missing | Course create/edit remains unavailable: current course RLS is staff-write only; no instructor mutation service is implemented |
 | Enrollment + manual payment | Missing | Phase 3 |
 | Live sessions, scheduling, recordings | Missing | Parked until recorded core ships |
 | Design system | shadcn decided 2026-12-12 (O5) | Tokens in `app/globals.css` (single source); daisyUI plugin removed 2026-12-13 — legacy untouched files may still reference daisy classes (unstyled, behind guards) |
-| Tests | Passing | Latest `node --test`: 50 pass. Dashboard route assertions cover Supabase-backed reads, admin role checks, and current workspace labels. |
+| Tests | Passing | Latest `node --test`: 50 pass, 0 fail. Dashboard source assertions now match the current shared and localized components. |
 
 ## 7. Known traps
+
+- **Instructor student detail depends on the existing summary RPC and progress RLS.**
+  The route is guarded and filters through assigned-course rows before reading
+  completed lessons. Verify it with a real instructor account and installed MVP
+  SQL before relying on the detail screen in production.
+
+- **Dashboard source assertions were updated after the 2026-12-20 UI refinement.**
+  `node --test` passes all 50 tests. Signed-in browser flows still need
+  manual verification.
 
 - **Dashboard role checks are now backed by Supabase Auth.** Admin
   can inspect all four dashboards; other accounts should remain

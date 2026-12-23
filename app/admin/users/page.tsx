@@ -1,8 +1,10 @@
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 import { Suspense } from 'react';
 import OperationalState from '@/components/shared/OperationalState';
 import UserManagementTable from '@/components/features/admin/UserManagementTable';
 import { dashboardService } from '@/lib/dashboard/service';
-import type { AccountStatus, ApplicationRole, ListUsersQuery } from '@/types/dashboard';
+import type { ApplicationRole, ListUsersQuery } from '@/types/dashboard';
 
 interface AdminUsersPageProps {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
@@ -26,11 +28,13 @@ function normalizeQuery(params: Record<string, string | string[] | undefined>): 
 }
 
 async function UsersContent({ searchParams }: AdminUsersPageProps) {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
   const query = normalizeQuery(await searchParams);
   const result = await dashboardService.listUsers(query).catch(() => null);
 
   if (!result) {
-    return <OperationalState kind={'error'} title={'User records are unavailable'} message={'We could not load application users. Please refresh and try again.'} />;
+    return <OperationalState kind="error" title={t('staff.error')} message={t('common.tryAgainLater')} />;
   }
 
   async function changeUserRole(id: string, role: ApplicationRole) {
@@ -38,25 +42,20 @@ async function UsersContent({ searchParams }: AdminUsersPageProps) {
     await dashboardService.changeUserRole(id, role);
   }
 
-  async function changeAccountStatus(id: string, status: AccountStatus, reason: string) {
-    'use server';
-    await dashboardService.changeAccountStatus(id, status, reason);
-  }
-
   return (
     <UserManagementTable
       result={result}
       query={query}
       onChangeUserRole={changeUserRole}
-      onChangeAccountStatus={changeAccountStatus}
     />
   );
 }
 
-export default function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
+export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
+  const locale = await getRequestLocale();
   return (
     <div className={'min-w-0'}>
-      <Suspense fallback={<OperationalState kind={'loading'} label={'Loading application users...'} />}>
+      <Suspense fallback={<OperationalState kind={'loading'} label={translate(locale, 'staff.loading')} />}>
         <UsersContent searchParams={searchParams} />
       </Suspense>
     </div>

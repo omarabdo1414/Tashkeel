@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import StudentShell from '@/components/student/StudentShell';
 import StudentDashboardCourses from '@/components/student/StudentDashboardCourses';
 import OperationalState from '@/components/shared/OperationalState';
@@ -6,7 +7,7 @@ import { dashboardService, type StudentCourseSummary } from '@/lib/dashboard/ser
 import { getPublicCourses } from '@/lib/catalog/service';
 import CourseCatalogGrid from '@/components/shared/CourseCatalogGrid';
 import { getRequestLocale } from '@/lib/i18n/server';
-import { translate } from '@/lib/i18n/messages';
+import { localizedHref, translate } from '@/lib/i18n/messages';
 
 export default async function StudentDashboardPage() {
   const [catalog, locale] = await Promise.all([getPublicCourses().catch(() => null), getRequestLocale()]);
@@ -18,18 +19,21 @@ export default async function StudentDashboardPage() {
       dashboardService.getStudentCourses(),
     ]);
   } catch {
-    return <OperationalState kind="error" title="Learning data unavailable" message="Could not load your active enrollments from Supabase. Check the connection and permissions." />;
+    return <OperationalState kind="error" title={translate(locale, 'learner.unavailable')} message={translate(locale, 'learningPilot.loadError')} />;
   }
   const displayName = profile?.displayName || profile?.email || '';
   const enrolled = new Set(courses.map(({ id }) => id));
   const discover = catalog?.filter(({ id }) => !enrolled.has(id));
   return (
-    <StudentShell displayName={displayName} roleLabel={profile?.role === 'admin' ? 'Administrator' : 'Student'}>
+    <StudentShell displayName={displayName} roleLabel={translate(locale, profile?.role === 'admin' ? 'dashboard.admin' : 'dashboard.studentRole')}>
       <StudentDashboardCourses displayName={displayName} courses={courses} overview />
       {discover && discover.length > 0 && (
-        <section className="mt-10 space-y-4" aria-labelledby="student-discover">
-          <h2 id="student-discover" className="text-xl font-semibold text-secondary">{translate(locale, 'dashboard.browseCourses')}</h2>
-          <CourseCatalogGrid courses={discover} columns={3} />
+        <section className="mt-7 space-y-4" aria-labelledby="student-discover">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 id="student-discover" className="text-xl font-semibold text-secondary">{translate(locale, 'dashboard.browseCourses')}</h2>
+            <Link className="text-sm font-medium text-primary hover:underline" href={localizedHref(locale, '/student/explore')}>{translate(locale, 'learner.allCourses')}</Link>
+          </div>
+          <CourseCatalogGrid courses={discover.slice(0, 3)} columns={3} />
         </section>
       )}
     </StudentShell>

@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { localizedHref } from '@/lib/i18n/messages';
 import { cn } from '@/lib/utils';
 import type { NavItem } from '@/types/common';
-import { isDashboardRouteActive } from './dashboard-pathname';
+import { isDashboardRouteActive, normalizeDashboardPathname } from './dashboard-pathname';
 
 interface SidebarNavProps {
   accent: 'green' | 'orange';
@@ -23,12 +23,26 @@ interface SidebarNavProps {
 }
 
 const accentStyles = {
-  green: 'border-primary bg-primary/10 text-primary-strong hover:bg-primary/15 hover:text-primary-strong',
-  orange: 'border-brand-orange bg-brand-orange/10 text-brand-orange-strong hover:bg-brand-orange/15 hover:text-brand-orange-strong',
+  green: 'border-primary bg-primary/10 text-secondary hover:bg-primary/15 hover:text-secondary',
+  orange: 'border-primary bg-primary/10 text-secondary hover:bg-primary/15 hover:text-secondary',
 };
 
-const rowClass = 'flex min-h-11 w-full justify-start gap-3 whitespace-normal rounded-md border-s-2 border-transparent px-3 py-2.5 text-start text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring motion-reduce:transition-none';
-const idleClass = 'text-muted-foreground hover:bg-beige/50 hover:text-secondary';
+const rowClass = 'flex min-h-11 w-full justify-start gap-3 whitespace-normal rounded-md border-s-2 border-transparent px-3 py-2.5 text-start text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary motion-reduce:transition-none';
+const idleClass = 'text-muted-foreground hover:bg-primary/5 hover:text-secondary';
+
+function startsNavigationGroup(item: NavItem) {
+  const href = normalizeDashboardPathname(item.href);
+
+  return [
+    '/student/explore',
+    '/student/requests',
+    '/teacher/students',
+    '/admin/courses',
+    '/admin/users',
+    '/moderator/course-review',
+    '/moderator/students',
+  ].includes(href);
+}
 
 export default function SidebarNav({
   accent,
@@ -46,7 +60,7 @@ export default function SidebarNav({
   const pathname = usePathname();
   const settingsActive = Boolean(settingsHref && isDashboardRouteActive(pathname, settingsHref));
   const activeClass = accentStyles[accent];
-  const settingsLabel = <><Settings className="size-4 shrink-0" aria-hidden="true" />{t('dashboard.settings')}</>;
+  const settingsLabel = <><Settings className="size-5 shrink-0" strokeWidth={2} aria-hidden="true" />{t('dashboard.settings')}</>;
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-card text-card-foreground">
@@ -59,6 +73,7 @@ export default function SidebarNav({
       <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain p-3" aria-label={t('nav.dashboard')}>
           {items.map((item) => {
             const isActive = !settingsActive && activeTab === item.id;
+            const groupedClass = startsNavigationGroup(item) ? 'mt-3 border-t pt-3 first:mt-0 first:border-t-0 first:pt-0' : '';
             if (!item.href) {
               return (
                 <Button
@@ -66,13 +81,13 @@ export default function SidebarNav({
                   type={'button'}
                   variant="ghost"
                   aria-current={isActive ? 'page' : undefined}
-                  className={cn(rowClass, 'h-auto items-center', isActive ? activeClass : idleClass)}
+                  className={cn(rowClass, groupedClass, 'h-auto items-center', isActive ? activeClass : idleClass)}
                   onClick={() => {
                     onTabChange?.(item.id);
                     onNavigate?.();
                   }}
                 >
-                  <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                  <item.icon className="size-5 shrink-0" strokeWidth={2} aria-hidden="true" />
                   <span className="min-w-0 break-words">{item.label}</span>
                 </Button>
               );
@@ -83,19 +98,19 @@ export default function SidebarNav({
                 key={item.id}
                 href={item.href}
                 aria-current={isActive ? 'page' : undefined}
-                className={cn(rowClass, 'items-center', isActive ? activeClass : idleClass)}
+                className={cn(rowClass, groupedClass, 'items-center', isActive ? activeClass : idleClass)}
                 onNavigate={() => {
                   onTabChange?.(item.id);
                   onNavigate?.();
                 }}
               >
-                <item.icon className="size-5 shrink-0" aria-hidden="true" />
+                <item.icon className="size-5 shrink-0" strokeWidth={2} aria-hidden="true" />
                 <span className="min-w-0 break-words">{item.label}</span>
               </Link>
             );
           })}
       </nav>
-      <div className="shrink-0 space-y-2 border-t bg-background p-3" role="group" aria-label={locale === 'en' ? 'Account actions' : t('dashboard.account')}>
+      <div className="shrink-0 space-y-2 border-t bg-card p-3" role="group" aria-label={t('dashboard.account')}>
         <div className="flex min-w-0 items-center px-2 pt-1 pb-2">
           {profile}
         </div>
@@ -128,7 +143,7 @@ export default function SidebarNav({
             className={cn(rowClass, 'h-auto text-muted-foreground hover:bg-destructive/5 hover:text-destructive')}
             onClick={onSignOut}
           >
-            <LogOut className="size-4 shrink-0 rtl:-scale-x-100" aria-hidden="true" />
+            <LogOut className="size-5 shrink-0 rtl:-scale-x-100" strokeWidth={2} aria-hidden="true" />
             {t('nav.signOut')}
           </Button>
         </div>

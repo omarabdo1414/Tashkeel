@@ -18,7 +18,7 @@ export default function Hero() {
   const subtitleMentionsBrand = subtitle.includes(brandName);
 
   return (
-    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-16" style={{ backgroundColor: 'var(--white-color)' }}>
+    <section id="home" className="relative min-h-screen flex items-center justify-center overflow-hidden pt-22 md:pt-16" style={{ backgroundColor: 'var(--white-color)' }}>
       {/* Tech Grid Background */}
       <div className="absolute inset-0 tech-grid opacity-30" />
       

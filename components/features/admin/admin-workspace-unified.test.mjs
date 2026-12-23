@@ -20,7 +20,8 @@ test('uses one Tashkeel shell for every admin route', () => {
   ]) {
     assert.match(workspace, new RegExp(href.replaceAll('/', '\\/')));
   }
-  assert.match(workspace, /onSettings=\{\(\) => router\.push\('\/admin\/settings'\)\}/);
+  assert.match(workspace, /settingsHref=\{localizedHref\(locale, '\/admin\/settings'\)\}/);
+  assert.match(workspace, /DashboardAccountMenu/);
 });
 
 test('redirects the duplicate admin home to the dashboard', () => {

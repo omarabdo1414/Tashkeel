@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import DashboardShell from '@/components/layout/DashboardShell';
 import DashboardProfile from '@/components/layout/DashboardProfile';
+import DashboardAccountMenu from '@/components/layout/DashboardAccountMenu';
 import SidebarNav from '@/components/layout/SidebarNav';
 import { getActiveDashboardItem, isDashboardRouteActive } from '@/components/layout/dashboard-pathname';
 import { NavItem } from '@/types/common';
@@ -51,7 +52,7 @@ export default function AdminWorkspace({ displayName, children }: AdminWorkspace
 
   return (
     <DashboardShell
-      identity={<DashboardProfile displayName={displayName} roleLabel={translate(locale, 'dashboard.admin')} initials={initials} compact />}
+      identity={<DashboardAccountMenu displayName={displayName} roleLabel={translate(locale, 'dashboard.admin')} initials={initials} settingsHref={localizedHref(locale, '/admin/settings')} onSignOut={() => signOutDashboard(localizedHref(locale, '/'))} />}
       items={adminNavItems}
       sidebar={
         <SidebarNav

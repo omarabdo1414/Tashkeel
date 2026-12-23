@@ -47,6 +47,29 @@
   }
 }
 
+/* Dashboard palette is scoped so public pages keep their established colors. */
+.dashboard-workspace {
+  --color-background: #fbfbf9;
+  --color-surface: #ffffff;
+  --color-beige: #f7edd4;
+  --color-primary: #2563eb;
+  --color-primary-hover: #1d4ed8;
+  --color-primary-strong: #1d4ed8;
+  --color-primary-soft: #eff6ff;
+  --color-secondary: #0a1d4d;
+  --color-accent: #eff6ff;
+  --color-success: #3f806d;
+  --color-warning: #c2410c;
+  --color-brand-orange: #c2410c;
+  --color-brand-orange-strong: #c2410c;
+  --color-border: #dce3ed;
+}
+
+.dashboard-workspace :focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
 /* Custom animations */
 @keyframes float {
   0%, 100% { transform: translateY(0px); }

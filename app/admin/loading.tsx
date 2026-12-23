@@ -1,22 +1,12 @@
-const skeletonCards = ['Platform overview', 'Operational activity', 'Recent updates'];
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 
-export default function AdminLoading() {
+export default async function AdminLoading() {
+  const locale = await getRequestLocale();
   return (
-    <section aria-label={'Loading admin workspace'} aria-busy={'true'} className={'space-y-6'}>
-      <div className={'space-y-3'}>
-        <div className={'skeleton h-8 w-48'} />
-        <div className={'skeleton h-4 w-80 max-w-full'} />
-      </div>
-      <div className={'grid gap-4 sm:grid-cols-2 xl:grid-cols-3'}>
-        {skeletonCards.map((label) => (
-          <article key={label} className={'rounded-box border border-base-300 bg-base-100 p-5 shadow-sm'}>
-            <span className={'sr-only'}>Loading {label}</span>
-            <div className={'skeleton h-4 w-28'} />
-            <div className={'skeleton mt-5 h-8 w-20'} />
-            <div className={'skeleton mt-4 h-3 w-full'} />
-          </article>
-        ))}
-      </div>
+    <section className="space-y-3 rounded-xl border bg-card p-5" role="status">
+      <span className="sr-only">{translate(locale, 'staff.loading')}</span>
+      {[1, 2, 3].map((row) => <div key={row} className="h-8 rounded bg-muted motion-safe:animate-pulse" />)}
     </section>
   );
 }

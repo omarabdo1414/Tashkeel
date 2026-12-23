@@ -1,78 +1,44 @@
 import Link from 'next/link';
-import { ArrowRight, Clock3 } from 'lucide-react';
-import DataTable, { DataTableColumn } from '@/components/shared/DataTable';
-import OperationalState from '@/components/shared/OperationalState';
+import { ArrowRight } from 'lucide-react';
+import StaffRecords, { recordDate, RecordStatus } from './StaffRecords';
 import type { ReviewQueueItem } from '@/types/dashboard';
+import { getRequestLocale } from '@/lib/i18n/server';
+import { localizedHref, translate } from '@/lib/i18n/messages';
 
 export type CourseReviewQueueItem = ReviewQueueItem;
 
-interface CourseReviewQueueProps {
-  items: CourseReviewQueueItem[];
-}
-
-function formatSubmittedAt(value: string) {
-  const date = new Date(value);
-  return Number.isNaN(date.getTime())
-    ? value
-    : new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short', year: 'numeric' }).format(date);
-}
-
-export default function CourseReviewQueue({ items }: CourseReviewQueueProps) {
-  if (items.length === 0) {
-    return (
-      <OperationalState
-        kind={'empty'}
-        title={'No courses need review'}
-        description={'New course submissions will appear here when they are ready for moderation.'}
-      />
-    );
-  }
-
-  const columns: DataTableColumn<CourseReviewQueueItem>[] = [
-    {
-      key: 'title',
-      header: 'Course',
-      render: (course) => (
-        <div>
-          <p className={'font-medium text-gray-900'}>{course.title}</p>
-          {course.category ? <p className={'mt-1 text-xs text-gray-500'}>{course.category}</p> : null}
-        </div>
-      ),
-    },
-    {
-      key: 'createdAt',
-      header: 'Created',
-      render: (course) => <span className={'whitespace-nowrap'}>{formatSubmittedAt(course.createdAt)}</span>,
-    },
-    {
-      key: 'status',
-      header: 'Status',
-      render: (course) => {
-        return <span className={'inline-flex rounded-full bg-muted px-2.5 py-1 text-xs font-medium capitalize text-muted-foreground'}>{course.status.replace('_', ' ')}</span>;
-      },
-    },
-    {
-      key: 'id',
-      header: 'Review',
-      render: (course) => (
-        <Link
-          href={`/moderator/course-review/${course.id}`}
-          className={'inline-flex items-center gap-1 text-sm font-medium text-green-700 hover:text-green-800 focus:outline-none focus:ring-2 focus:ring-green-600 focus:ring-offset-2'}
-        >
-          Open <ArrowRight className={'h-4 w-4'} aria-hidden={'true'} />
-        </Link>
-      ),
-    },
-  ];
-
+export default async function CourseReviewQueue({ items }: { items: ReviewQueueItem[] }) {
+  const locale = await getRequestLocale();
+  const t = (key: string) => translate(locale, key);
   return (
-    <section aria-labelledby={'course-review-queue-title'}>
-      <h2 id={'course-review-queue-title'} className={'sr-only'}>Course review queue</h2>
-      <div className={'mb-4 flex items-center gap-2 text-sm text-gray-600'}>
-        <Clock3 className={'h-4 w-4 text-orange-700'} aria-hidden={'true'} />
-        Draft and coming-soon courses from the database.
+    <section aria-labelledby="course-review-queue-title">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 id={'course-review-queue-title'} className="font-medium text-secondary">{t('staff.queue')}</h2>
+        {items.length > 0 && <p className="text-sm text-muted-foreground">{t('staff.readOnly')}</p>}
       </div>
-      <DataTable rows={items} columns={columns} rowKey={(course) => course.id} />
+      <StaffRecords
+        rows={items}
+        emptyDescription={t('staff.noReviews')}
+        columns={[
+          { key: 'title', header: t('booking.course'), render: ({ title, category }) => (
+            <div>
+              <p className="font-semibold text-secondary">{title}</p>
+              {category && <p className="mt-1 text-xs text-muted-foreground">{category}</p>}
+            </div>
+          ) },
+          { key: 'createdAt', header: t('staff.created'), render: ({ createdAt }) => recordDate(createdAt, locale) },
+          { key: 'status', header: t('courseDetail.status'), render: ({ status }) => <RecordStatus status={status} locale={locale} /> },
+          { key: 'id', header: t('dashboard.courseReview'), render: ({ id, title }) => (
+            <Link
+              href={localizedHref(locale, `/moderator/course-review/${id}`)}
+              className="inline-flex items-center gap-2 py-2 font-medium text-primary hover:underline"
+            >
+              {t('staff.open')}<span className="sr-only">{title}</span>
+              <ArrowRight className="size-4 rtl:rotate-180" aria-hidden />
+            </Link>
+          ) },
+        ]}
+      />
     </section>
   );
 }

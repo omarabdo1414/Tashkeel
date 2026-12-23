@@ -1,9 +1,8 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ArrowLeft } from 'lucide-react';
+import { ArrowLeft, ChevronDown, Plus } from 'lucide-react';
 import OperationalState from '@/components/shared/OperationalState';
 import LessonEditorForm from '@/components/teacher/LessonEditorForm';
-import { Card, CardContent } from '@/components/ui/card';
 import { dashboardService } from '@/lib/dashboard/service';
 import { getSupabaseServerClient } from '@/lib/auth/server';
 import { localizedHref, translate } from '@/lib/i18n/messages';
@@ -54,54 +53,56 @@ export default async function TeacherCourseLessonsPage({
         <ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden="true" />{t('dashboard.myCourses')}
       </Link>
 
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-wide text-primary">{t('dashboard.manageLessons')}</p>
-          <h1 className="mt-1 break-words text-2xl font-semibold tracking-tight text-secondary" dir="auto">{course.title}</h1>
-        </div>
+      <header className="flex flex-wrap items-center justify-between gap-2">
+        <h2 className="min-w-0 break-words text-xl font-semibold text-secondary"><bdi>{course.title}</bdi></h2>
+        <span className="text-sm text-muted-foreground">{t('dashboard.manageLessons')}</span>
       </header>
 
-      <Card className="rounded-xl border-border bg-card">
-        <CardContent className="p-5 sm:p-6">
-          <h2 className="text-lg font-semibold text-secondary">{t('lessonEditor.add')}</h2>
-          <div className="mt-4"><LessonEditorForm courseId={courseId} enableDescription={!descriptions.error} /></div>
-        </CardContent>
-      </Card>
-
-      <section className="space-y-4" aria-labelledby="lesson-list-heading">
-        <div>
-          <h2 id="lesson-list-heading" className="text-lg font-semibold text-secondary">{t('lessonEditor.courseLessons')}</h2>
+      <details className="group rounded-xl border bg-card">
+        <summary className="flex cursor-pointer list-none items-center gap-2 rounded-xl p-4 font-semibold text-primary-strong hover:bg-primary/5">
+          <Plus className="size-5" aria-hidden="true" />
+          {t('instructor.newLesson')}
+          <ChevronDown className="ms-auto size-4 group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="border-t p-4 sm:p-5">
+          <LessonEditorForm courseId={courseId} enableDescription={!descriptions.error} />
         </div>
-        {editableLessons.length === 0 ? (
-          <OperationalState kind="empty" title={t('dashboard.noLessons')} description={t('lessonEditor.emptyDescription')} />
-        ) : (
-          <ol className="space-y-4">
+      </details>
+
+      {editableLessons.length === 0 ? (
+        <p className="text-sm text-muted-foreground">{t('instructor.noLessons')}</p>
+      ) : (
+        <section className="space-y-3" aria-labelledby="lesson-list-heading">
+          <h3 id="lesson-list-heading" className="font-semibold text-secondary">{t('lessonEditor.courseLessons')}</h3>
+          <ol className="divide-y rounded-xl border bg-card">
             {editableLessons.map((lesson) => (
               <li key={lesson.id}>
-                <Card className="rounded-xl border-border bg-card">
-                  <CardContent className="p-5 sm:p-6">
-                    <div className="mb-4 flex items-start gap-3">
-                      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/10 text-sm font-semibold text-primary" aria-label={t('lessonEditor.lessonNumber', { number: lesson.position })}>
-                        {lesson.position}
-                      </span>
-                      <div className="min-w-0 pt-1">
-                        <h3 className="break-words font-semibold text-secondary" dir="auto">{lesson.title}</h3>
-                        <p className="mt-1 text-xs text-muted-foreground">
-                          {t(lesson.is_preview ? 'common.freePreview' : 'lessonEditor.enrolledOnly')}
-                        </p>
-                        <p className="mt-1 text-xs text-muted-foreground">
+                <details className="group">
+                  <summary className="flex cursor-pointer list-none items-center gap-3 rounded-xl p-4 hover:bg-primary/5">
+                    <span className="grid min-h-8 min-w-8 shrink-0 place-items-center rounded-lg bg-primary/10 px-1 text-sm font-semibold text-primary-strong" aria-label={t('lessonEditor.lessonNumber', { number: lesson.position })}>
+                      {lesson.position?.toLocaleString(locale) ?? '—'}
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <bdi className="break-words font-semibold text-secondary">{lesson.title}</bdi>
+                      <span className="mt-1 flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
+                        <span>{t(lesson.is_preview ? 'common.freePreview' : 'lessonEditor.enrolledOnly')}</span>
+                        <span className={lesson.hasRecording ? 'text-[color:var(--color-success)]' : 'text-brand-orange-strong'}>
                           {t(lesson.hasRecording ? 'lessonEditor.recordingAttached' : 'lessonEditor.noRecording')}
-                        </p>
-                      </div>
-                    </div>
+                        </span>
+                      </span>
+                    </span>
+                    <span className="text-sm font-medium text-primary-strong max-sm:sr-only">{t('instructor.edit')}</span>
+                    <ChevronDown className="size-4 shrink-0 text-primary group-open:rotate-180" aria-hidden="true" />
+                  </summary>
+                  <div className="border-t p-4 sm:p-5">
                     <LessonEditorForm courseId={courseId} lesson={lesson} enableDescription={!descriptions.error} />
-                  </CardContent>
-                </Card>
+                  </div>
+                </details>
               </li>
             ))}
           </ol>
-        )}
-      </section>
+        </section>
+      )}
     </section>
   );
 }

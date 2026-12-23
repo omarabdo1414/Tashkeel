@@ -58,12 +58,14 @@ test('report charts use semantic colors and honest indexed EGP context', () => {
 
 test('admin payments renders live EGP records with empty and error states', () => {
   const paymentsRoute = fs.readFileSync('app/admin/payments/page.tsx', 'utf8');
+  const records = fs.readFileSync('components/features/moderator/PaymentRecords.tsx', 'utf8');
 
-  assert.match(paymentsRoute, /rows = await dashboardService\.listPayments\(\)/);
-  assert.match(paymentsRoute, /if \(!rows\) return <OperationalState kind="error"/);
-  assert.match(paymentsRoute, /<RecordList\b/);
-  assert.match(paymentsRoute, /rows=\{rows\}/);
-  assert.match(paymentsRoute, /emptyDescription=/);
-  assert.match(paymentsRoute, /key: 'amountEgp', header: 'Amount \(EGP\)'/);
+  assert.match(paymentsRoute, /export \{ default \} from '@\/components\/features\/moderator\/PaymentRecords'/);
+  assert.match(records, /dashboardService\.listPayments\(\)/);
+  assert.match(records, /if \(!rows\) return <OperationalState kind="error"/);
+  assert.match(records, /<StaffRecords\b/);
+  assert.match(records, /emptyDescription=/);
+  assert.match(records, /key: 'amountEgp', header: t\('staff\.amount'\)/);
+  assert.match(records, /pending, \.\.\.rows\.filter/);
   assert.doesNotMatch(paymentsRoute, /adminPreviewFixtures|AdminPayrollOverview|AdminReportsOverview/);
 });

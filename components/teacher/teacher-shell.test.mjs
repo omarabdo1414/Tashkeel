@@ -14,13 +14,14 @@ test('uses the shared dashboard shell and instructor-scoped navigation', () => {
   assert.match(source, /teacherNavItems/);
   assert.match(source, /\/teacher\/courses/);
   assert.match(source, /\/teacher\/students/);
-  assert.match(source, /onSettings=\{\(\) => router\.push\('\/teacher\/settings'\)\}/);
-  assert.match(source, /signOutDashboard\(['"]\/teacher\/signin['"]\)/);
+  assert.match(source, /settingsHref=\{localizedHref\(locale, '\/teacher\/settings'\)\}/);
+  assert.match(source, /signOutDashboard\(localizedHref\(locale, '\/teacher\/signin'\)\)/);
 });
 
 test('uses calm recovery styling for ordinary workspace failures', () => {
-  assert.match(statesSource, /border-amber-200/);
-  assert.match(statesSource, /bg-amber-50/);
+  assert.match(statesSource, /<OperationalState kind="error"/);
+  assert.match(statesSource, /t\('common\.tryAgainLater'\)/);
+  assert.match(statesSource, /<Button type="button" onClick=\{reset\}/);
   assert.doesNotMatch(statesSource, /red-/);
 });
 

@@ -59,8 +59,9 @@ test('admin courses renders live records with empty and error states', () => {
 
   assert.match(coursesRoute, /courses = await dashboardService\.listAdminCourses\(\)/);
   assert.match(coursesRoute, /if \(!courses\) return <OperationalState kind="error"/);
-  assert.match(coursesRoute, /<RecordList\b/);
-  assert.match(coursesRoute, /rows=\{courses\}/);
+  assert.match(coursesRoute, /<StaffRecords\b/);
+  assert.match(coursesRoute, /rows=\{selected \? courses\.filter/);
+  assert.match(coursesRoute, /dashboardService\.listAdminCourses/);
   assert.match(coursesRoute, /emptyDescription=/);
   assert.doesNotMatch(coursesRoute, /adminPreviewFixtures|AdminCoursesOverview/);
 });

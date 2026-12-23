@@ -74,6 +74,32 @@
 > checks, current moderator totals, and localized workspace labels. Preview checks
 > still cover the standalone components.
 
+> **Update 2026-12-20 — focused authenticated dashboard refinement:** Student,
+> Instructor, Moderator, and Admin workspaces and the enrolled course player
+> received scoped palette and information-architecture updates. Public routes
+> and the public Navbar were unchanged. `npm run build`, TypeScript, targeted
+> lint, and `git diff --check` pass. `node --test` has 39 passing and 11 failing
+> source assertions expecting earlier dashboard markup; test files were not
+> modified. Logged-out English and Arabic dashboard routes redirect to their
+> role sign-in pages. Signed-in desktop/mobile browser review was unavailable.
+
+> **Update 2026-12-20 — task-focused dashboard follow-up:** Instructor Students
+> now has compact per-course cards and a guarded student detail route with
+> completed lessons, limited to assigned courses. The enrolled student player
+> separates course completion from playback position and shows progress beside
+> the lesson list. All four dashboards now use a compact account menu; Settings
+> exposes real profile fields, language switching, and the existing password
+> recovery route. Moderator Settings was added under its guarded layout.
+> The public Navbar was reorganized at Omar's explicit request; other public
+> layouts and auth pages were not changed. Build, TypeScript, targeted lint,
+> and diff check pass. Signed-in playback and instructor detail still need
+> manual browser verification.
+
+> **Update 2026-12-20 — dashboard assertions repaired:** the 12 failing
+> source assertions were updated to check the current localized and shared
+> dashboard components. `node --test` now passes all 50 tests. This does not
+> replace the pending signed-in browser checks.
+
 ---
 
 ## 0. Summary by dashboard

@@ -49,11 +49,14 @@ test('settings controls reflect fixture values without persistence actions', () 
 
 test('admin settings shows the signed-in account and handles an unavailable profile', () => {
   const settingsRoute = fs.readFileSync('app/admin/settings/page.tsx', 'utf8');
+  const settings = fs.readFileSync('components/features/moderator/StaffSettings.tsx', 'utf8');
 
-  assert.match(settingsRoute, /profile = await getSupabaseProfile\(\)/);
-  assert.match(settingsRoute, /if \(!profile\) return <OperationalState/);
-  assert.match(settingsRoute, /profile\.displayName/);
-  assert.match(settingsRoute, /\{profile\.email\}/);
-  assert.match(settingsRoute, /\{profile\.role\}/);
+  assert.match(settingsRoute, /<StaffSettings area="admin"/);
+  assert.match(settings, /getSupabaseProfile\(\)/);
+  assert.match(settings, /if \(!profile\) return <OperationalState/);
+  assert.match(settings, /profile\.displayName/);
+  assert.match(settings, /profile\.email/);
+  assert.match(settings, /profile\.role/);
+  assert.match(settings, /dashboard\.language/);
   assert.doesNotMatch(settingsRoute, /adminPreviewFixtures|AdminSettingsPanel/);
 });

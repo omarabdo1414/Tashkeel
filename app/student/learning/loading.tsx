@@ -1,5 +1,7 @@
+import { getRequestLocale } from '@/lib/i18n/server';
+import { translate } from '@/lib/i18n/messages';
 import OperationalState from '@/components/shared/OperationalState';
 
-export default function StudentLearningLoading() {
-  return <OperationalState kind="loading" label="Loading your courses…" />;
+export default async function StudentLearningLoading() {
+  return <OperationalState kind="loading" label={translate(await getRequestLocale(), 'learner.loading')} />;
 }

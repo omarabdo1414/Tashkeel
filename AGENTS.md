@@ -176,7 +176,7 @@ table and the audits.
 | Supabase SQL additions | Awaiting manual install | Run `docs/plan/mvp-dashboards-tracks.sql` in Supabase SQL Editor for lesson metadata and instructor learner summaries |
 | Instructor lesson details | Recorded pilot implemented | Assigned instructors can edit lesson details and positions, upload or replace a private MP4, and set preview access in Manage Lessons. |
 | Instructor student progress | Assignment-scoped UI implemented | Student cards and `/teacher/students/[studentId]` show course-by-course progress and completed lessons through the existing instructor summary RPC and user-context reads; live signed-in walkthrough remains pending. |
-| Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states. The public navbar shows the logo and its tabs at every breakpoint, with account actions behind an icon on tablets and phones. |
+| Public pages | Supabase-backed | Catalog shows real records and honest coming-soon states. On phones, the public navbar shows the logo and a menu icon that opens navigation, language, and account actions. Tablets keep the tabs visible and open account actions from the account icon. |
 | Public Navbar | Session-aware | Account links use the Supabase session and the viewer's localized role dashboard. |
 | Auth | Supabase Auth | Strapi frontend auth was removed; password-reset flow remains unavailable |
 | Recorded sessions, player, unlock, completion | Two-lesson pilot implemented | Public preview, private playback, resume position, completion, replay, and sequential unlock. See `docs/plan/recorded-lesson-pilot.md` for test setup and manual enrollment. |

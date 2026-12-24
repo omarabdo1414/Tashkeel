@@ -79,6 +79,10 @@
 > See the [pilot audit](student-icon-pilot.md) for the production bundle comparison
 > and the signed-in checks that still need an enrolled test account.
 >
+> **Update 2026-12-24 — public Navbar on phones:** the logo and a menu icon
+> fit on one row. The menu contains the public links, language switcher,
+> and the available account actions.
+>
 > **Update 2026-12-24 — public Navbar account actions:** the shared Navbar
 > resolves the Supabase user and profile server-side. Desktop and mobile use
 > the same role-specific dashboard destination and preserve the current locale.

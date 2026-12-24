@@ -88,13 +88,13 @@ export default async function PublicCourseDetailPage({ params }: { params: Promi
           </Link>
 
           <header className="mt-6 grid min-w-0 items-center gap-7 lg:grid-cols-[minmax(0,1.05fr)_minmax(19rem,0.95fr)] lg:gap-10">
-            <CourseCover coverUrl={course.coverImageUrl} title={course.title} className="aspect-[16/10] rounded-xl" />
+            <CourseCover coverUrl={course.coverImageUrl} title={course.title} className="aspect-16/10 rounded-xl" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-3">
                 {course.category ? <p className="text-sm font-semibold uppercase tracking-wide text-primary-strong" dir="auto">{course.category}</p> : null}
                 <CourseStatusBadge status={course.status} />
               </div>
-              <h1 className="mt-4 break-words text-3xl font-bold tracking-tight text-secondary sm:text-4xl" dir="auto">{course.title}</h1>
+              <h1 className="mt-4 wrap-break-words text-3xl font-bold tracking-tight text-secondary sm:text-4xl" dir="auto">{course.title}</h1>
               <div id="course-enrollment" className="mt-6 scroll-mt-24 space-y-3 rounded-lg border border-brand-orange/20 bg-beige/35 p-4 sm:p-5">
                 <p className="text-sm leading-6 text-foreground">
                   {enrollment?.error ? t('booking.error') : t(status ? `booking.${status}` : profile && profile.role !== 'student' ? 'booking.studentRequired' : 'booking.intro')}

@@ -15,9 +15,12 @@ import {
 } from '@/components/ui/sheet';
 import type { NavItem } from '@/types/common';
 import { getActiveDashboardItem, normalizeDashboardPathname } from './dashboard-pathname';
+import { useDashboardSidebar } from './DashboardSidebarProvider';
 
 interface NavigableSidebarProps {
   onNavigate?: () => void;
+  collapsed?: boolean;
+  onToggle?: () => void;
 }
 
 interface DashboardShellProps {
@@ -50,11 +53,15 @@ export default function DashboardShell({
   onNavigate,
 }: DashboardShellProps) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const { collapsed, toggle } = useDashboardSidebar();
   const pathname = usePathname();
   const locale = useLocale();
   const t = useT();
   const dir = locale === 'ar' ? 'rtl' : 'ltr';
 
+  const desktopSidebar = isValidElement(sidebar)
+    ? cloneElement(sidebar as ReactElement<NavigableSidebarProps>, { collapsed, onToggle: toggle })
+    : sidebar;
   const mobileSidebar = isValidElement(sidebar)
     ? cloneElement(sidebar as ReactElement<NavigableSidebarProps>, {
         onNavigate: () => {
@@ -72,11 +79,17 @@ export default function DashboardShell({
 
   return (
     <div dir={dir} className={cn('dashboard-workspace min-h-screen overflow-x-clip', backgroundClass)}>
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 border-e lg:block rtl:right-0 rtl:left-auto" aria-label={t('nav.dashboard')}>
-        {sidebar}
+      <aside className={cn(
+        'fixed inset-y-0 left-0 z-40 hidden border-e transition-[width] duration-200 ease-in-out motion-reduce:transition-none lg:block rtl:right-0 rtl:left-auto',
+        collapsed ? 'w-16' : 'w-64',
+      )} aria-label={t('nav.dashboard')}>
+        {desktopSidebar}
       </aside>
 
-      <div className="min-h-screen min-w-0 lg:ml-64 rtl:lg:mr-64 rtl:lg:ml-0">
+      <div className={cn(
+        'min-h-screen min-w-0 transition-[margin] duration-200 ease-in-out motion-reduce:transition-none rtl:lg:ml-0',
+        collapsed ? 'lg:ml-16 rtl:lg:mr-16' : 'lg:ml-64 rtl:lg:mr-64',
+      )}>
         <Sheet open={sidebarOpen} onOpenChange={setSidebarOpen}>
           <header className="sticky top-0 z-30 flex h-16 min-w-0 items-center justify-between gap-3 border-b bg-card px-4 sm:px-6 lg:px-8">
             <div className="flex min-w-0 flex-1 items-center gap-3">

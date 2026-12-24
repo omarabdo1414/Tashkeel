@@ -43,7 +43,6 @@ export default function StudentShell({
       closeNavigationLabel={translate(locale, 'nav.closeMenu')}
       sidebar={
         <SidebarNav
-          accent="green"
           activeTab={activeItem?.id ?? ''}
           items={items}
           profile={profile}

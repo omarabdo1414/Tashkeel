@@ -1,7 +1,16 @@
-import { getRequestLocale } from '@/lib/i18n/server';
-import { translate } from '@/lib/i18n/messages';
-import OperationalState from '@/components/shared/OperationalState';
+import { CourseGridSkeleton } from '@/components/shared/CatalogSkeletons';
+import { StudentCoursesSkeleton } from '@/components/shared/DashboardSkeletons';
+import StudentLoadingShell from '@/components/student/StudentLoadingShell';
+import { Skeleton } from '@/components/ui/skeleton';
 
-export default async function StudentDashboardLoading() {
-  return <OperationalState kind="loading" iconSize={24} label={translate(await getRequestLocale(), 'learner.loading')} />;
+export default function StudentDashboardLoading() {
+  return (
+    <StudentLoadingShell>
+      <StudentCoursesSkeleton overview />
+      <div className="mt-7 space-y-4">
+        <Skeleton className="h-6 w-40" />
+        <CourseGridSkeleton />
+      </div>
+    </StudentLoadingShell>
+  );
 }

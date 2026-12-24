@@ -103,6 +103,8 @@
     "statusArchived": "Archived"
   },
   "coursesPage": {
+    "loading": "Loading courses…",
+    "loadingDetail": "Loading course details…",
     "subtitle": "Browse courses and see which ones are open or coming soon.",
     "title": "Courses",
     "unavailableText": "Could not load courses from Supabase. Please try again later.",
@@ -229,9 +231,12 @@
     "contact": "Contact",
     "openMenu": "Open navigation menu",
     "closeMenu": "Close navigation menu",
+    "collapseSidebar": "Collapse sidebar",
+    "expandSidebar": "Expand sidebar",
     "logoAlt": "Tashkeel Logo"
   },
   "tracksPage": {
+    "loading": "Loading tracks…",
     "eyebrow": "Structured learning",
     "subtitle": "Follow an ordered set of courses around a learning goal.",
     "title": "Tracks",
@@ -278,6 +283,7 @@
     "hoursMinutes": "{hours} hr {minutes} min"
   },
   "trackDetail": {
+    "loading": "Loading track details…",
     "unavailableTitle": "Track details unavailable",
     "unavailableMessage": "Could not load track data from Supabase.",
     "allTracks": "All tracks",
@@ -380,6 +386,7 @@
     "adminEmpty": "No enrollment records yet."
   },
   "learningPilot": {
+    "loading": "Loading the course player…",
     "backToLearning": "Back to My Learning",
     "backToCourse": "Back to course",
     "recordedLesson": "Recorded lesson",
@@ -441,6 +448,8 @@
   },
   "learner": {
     "loading": "Loading your courses…",
+    "loadingRequests": "Loading your requests…",
+    "loadingSettings": "Loading your settings…",
     "unavailable": "We couldn’t load your courses",
     "profileError": "We couldn’t load your account",
     "allCourses": "See all courses",
@@ -453,8 +462,6 @@
     "hero": "Learn to code by building projects",
     "how": "How it works",
     "status": "View request status",
-    "loading": "Loading courses…",
-    "loadingDetail": "Loading course details…",
     "enroll": "Request enrollment from the course page. Track the decision in My requests.",
     "resume": "Once enrolled, open My learning to pick up where you left off.",
     "preview": "Choose a course and look for a free preview to try a lesson before you enroll."

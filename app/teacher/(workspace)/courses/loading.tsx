@@ -1,1 +1,5 @@
-export { TeacherWorkspaceSkeleton as default } from '@/components/teacher/TeacherWorkspaceStates';
+import { InstructorCoursesLoading } from '@/components/shared/DashboardSkeletons';
+
+export default function InstructorCoursesPageLoading() {
+  return <InstructorCoursesLoading />;
+}

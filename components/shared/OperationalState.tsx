@@ -1,11 +1,10 @@
 'use client';
 
 import { ReactNode } from 'react';
-import { AlertCircle, Inbox, LoaderCircle, ShieldAlert } from 'lucide-react';
+import { AlertCircle, Inbox, ShieldAlert } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 
 export type OperationalStateProps = { iconSize?: number } & (
-  | { kind: 'loading'; label: string }
   | { kind: 'empty'; title: string; description: string; action?: ReactNode }
   | { kind: 'error'; title: string; message: string; onRetry?: () => void }
   | { kind: 'forbidden'; title?: string; description?: string }
@@ -14,19 +13,6 @@ export type OperationalStateProps = { iconSize?: number } & (
 export default function OperationalState(props: OperationalStateProps) {
   const { iconSize } = props;
   const prominentIconClass = iconSize === undefined ? 'h-9 w-9' : 'shrink-0';
-
-  if (props.kind === 'loading') {
-    return (
-      <section
-        className={'flex min-h-48 flex-col items-center justify-center gap-3 rounded-lg border bg-white p-8 text-center'}
-        role={'status'}
-        aria-live={'polite'}
-      >
-        <LoaderCircle size={iconSize} className={`animate-spin text-green-600 ${iconSize === undefined ? 'h-8 w-8' : 'shrink-0'}`} aria-hidden={'true'} />
-        <p className={'text-sm font-medium text-gray-700'}>{props.label}</p>
-      </section>
-    );
-  }
 
   if (props.kind === 'empty') {
     return (

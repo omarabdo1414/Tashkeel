@@ -83,6 +83,15 @@
 > fit on one row. The menu contains the public links, language switcher,
 > and the available account actions.
 >
+> **Shared dashboard sidebar:** Student, Instructor, Admin, and Moderator
+> use the same 16rem sidebar and 4rem icon rail. The preference follows
+> client-side navigation. Mobile links close the existing drawer.
+>
+> **Loading states:** each dashboard overview has a layout-specific skeleton.
+> Student learning and the lesson player have their own fallbacks. The public
+> course and track pages use catalog skeletons, including when their sections
+> load independently on the landing page.
+>
 > **Update 2026-12-24 — public Navbar account actions:** the shared Navbar
 > resolves the Supabase user and profile server-side. Desktop and mobile use
 > the same role-specific dashboard destination and preserve the current locale.

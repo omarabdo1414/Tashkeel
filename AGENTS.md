@@ -169,7 +169,8 @@ table and the audits.
 |---|---|---|
 | Marketing pages, course catalog, Tracks | Supabase-backed, honest availability | Catalog/detail/track pages and landing Tracks section read real data; track cards and detail pages show saved or slug-mapped cover artwork; demo page now includes a recorded-first overview, learning outcomes, vision line, and course/track links; absent prices/weeks remain unset |
 | Student icon system | Pilot | Student navigation and the enrolled player use the [icon and asset guide](docs/design/icon-assets.md). The [pilot audit](docs/audit/student-icon-pilot.md) tracks signed-in measurements. |
-| Dashboard shells (4) | Shared responsive shell | Fixed 16rem sidebar, sticky title/identity navbar, role-specific nav, mobile drawer; desktop/mobile screenshots in `artifacts/dashboard-shell/` |
+| Dashboard shells (4) | Shared responsive shell | Desktop sidebar collapses from 16rem to a 4rem icon rail and keeps its width during client navigation. Role links, the sticky title and identity header, and the mobile drawer share the same shell. |
+| Loading states | Layout-specific skeletons | Landing Courses and Tracks stream independently. Catalog pages, details, and all four dashboard overviews show skeletons that match their content. |
 | Route guards | Supabase-backed | Server-side role guards; admin can enter all four dashboards, non-admin roles remain restricted |
 | Sign-out | Supabase service boundary | Dashboard shells use the shared sign-out boundary |
 | Dashboard data | Supabase-backed reads | `lib/dashboard/service.ts` reads dashboard totals and role-scoped records |

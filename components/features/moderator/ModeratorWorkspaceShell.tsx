@@ -51,7 +51,6 @@ export default function ModeratorWorkspaceShell({
       items={moderatorNavItems}
       sidebar={
         <SidebarNav
-          accent="orange"
           activeTab={activeItem?.id ?? ''}
           items={moderatorNavItems}
           onSignOut={() => signOutDashboard(localizedHref(locale, '/'))}

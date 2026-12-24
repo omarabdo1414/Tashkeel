@@ -1,5 +1,5 @@
-import { TeacherWorkspaceSkeleton } from '@/components/teacher/TeacherWorkspaceStates';
+import { InstructorRecordsLoading } from '@/components/shared/DashboardSkeletons';
 
-export default function TeacherWorkspaceLoading() {
-  return <TeacherWorkspaceSkeleton />;
+export default function InstructorLoading() {
+  return <InstructorRecordsLoading />;
 }

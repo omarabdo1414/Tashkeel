@@ -1,7 +1,6 @@
-import { getRequestLocale } from '@/lib/i18n/server';
-import { translate } from '@/lib/i18n/messages';
-import OperationalState from '@/components/shared/OperationalState';
+import { StudentCoursesSkeleton } from '@/components/shared/DashboardSkeletons';
+import StudentLoadingShell from '@/components/student/StudentLoadingShell';
 
-export default async function StudentLearningLoading() {
-  return <OperationalState kind="loading" iconSize={24} label={translate(await getRequestLocale(), 'learner.loading')} />;
+export default function StudentLearningLoading() {
+  return <StudentLoadingShell><StudentCoursesSkeleton /></StudentLoadingShell>;
 }

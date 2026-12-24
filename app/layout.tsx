@@ -2,6 +2,7 @@ import './globals.css';
 import type { Metadata } from 'next';
 import { Toaster } from 'react-hot-toast';
 import { LocaleProvider } from '@/components/i18n/LocaleProvider';
+import { DashboardSidebarProvider } from '@/components/layout/DashboardSidebarProvider';
 import { getRequestLocale } from '@/lib/i18n/server';
 
 export const metadata: Metadata = {
@@ -30,7 +31,9 @@ export default async function RootLayout({
   return (
     <html lang={locale} className="scroll-smooth" suppressHydrationWarning>
       <body className="font-sans" suppressHydrationWarning>
-        <LocaleProvider initialLocale={locale}>{children}</LocaleProvider>
+        <LocaleProvider initialLocale={locale}>
+          <DashboardSidebarProvider>{children}</DashboardSidebarProvider>
+        </LocaleProvider>
         <Toaster position="top-right" />
       </body>
     </html>

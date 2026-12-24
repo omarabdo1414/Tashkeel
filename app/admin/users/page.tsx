@@ -2,6 +2,7 @@ import { getRequestLocale } from '@/lib/i18n/server';
 import { translate } from '@/lib/i18n/messages';
 import { Suspense } from 'react';
 import OperationalState from '@/components/shared/OperationalState';
+import { StaffRecordsLoading } from '@/components/shared/DashboardSkeletons';
 import UserManagementTable from '@/components/features/admin/UserManagementTable';
 import { dashboardService } from '@/lib/dashboard/service';
 import type { ApplicationRole, ListUsersQuery } from '@/types/dashboard';
@@ -51,11 +52,10 @@ async function UsersContent({ searchParams }: AdminUsersPageProps) {
   );
 }
 
-export default async function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
-  const locale = await getRequestLocale();
+export default function AdminUsersPage({ searchParams }: AdminUsersPageProps) {
   return (
     <div className={'min-w-0'}>
-      <Suspense fallback={<OperationalState kind={'loading'} label={translate(locale, 'staff.loading')} />}>
+      <Suspense fallback={<StaffRecordsLoading />}>
         <UsersContent searchParams={searchParams} />
       </Suspense>
     </div>

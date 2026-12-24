@@ -56,7 +56,6 @@ export default function AdminWorkspace({ displayName, children }: AdminWorkspace
       items={adminNavItems}
       sidebar={
         <SidebarNav
-          accent="green"
           activeTab={activeItem?.id ?? ''}
           items={adminNavItems}
           profile={profile}

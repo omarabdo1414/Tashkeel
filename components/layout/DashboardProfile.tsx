@@ -19,7 +19,7 @@ export default function DashboardProfile({
           {initials || displayName.slice(0, 1).toUpperCase()}
         </AvatarFallback>
       </Avatar>
-      <div className={cn('min-w-0', compact && 'sr-only sm:not-sr-only sm:max-w-40')}>
+      <div className={cn('min-w-0 group-data-[collapsed=true]/sidebar:sr-only', compact && 'sr-only sm:not-sr-only sm:max-w-40')}>
         <p className="truncate text-sm font-semibold text-secondary"><bdi>{displayName}</bdi></p>
         {!compact ? <p className="truncate text-xs text-muted-foreground">{roleLabel}</p> : null}
       </div>

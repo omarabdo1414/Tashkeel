@@ -47,7 +47,6 @@ export default function TeacherShell({ identity, children }: TeacherShellProps) 
       items={teacherNavItems}
       sidebar={
         <SidebarNav
-          accent="green"
           activeTab={activeItem?.id ?? ''}
           items={teacherNavItems}
           profile={profile}
